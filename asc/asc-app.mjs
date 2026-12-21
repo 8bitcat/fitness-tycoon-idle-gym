@@ -1,7 +1,7 @@
 // Fitness Tycoon: Idle Gym i App Store Connect via App Store Connect API – kopierad från heroes-tycoon/asc/asc-app.mjs
 // 2026-12-20 (som kom från mobilfabriken) och anpassad: bara iPhone (stående skärmbilder 6,9" + 6,5", ingen iPad),
 // kategori Games → Simulation, Casual, åldersgräns 4+ (Apple ID 6850289725). Texterna läses ur app/appstore-en.md
-// (en-US, huvudspråk) och app/appstore.md (sv) – de finns inte än, så bara grunden (grund/info utan texter, pris) går nu.
+// (en-US, huvudspråk) och app/appstore.md (sv) plus 13 språkfiler app/appstore-<språk>.md (skrivna 2026-12-21).
 //   node asc/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node asc/asc-app.mjs grund       allt utan texter och bilder: info + push på App ID + släpps efter godkännande + pris
 //   node asc/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (4+), integritets-URL (+ namn/undertitel när texterna finns)
@@ -163,7 +163,7 @@ async function info() {
   // En ny app har null i alla fält, så typen avgörs av listorna (samma svar som Pixelcity har, 2026-11-25).
   // Ja/nej-frågorna → false, gradfrågorna → NONE. Okända fält med värde följer typen på värdet.
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted', 'sharedLocation', 'datingAndRelationships'];
-  // Museum Tycoon: gräva fossil, pussla skelett, besökare – inget våld, ingen skräck, inga slumplådor, ingen chatt
+  // Fitness Tycoon: bygga gym, träna medlemmar, anställa personal – inget våld, ingen skräck, inga slumplådor, ingen chatt
   // (kompiskoden är sex siffror utan text), inget konto, ingen reklam → allt NONE/false = 4+. Köp i appen anges separat.
   const MILD = {};
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];

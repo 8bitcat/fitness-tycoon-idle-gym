@@ -8,7 +8,7 @@ require 'spaceship'
 
 BUNDLE = 'io.eightbitcat.fitnesstycoonidlegym'
 # Fitness Tycoon: Idle Gym (1.0, 2026-12-20), allt inte kopplat till någon identitet (inga konton), ingen spårning:
-# - kompiskoden skickar ett slumpat installations-id, smeknamnet ur spelets lista och dagens fynd till
+# - kompiskoden skickar ett slumpat installations-id, smeknamnet ur spelets lista och dagens resultat (incheckade medlemmar) till
 #   gym.8bitcat.io = USER_ID + GAMEPLAY_CONTENT, appens funktion
 # - pushkoden (servernotiser) = DEVICE_ID, appens funktion
 # - stats8 (anonym statistik) = PRODUCT_INTERACTION + DEVICE_ID + OTHER_DIAGNOSTIC_DATA + PURCHASE_HISTORY, Analytics

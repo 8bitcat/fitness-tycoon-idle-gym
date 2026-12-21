@@ -10,3 +10,8 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - Spelet följer Carls kommentar vid släppet: man börjar i en mini-lokal (källaren) och ställer själv ut receptionen och varje maskin på ett rutnät. Lokalen byggs ut i steg (större golv), och nya zoner låses upp: yogasal, gruppträningssal (Body Pump, Hyrox, spinning), calisthenics-ställningar, omklädningsrum, bastu och klädbutik. Personal anställs: receptionist, PT som går runt, städare, yogalärare och gruppinstruktör. Medlemmar blippar in vid en kortläsare i receptionen.
 - Konceptets «sju rum» (löparhörna, boxning, yoga, pool, bastu, arena) blir zoner i samma byggbara lokal i stället för fasta rum, eftersom Carl vill att man ställer ut allt själv.
 - Medlemmarna blir starkare och gladare i tre kroppssteg, aldrig smalare (konceptets risk om kroppsideal).
+- 2026-12-21: Köpet «Personlig tränare» heter Guldkortet i spelet (2× intäkt och 2× kassaskåp), så att det inte krockar med PT:n man anställer.
+- 2026-12-21: VIP kostar $19.99 (G3-prisstegen); startpaketet ($1.99) visas en gång från tredje sessionen efter första utbyggnaden, i 72 timmar.
+- 2026-12-21: Carls kommentar «olika instruktörer»: egen instruktör per sal (yogalärare, spinninginstruktör, Body Pump-instruktör, Hyrox-coach) och en spinningsal till.
+- 2026-12-21: Carl: «i början har man liten yta och man ska se att det finns 10 st gym». Tio lokaler (Källaren 6×6 → Stadsarenan 16×14). Syns som «Gym 1/10» med tio prickar under målet, en sida med alla tio gymmen, «Gym 2 av 10» på utbyggnadskortet, en streckad markering med skylt på gräset där nästa gym tar vid, och i guidens första steg.
+- 2026-12-21: Grafiken lämnas till en Fable-agent (regeln «Fable ritar i kod»).
