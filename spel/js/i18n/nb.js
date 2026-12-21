@@ -319,5 +319,6 @@ export default {
   "With the Gold Card: +{0}": "Med Gullkortet: +{0}",
   "2× income and {0} hours in the till": "2× inntekt og {0} timers kasse",
   "Collect ×2 for {0}": "Hent ×2 for {0}",
-  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Hvert 3. mål hever treningssenterets nivå. Nivå {0} låser opp: {1}."
+  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Hvert 3. mål hever treningssenterets nivå. Nivå {0} låser opp: {1}.",
+  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} vil {1} – sett ut en til! Boblen viser hva et medlem venter på."
 };

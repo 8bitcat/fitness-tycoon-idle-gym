@@ -1391,7 +1391,7 @@ function uppdatera(dt){
   for(const p of R.pers) persTick(p, dt);
   R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
   R.tick += dt;
-  if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); nyDagKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
+  if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); nyDagKoll(); tipsKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
   R.ipsT += dt;
   if(R.ipsT >= 10){ const ips = R.ipsAcc / R.ipsT; S.ips = S.ips ? S.ips * 0.7 + ips * 0.3 : ips; R.ipsAcc = 0; R.ipsT = 0; spara(); if(R.serverPing){ R.serverPing = false; PL.tillServern(); } }
   if(R.guideOmstart){ R.guideOmstart = false; }
@@ -1456,6 +1456,15 @@ function traff(x, y){
 // trycker på det den pekar på, eller på ✕. Varje tips visas en gång (S.tips).
 function visaTips(id, text, o = {}){ if(S.tips[id] || (R.tips && R.tips.id === id)) return; R.tips = { id, text, ...o, t: 0 }; }
 function tipsKlar(){ if(!R.tips) return; S.tips[R.tips.id] = 1; const f = R.tips.efter; R.tips = null; spara(); if(f) f(); }
+function tipsKoll(){
+  if(!S.guide.klar || R.tips || R.modal || R.place) return;
+  // första gången någon väntar på en maskin: vem, vad bubblan betyder och vägen till Bygg (m6)
+  if(!S.tips.vantar){ const f = R.folk.find(f => f.ts === 'vantar' && f.onskan && f.vant > 1);
+    if(f){ const typ = f.onskan, sak = Object.keys(SAKER).find(k => SAKER[k].typ === typ && SAKER[k].niva <= niva() && !SAKER[k].larare), kat = sak && SAKER[sak].kat;
+      visaTips('vantar', L(['{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.', '{0} vill {1} – ställ ut en till! Bubblan visar vad medlemmen väntar på.'], f.m.n, L(TYPNAMN[typ])),
+        { mal: 'bygg', ik: TYPIKON[typ] || 'hantel', varld: () => R.folk.includes(f) && f.ts === 'vantar' ? { x: f.x, y: f.y - (G.FAY * 2 + 30) / TS } : null,
+          efter: () => { if(kat && R.modal && R.modal.typ === 'bygg') R.flik = kat; } }); return; } }
+}
 function ritaTips(){
   const T = R.tips; if(!T || R.modal || guideAktiv()) return;
   T.t += 1 / 60;
@@ -1534,7 +1543,7 @@ async function hamtaVanner(){ try { R.vlista = await PL.vanner.lista(); } catch 
 window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), S: () => S, R: () => R, T: R,
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla,
-  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }

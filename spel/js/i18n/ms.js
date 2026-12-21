@@ -319,5 +319,6 @@ export default {
   "With the Gold Card: +{0}": "Dengan Kad Emas: +{0}",
   "2× income and {0} hours in the till": "2× pendapatan dan laci wang {0} jam",
   "Collect ×2 for {0}": "Ambil ×2 dengan {0}",
-  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Setiap 3 matlamat menaikkan tahap gim. Tahap {0} membuka: {1}."
+  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Setiap 3 matlamat menaikkan tahap gim. Tahap {0} membuka: {1}.",
+  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} mahu {1} – letak satu lagi! Gelembung menunjukkan apa yang ditunggu ahli."
 };

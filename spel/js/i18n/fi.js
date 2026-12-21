@@ -319,5 +319,6 @@ export default {
   "With the Gold Card: +{0}": "Kultakortilla: +{0}",
   "2× income and {0} hours in the till": "2× tulot ja {0} tunnin kassa",
   "Collect ×2 for {0}": "Nouda ×2 hintaan {0}",
-  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Joka 3. tavoite nostaa salin tasoa. Taso {0} avaa: {1}."
+  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Joka 3. tavoite nostaa salin tasoa. Taso {0} avaa: {1}.",
+  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} haluaa {1} – laita esille toinen! Puhekupla näyttää, mitä jäsen odottaa."
 };

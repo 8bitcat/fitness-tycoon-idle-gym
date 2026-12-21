@@ -319,5 +319,6 @@ export default {
   "With the Gold Card: +{0}": "Met de Gouden pas: +{0}",
   "2× income and {0} hours in the till": "2× inkomsten en {0} uur kassa",
   "Collect ×2 for {0}": "Pak ×2 voor {0}",
-  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Elke 3 doelen gaat het gymniveau omhoog. Level {0} speelt vrij: {1}."
+  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Elke 3 doelen gaat het gymniveau omhoog. Level {0} speelt vrij: {1}.",
+  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} wil {1} – zet er nog een neer! De ballon toont waar een lid op wacht."
 };

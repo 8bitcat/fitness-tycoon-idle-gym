@@ -146,6 +146,14 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     const t = await tips(); await bild('tips-niva'); console.log('tips nivå:', t && t.text);
     if(!t || t.id !== 'niva') fel.push('ingen lapp om gymnivån'); else { await tryck(/^mal$/); if((await S()).modal !== 'mal') fel.push('tipsets mål öppnade inte Mål'); if(await tips()) fel.push('nivålappen försvann inte'); await stang(); } }
 
+  // första gången någon väntar: namnet, vad bubblan betyder och pil mot Bygg; Bygg öppnar rätt flik (m6)
+  { if((await S()).modal) await stang();
+    await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); delete s.tips.vantar; R.tips = null; const f = window.SPEL.spawna(); f.vag = []; f.x = 6.5; f.y = 7.5; f.ts = 'vantar'; f.onskan = 'bank'; f.vant = 2; f.t = 0; f.m.n = 'Nora'; window.SPEL.fart(0); window.SPEL.tipsKoll(); });
+    await p.waitForTimeout(150); const t = await tips(); await bild('tips-vantar'); console.log('tips väntar:', t && t.text);
+    if(!t || t.id !== 'vantar' || !/Nora/.test(t.text)) fel.push('ingen lapp när Nora väntar: ' + JSON.stringify(t));
+    else { await tryck(/^bygg$/); const fl = await p.evaluate(() => window.SPEL.R().flik); if((await S()).modal !== 'bygg' || fl !== 'vikter') fel.push(`Bygg från tipset: ${(await S()).modal} / flik ${fl}`); if(await tips()) fel.push('väntelappen försvann inte'); await stang(); }
+    await p.evaluate(() => window.SPEL.fart(1)); }
+
   // medan du var borta: ×2 med hela orden och Guldkortet med det riktiga beloppet efter 2 timmar (u9)
   { if((await S()).modal) await stang();
     const ruta = (sek) => p.evaluate((sek) => { const s = window.SPEL.S(); s.ips = 3; delete s.kop.guldkort; delete s.kop.vip; const M = window.SPEL.offline(sek); return M && { mynt: M.mynt, guld: M.guld, tak: M.tak }; }, sek);

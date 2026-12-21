@@ -319,5 +319,6 @@ export default {
   "With the Gold Card: +{0}": "Ze Złotą Kartą: +{0}",
   "2× income and {0} hours in the till": "2× przychód i {0} godz. w kasie",
   "Collect ×2 for {0}": "Odbierz ×2 za {0}",
-  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Co 3 cele poziom siłowni rośnie. Poziom {0} odblokowuje: {1}."
+  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Co 3 cele poziom siłowni rośnie. Poziom {0} odblokowuje: {1}.",
+  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} chce {1} – postaw jeszcze jeden! Dymek pokazuje, na co czeka członek."
 };
