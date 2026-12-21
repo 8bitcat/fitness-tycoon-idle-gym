@@ -161,6 +161,14 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(!t || t.id !== 'pol') fel.push('ingen lapp vid första pölen'); else { await tryck(/^pol$/); if(await tips()) fel.push('pöllappen försvann inte'); if(await p.evaluate(() => window.SPEL.S().pol.length)) fel.push('pölen torkades inte'); }
     await p.evaluate(() => window.SPEL.fart(1)); await tryck(/^mal$/); await bild('mal-betyg'); await stang(); }
 
+  // målet «Uppgradera en maskin»: pilen pekar på den billigaste även innan mynten räcker (m10)
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(); const f = { mal: s.mal, mynt: s.mynt }; s.mal = 8; s.mynt = 0; s.saker.forEach(x => { if(x.n > 1) x.n = 1; }); window.SPEL.centrera(); return f; });
+    await p.waitForTimeout(200); await bild('pil-uppg-utan-mynt');
+    const pilar = await p.evaluate(() => window.SPEL.R().pilar); console.log('uppgraderingspilar utan mynt:', pilar);
+    if(!pilar) fel.push('ingen pil över en maskin när målet är att uppgradera och mynten inte räcker');
+    await p.evaluate((f) => { const s = window.SPEL.S(); s.mal = f.mal; s.mynt = f.mynt; }, fore); }
+
   // medan du var borta: ×2 med hela orden och Guldkortet med det riktiga beloppet efter 2 timmar (u9)
   { if((await S()).modal) await stang();
     const ruta = (sek) => p.evaluate((sek) => { const s = window.SPEL.S(); s.ips = 3; delete s.kop.guldkort; delete s.kop.vip; const M = window.SPEL.offline(sek); return M && { mynt: M.mynt, guld: M.guld, tak: M.tak }; }, sek);

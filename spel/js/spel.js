@@ -547,8 +547,11 @@ function ritaVarld(){
   if(R.place) lista.push({ k: 999, f: ritaSpoke });
   lista.sort((a, b) => a.k - b.k).forEach(o => o.f());
   // pil över maskiner som går att uppgradera: alla när målet ber om det, annars den billigaste (u4)
-  if(S.guide.klar && !R.place){ const kan = S.saker.filter(s => SAKER[s.id].ink && !s.trasig && s.n < 3 && S.mynt >= uppPris(s.id, s.n)).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n));
-    const visa = malNr(S.mal).typ === 'uppg' ? kan : kan.slice(0, 1), hopp = Math.sin(R.t * 5) > 0 ? 2 : 0;
+  R.pilar = 0;
+  if(S.guide.klar && !R.place){ const alla = S.saker.filter(s => SAKER[s.id].ink && !s.trasig && s.n < 3).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n)), kan = alla.filter(s => S.mynt >= uppPris(s.id, s.n));
+    // när målet är att uppgradera pekar pilen på den billigaste även innan mynten räcker, så att spelaren vet var det görs (m10)
+    const malUpp = malNr(S.mal).typ === 'uppg', visa = malUpp ? (kan.length ? kan : alla.slice(0, 1)) : kan.slice(0, 1), hopp = Math.sin(R.t * 5) > 0 ? 2 : 0;
+    R.pilar = visa.length;
     for(const s of visa){ const d = SAKER[s.id]; rit(G.ikon('upp'), r2(sx(s.x + d.w / 2) - 16), sy(s.y) - 54 - hopp); } }
   // bastuånga
   for(const s of S.saker) if(s.id === 'bastu' && R.folk.some(f => f.sak === s && f.dold)){ g.fillStyle = 'rgba(255,248,236,.7)'; const t = (R.t * 0.8) % 1; for(let i = 0; i < 3; i++){ const yy = sy(s.y) - 60 - ((t + i / 3) % 1) * 22; g.fillRect(sx(s.x) + 14 + i * 12, Math.round(yy / 2) * 2, 4, 4); } }
