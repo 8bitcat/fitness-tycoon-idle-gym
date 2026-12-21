@@ -33,7 +33,14 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.mouse.click(195, 300); console.log('tryck utanför under guiden:', (await S()).steg === 0 ? 'ignorerat ✓' : 'FEL');
   await tryck(/^bygg$/); await steg(1); await bild('guide-1-reception');
   await tryck(/^kort-reception$/); await steg(2); await bild('guide-2-placera');
-  await tryck(/^placera-ok$/); await steg(3); const t3 = Date.now();
+  // dra spöket: det ska följa fingret och sedan tillbaka
+  { const P0 = await p.evaluate(() => ({ ...window.SPEL.R().place })), d = await p.evaluate(() => { const R = window.SPEL.R(), P = R.place; return { x: P.x * 32 - R.cam.x + 48, y: P.y * 32 - R.cam.y + 32 }; });
+    const dra = async (fx, fy, tx, ty) => { await p.mouse.move(fx, fy); await p.mouse.down(); await p.mouse.move(tx, ty, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(150); };
+    await dra(d.x, d.y, d.x + 64, d.y); const P1 = await p.evaluate(() => ({ ...window.SPEL.R().place })); await bild('guide-2-dragen');
+    await dra(d.x + 64, d.y, d.x, d.y); const P2 = await p.evaluate(() => ({ ...window.SPEL.R().place }));
+    console.log('dra spöket:', P0.x, '→', P1.x, '→', P2.x);
+    if(P1.x !== P0.x + 2 || P2.x !== P0.x || P2.y !== P0.y) fel.push(`spöket följde inte fingret: ${P0.x},${P0.y} → ${P1.x} → ${P2.x},${P2.y}`); }
+  await tryck(/^placera-ok$/); await steg(3); const t3 = Date.now(); await bild('guide-3-pa-vag');
   await vanta(() => window.SPEL.kn().some(k => k.id === 'medlem-in'), 'medlem vid disken', 60000);
   const vant = (Date.now() - t3) / 1000; console.log(`medlem vid disken efter ${vant.toFixed(1)} s`); if(vant > 5) fel.push(`guiden väntade ${vant.toFixed(1)} s på första medlemmen (högst 5)`);
   await bild('guide-3-medlem');
