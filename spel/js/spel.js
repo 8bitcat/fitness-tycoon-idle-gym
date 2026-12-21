@@ -47,7 +47,7 @@ function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JSON.stri
 
 // ---------- körtid ----------
 const R = { folk: [], pers: [], pop: [], modal: null, kn: [], place: null, cam: { x: 0, y: 0 }, t: 0, spawn: 2, tick: 0, betyg: 3, ipsAcc: 0, ipsT: 0,
-  scroll: 0, scrollMax: 0, toast: null, fyrverk: [], flik: 'maskin', ledsen: 0, fokus: null, guideMedlem: null, zoom: 1, damm: [], bu: null, glid: null, spoken: [] };
+  scroll: 0, scrollMax: 0, toast: null, fyrverk: [], flik: 'maskin', ledsen: 0, fokus: null, guideMedlem: null, zoom: 1, damm: [], bu: null, glid: null, spoken: [], mynt: [], flygSumma: 0, visMynt: null, myntStuds: 0 };
 const lok = () => LOKALER[S.lokal];
 const IC = () => lok().c, IR = () => lok().r;
 const DX = () => IX + 1;                            // dörren: kolumn
@@ -232,7 +232,7 @@ function blippaIn(f){
   if(f.ts !== 'ko' && f.ts !== 'blipp') return;
   const avg = 4 + niva() * 2 + S.lokal * 3;
   const m = Math.round(avg * inkMult());
-  ge(m, 0, 'drift'); popText(f.x, f.y - 1.4, '+' + fmt(m)); ljud('blipp'); ljud('mynt');
+  ge(m, 0, 'drift'); popText(f.x, f.y - 1.4, '+' + fmt(m)); myntFlyg(f.x, f.y - 1.4, m); ljud('blipp'); ljud('mynt');
   S.inTotal++; f.m.b++; dagRakna();
   if(S.utm && S.utm.typ === 'in' && !S.utm.klar){ S.utm.har++; }
   f.ts = 'inne';
@@ -244,7 +244,7 @@ function passKlart(f){
   const s = f.sak, d = SAKER[s.id];
   const pt = f.ptBonus ? 1.5 : 1;
   const m = Math.max(1, Math.round(d.ink * NIVA_INK[s.n] * pt * inkMult()));
-  ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); ljud('mynt');
+  ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); myntFlyg(f.x, f.y - 1.5, m); ljud('mynt');
   const fore = steg(f.m);
   f.m.xp += f.ptBonus ? 2 : 1;
   if(steg(f.m) > fore){ f.jubel = 1.4; f.stark = 0; starkKamera(f); popText(f.x, f.y - 2.1, L(STEGNAMN[steg(f.m)]) + '!', '#a8ece0', 'stjarna'); ljud('fanfar'); S.glad++;
@@ -258,7 +258,7 @@ function passKlart(f){
 }
 function serviceKlar(f){
   const s = f.sak, d = SAKER[s.id];
-  if(d.salj){ const m = Math.round(d.salj * (1 + niva() * 0.25) * inkMult()); ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); ljud('kassa'); }
+  if(d.salj){ const m = Math.round(d.salj * (1 + niva() * 0.25) * inkMult()); ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); myntFlyg(f.x, f.y - 1.5, m); ljud('kassa'); }
   if(s.id === 'klader') f.m.g = 1;
   if(s.id === 'omkl'){ popText(f.x, f.y - 1.6, '', '#fff', 'hjarta'); }
   f.sak = null; f.plats = -1; f.dold = false;
@@ -811,7 +811,8 @@ function ritaHud(){
   let x = 8;
   tralapp(x, y, w1, h); rit(G.ikon('stjarna'), x + 4, y + 3); txt(R.betyg.toFixed(1), x + 40, y + h / 2 - 1, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
   yta('betyg', x, y, w1, h, () => oppna('mal'));
-  x += w1 + 6; tralapp(x, y, w2, h); rit(G.ikon('mynt'), x + 4, y + 3); txt(fmt(S.mynt), x + 40, y + h / 2 - 1, { size: 15, bold: 1, farg: '#fff0a0', kant: '#56321e' });
+  x += w1 + 6; { const st = R.myntStuds > 0.1 ? 4 : R.myntStuds > 0 ? 2 : 0;   // räknaren studsar när ett mynt landar (a7)
+  tralapp(x, y - st, w2, h); rit(G.ikon('mynt'), x + 4, y + 3 - st); txt(fmt(R.visMynt ?? S.mynt), x + 40, y + h / 2 - 1 - st, { size: 15, bold: 1, farg: '#fff0a0', kant: '#56321e' }); }
   if(S.turbo > Date.now()){ rit(G.ikon('blixt'), x + w2 - 32, y + 3); }
   yta('myntHud', x, y, w2, h, () => oppna('butik'));
   x += w2 + 6; tralapp(x, y, w3, h); rit(G.ikon('diamant'), x + 4, y + 3); txt(fmt(S.dia), x + 38, y + h / 2 - 1, { size: 15, bold: 1, farg: '#b8ecff', kant: '#56321e' });
@@ -1512,6 +1513,36 @@ function ritaFyrverk(dt){
   if(R.toast){ R.toast.t += dt; const a = Math.min(1, (2.6 - R.toast.t) * 3); if(a > 0){ g.globalAlpha = a; const w = Math.min(W - 40, textBredd(R.toast.text, 14, true) + 40); lapp(W / 2 - w / 2, H * 0.62, w, 44, { nal: '#e8643c' }); txt(R.toast.text, W / 2, H * 0.62 + 22, { size: 14, bold: 1, align: 'center', max: w - 20 }); g.globalAlpha = 1; } else R.toast = null; }
 }
 function toast(text){ R.toast = { text, t: 0 }; }
+// ---------- mynten som flyger till räknaren (a7) ----------
+// Varje intäkt i gymmet (inblippning, pass, försäljning i snackbaren) skickar ett mynt från medlemmen till räknaren i toppen.
+// Beloppet räknas upp först när myntet landar, och räknaren studsar. Högst 6 mynt i luften: kommer fler räknas de upp direkt.
+const MYNT_MAX = 6, MYNT_TID = 0.6;
+function myntMal(){ const h = 38, bw = W - 16 - 2 * (h + 6), w1 = r2(bw * 0.26); return { x: 8 + w1 + 6 + 4 + 16, y: ST + 6 + 3 + 16 }; }
+function myntFlyg(wx, wy, m){
+  if(R.place || R.mynt.length >= MYNT_MAX || document.hidden) return;
+  const x = zsx(wx), y = zsy(wy); if(x < 0 || x > W || y < 0 || y > H) return;
+  R.mynt.push({ x, y, t: 0, m }); R.flygSumma += m;
+}
+// räknarens tal: följer mynten (S.mynt minus det som är i luften), räknar upp mjukt och hoppar direkt ner när något köps
+function myntRakna(dt){
+  if(R.place && R.mynt.length){ for(const c of R.mynt) R.flygSumma -= c.m; R.mynt.length = 0; }
+  const mal = S.mynt - Math.max(0, R.flygSumma);
+  if(R.visMynt == null || mal < R.visMynt || !isFinite(R.visMynt)) R.visMynt = mal;
+  else { R.visMynt += (mal - R.visMynt) * Math.min(1, dt * 9); if(mal - R.visMynt < 1) R.visMynt = mal; }
+  if(R.myntStuds > 0) R.myntStuds -= dt;
+}
+const MINIMYNT = ['..oooo..', '.ohhyyo.', 'ohyyyyso', 'ohyyyyso', 'oyyyysso', 'oyyyssso', '.osssso.', '..oooo..'];
+const MFARG = { o: '#8a5a14', h: '#fff0a0', y: '#f6d050', s: '#c8962c' };
+function ritaMynt(dt){
+  if(!R.mynt.length) return;
+  const M = myntMal();
+  for(const c of R.mynt){ c.t += dt; const a = Math.min(1, c.t / MYNT_TID), e = a * a;   // tar fart mot räknaren
+    const x = r2(c.x + (M.x - c.x) * e - 8), y = r2(c.y + (M.y - c.y) * e - Math.sin(Math.PI * a) * 36 * (1 - a) - 8);
+    MINIMYNT.forEach((rad, j) => { for(let i = 0; i < 8; i++){ const k = rad[i]; if(k !== '.'){ g.fillStyle = MFARG[k]; g.fillRect(x + i * 2, y + j * 2, 2, 2); } } });
+    if(a >= 1){ R.flygSumma -= c.m; R.myntStuds = 0.18; } }
+  R.mynt = R.mynt.filter(c => c.t < MYNT_TID);
+  if(!R.mynt.length) R.flygSumma = 0;
+}
 
 // ---------- huvudslingan ----------
 let senast = performance.now();
@@ -1557,7 +1588,8 @@ function rita(dt){
   ritaVarld();
   varldsYtor();
   ritaPop(dt);
-  if(!R.place){ ritaHud(); ritaTips(); } else ritaPlacering();
+  myntRakna(dt);
+  if(!R.place){ ritaHud(); ritaMynt(dt); ritaTips(); } else ritaPlacering();
   ritaModal();
   ritaFyrverk(dt);
   ritaGuide();

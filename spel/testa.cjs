@@ -85,6 +85,11 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   for(let i = 0; i < 15; i++){ await p.evaluate(() => window.SPEL.spola(40)); if((await S()).modal) await stang(); } await bild('spolat-14min');
   console.log('läge 14 min', JSON.stringify(await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { mynt: Math.floor(s.mynt), mal: s.mal, folk: R.folk.length, betyg: R.betyg, ips: s.ips, inTotal: s.inTotal }; })));
 
+  // mynten som flyger till räknaren: högst 6 åt gången, och räknaren når rätt tal när de landat (a7)
+  { const m = await p.evaluate(async () => { const R = window.SPEL.R(); window.SPEL.spola(20); const i = R.mynt.length; window.SPEL.fart(0); await new Promise(r => setTimeout(r, 1200)); window.SPEL.fart(1); return { i, efter: R.mynt.length, vis: Math.floor(R.visMynt), mynt: Math.floor(window.SPEL.S().mynt) }; });
+    console.log('flygande mynt:', JSON.stringify(m)); if(m.i > 6) fel.push('för många mynt i luften: ' + m.i);
+    if(m.efter === 0 && Math.abs(m.vis - m.mynt) > 1) fel.push('räknaren visar fel tal efter mynten: ' + JSON.stringify(m)); }
+
   // butiken: ✕ ligger aldrig bakom en köpknapp, inte heller när listan är rullad (u5)
   { if((await S()).modal) await stang();
     await p.evaluate(() => window.SPEL.oppna('butik')); await p.waitForTimeout(150);
@@ -213,7 +218,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     const kb = (await kn()).find(k => /^sak-(?!reception)/.test(k.id) && k.y + k.h / 2 > hud + 10 && k.y + k.h / 2 < 844 - 160);
     if(!kb) fel.push('ingen maskin syns i zoomen'); else { await p.mouse.click(kb.x + kb.w / 2, kb.y + kb.h / 2); await p.waitForTimeout(200);
       const m = await p.evaluate(() => { const M = window.SPEL.R().modal; return M && M.typ === 'sak' ? 'sak-' + M.s.id : M && M.typ; }); console.log('tryck i zoomen på', kb.id, '→', m);
-      if(m !== kb.id.replace('-trasig', '')) fel.push(`trycket på ${kb.id} i zoomen öppnade ${m}`); await stang(); }
+      if(m !== kb.id.replace('-trasig', '')) fel.push(`trycket på ${kb.id} i zoomen öppnade ${m}; ytorna där: ${JSON.stringify(await p.evaluate(([x, y]) => window.SPEL.kn().filter(k => x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h).map(k => k.id), [kb.x + kb.w / 2, kb.y + kb.h / 2]))}`); await stang(); }
     await tryck(/^bygg$/); if((await S()).modal !== 'bygg') fel.push('Bygg öppnades inte i zoomen'); await stang();
     // kön: sju medlemmar framför disken står utspridda
     await p.evaluate(() => { const s = window.SPEL.S(), rec = s.saker.find(x => x.id === 'reception'); window.SPEL.R().folk.length = 0;
