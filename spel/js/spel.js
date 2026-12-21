@@ -901,7 +901,7 @@ function oppna(typ, data = {}){
 function stang(){ R.modal = null; ljud('klick'); }
 function modalRam(titel, o = {}){
   const x = 8, y = ST + 54, w = W - 16, h = o.h ? Math.min(r2(o.h), H - ST - 54 - SB - 10) : H - y - SB - 10;   // o.h: en lägre ruta för lite innehåll
-  g.fillStyle = 'rgba(42,28,30,.55)'; g.fillRect(0, 0, W, H);
+  morkt('rgba(42,28,30,.55)');
   yta('modal-bakom', 0, 0, W, H, () => {});
   kork(x, y, w, h);
   // titelskylt i trä
@@ -914,9 +914,26 @@ function modalRam(titel, o = {}){
 function klippStart(r){ g.save(); g.beginPath(); g.rect(r.x - 4, r.y, r.w + 8, r.h); g.clip(); R.klippRuta = { x: r.x - 4, y: r.y, w: r.w + 8, h: r.h }; }
 function klippSlut(r, innehall){ g.restore(); R.klippRuta = null; R.scrollMax = Math.max(0, innehall - r.h); R.scrollRuta = r; if(R.scrollMax > 0){ const andel = r.h / innehall, sh = Math.max(30, r.h * andel), syy = r.y + (r.h - sh) * (R.scroll / R.scrollMax); g.fillStyle = 'rgba(86,50,30,.6)'; g.fillRect(r.x + r.w + 2, r2(syy), 4, r2(sh)); } }
 function synligKnapp(r, y, h){ return y + h > r.y && y < r.y + r.h; }
+// a9: rutorna poppar in på 0,15 s. Skalan tar bara steg där en bildpunkt blir ett helt antal skärmpixlar (som zoomen),
+// och förskjutningen läggs på hela skärmpixlar, så att pixlarna är skarpa även medan rutan växer.
+const modalTid = () => R.modalT || 0;
+function popSkala(t){
+  if(t >= 0.15) return 1;
+  const a = t / 0.15, raa = 0.6 + 0.4 * (1 - (1 - a) * (1 - a)), p0 = 2 * DPR, steg = [];
+  for(let k = Math.ceil(p0 * 0.5); k <= p0; k++) steg.push(k / p0);
+  return steg.reduce((b, v) => Math.abs(v - raa) < Math.abs(b - raa) ? v : b, steg[0]);
+}
+// mörkret bakom en ruta täcker alltid hela skärmen, också medan rutan skalas in
+function morkt(farg){ g.save(); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = farg; g.fillRect(0, 0, W, H); g.restore(); }
+// belopp i en ruta räknas upp från 0 på 0,45 s efter att rutan poppat in (a9)
+function uppRaknat(v){ const a = Math.max(0, Math.min(1, (modalTid() - 0.1) / 0.45)); return Math.round(v * (1 - (1 - a) * (1 - a) * (1 - a))); }
 function ritaModal(){
   const M = R.modal; if(!M) return;
-  const F = MODAL[M.typ]; if(F) F(M);
+  if(M !== R.modalSett){ R.modalSett = M; R.modalT = 0; }
+  const F = MODAL[M.typ], s = popSkala(R.modalT);
+  if(s < 1){ const cx = W / 2, cy = H / 2; g.setTransform(DPR * s, 0, 0, DPR * s, Math.round(DPR * cx * (1 - s)), Math.round(DPR * cy * (1 - s))); }
+  if(F) F(M);
+  if(s < 1) g.setTransform(DPR, 0, 0, DPR, 0, 0);
   R.klippRuta = null;
   // ✕ tar alltid emot trycket först: den registreras sist (traff() letar bakifrån)
   const i = R.kn.findIndex(k => k.id === 'stang'); if(i >= 0) R.kn.push(R.kn.splice(i, 1)[0]);
@@ -1272,7 +1289,7 @@ const MODAL = {
   },
   belon(M){
     const x = 24, w = W - 48, h = 300 + (M.upp && M.upp.length ? 70 : 0), y = r2((H - h) / 2);
-    g.fillStyle = 'rgba(42,28,30,.6)'; g.fillRect(0, 0, W, H); yta('modal-bakom', 0, 0, W, H, () => {});
+    morkt('rgba(42,28,30,.6)'); yta('modal-bakom', 0, 0, W, H, () => {});
     kork(x, y, w, h);
     lapp(x + 20, y + 22, w - 40, h - 44, { nal: '#e8604c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
     txt(M.titel, x + w / 2, y + 52, { size: 22, bold: 1, align: 'center', max: w - 60 });
@@ -1280,8 +1297,8 @@ const MODAL = {
     g.drawImage(ik, r2(x + w / 2 - 32), y + 70 - b, 64, 64);
     stycke(M.text || '', x + 44, y + 154, w - 88, { size: 14, align: 'left' });
     let yy = y + 196;
-    if(M.mynt){ rit(G.ikon('mynt'), x + w / 2 - 70, yy - 16); txt('+' + fmt(M.mynt), x + w / 2 - 34, yy, { size: 16, bold: 1 }); }
-    if(M.dia){ rit(G.ikon('diamant'), x + w / 2 + 20, yy - 16); txt('+' + M.dia, x + w / 2 + 56, yy, { size: 16, bold: 1 }); }
+    if(M.mynt){ rit(G.ikon('mynt'), x + w / 2 - 70, yy - 16); txt('+' + fmt(uppRaknat(M.mynt)), x + w / 2 - 34, yy, { size: 16, bold: 1 }); }   // räknas upp (a9)
+    if(M.dia){ rit(G.ikon('diamant'), x + w / 2 + 20, yy - 16); txt('+' + uppRaknat(M.dia), x + w / 2 + 56, yy, { size: 16, bold: 1 }); }
     if(M.upp && M.upp.length){ yy += 26; txt(L(['Unlocked:', 'Upplåst:']), x + 44, yy, { size: 13, bold: 1 }); stycke(M.upp.map(k => L((SAKER[k] || PERSONAL[k]).namn)).join(', '), x + 44, yy + 18, w - 88, { size: 13 }); }
     knapp('belonOk', x + w / 2 - 90, y + h - 80, 180, 50, L(['Great!', 'Härligt!']), () => { R.modal = null; ljud('gava'); efterBelon(M); }, { farg: 'gron' });
   },
@@ -1289,11 +1306,11 @@ const MODAL = {
     // Guldkortet med det riktiga beloppet varje gång spelaren varit borta minst 2 timmar (u9)
     const guld = M.guld && !kopt('guldkort');
     const x = 24, w = W - 48, h = guld ? 410 : 350, y = r2((H - h) / 2), bw = w - 72;
-    g.fillStyle = 'rgba(42,28,30,.6)'; g.fillRect(0, 0, W, H); yta('modal-bakom', 0, 0, W, H, () => {});
+    morkt('rgba(42,28,30,.6)'); yta('modal-bakom', 0, 0, W, H, () => {});
     kork(x, y, w, h); lapp(x + 20, y + 22, w - 40, h - 44, { nal: '#3fa7a0' });
     txt(L(['While you were away', 'Medan du var borta']), x + w / 2, y + 52, { size: 18, bold: 1, align: 'center', max: w - 60 });
     rit(G.ikon('kassa'), x + w / 2 - 16, y + 70);
-    txt('+' + fmt(M.mynt), x + w / 2, y + 128, { size: 24, bold: 1, align: 'center' });
+    txt('+' + fmt(uppRaknat(M.mynt)), x + w / 2, y + 128, { size: 24, bold: 1, align: 'center' });   // räknas upp (a9)
     stycke(M.tak ? L(['The till was full! It holds {0} hours.', 'Kassan blev full! Den rymmer {0} timmar.'], kassaTim()) : L(['Your members kept training.', 'Medlemmarna fortsatte träna.']), x + 44, y + 160, w - 88, { size: 13 });
     let ky = y + 196;
     if(guld){ knapp('offGuld', x + 36, ky, bw, 56, '', () => { ge(M.mynt); oppna('butik'); }, { farg: 'gul', platt: 1 });
@@ -1308,7 +1325,7 @@ const MODAL = {
   },
   notisfraga(M){
     const x = 24, w = W - 48, h = 300, y = r2((H - h) / 2);
-    g.fillStyle = 'rgba(42,28,30,.6)'; g.fillRect(0, 0, W, H); yta('modal-bakom', 0, 0, W, H, () => {});
+    morkt('rgba(42,28,30,.6)'); yta('modal-bakom', 0, 0, W, H, () => {});
     kork(x, y, w, h); lapp(x + 20, y + 22, w - 40, h - 44, { nal: '#f6d050' });
     rit(G.ikon('notis'), x + w / 2 - 16, y + 40);
     txt(L(['Want a nudge?', 'Vill du ha en påminnelse?']), x + w / 2, y + 96, { size: 17, bold: 1, align: 'center', max: w - 60 });
@@ -1597,6 +1614,7 @@ function rita(dt){
   ritaPop(dt);
   myntRakna(dt);
   if(!R.place){ ritaHud(); ritaMynt(dt); ritaTips(); } else ritaPlacering();
+  R.modalT = (R.modalT || 0) + dt;
   ritaModal();
   ritaFyrverk(dt);
   ritaGuide();
