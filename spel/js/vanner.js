@@ -1,5 +1,5 @@
-// Museum Tycoon – kompisar och dagens resultat mot gym.8bitcat.io (kontraktet: server/README.md).
-// Inga beroenden utöver fetch och localStorage (nycklar med prefixet «pixelresort.»). Ritar ingenting.
+// Fitness Tycoon – kompisar och dagens resultat mot gym.8bitcat.io (kontraktet: server/README.md).
+// Inga beroenden utöver fetch och localStorage (nycklar med prefixet «fitnesstycoon.»). Ritar ingenting.
 // Varje anrop har 4 s tidsgräns och kastar aldrig: utan nät blir svaret null eller { ok:false, fel:'nat' },
 // och spelet fungerar som vanligt.
 //
@@ -18,7 +18,7 @@
 //   vanner.delaLank()                https://gym.8bitcat.io/v/<kod>, eller null utan kod
 //   vanner.kodUrLank(text)           sex siffror ur «fitnesstycoon://v/123456», en https-länk eller inskriven text, annars null
 export const SERVER = 'https://gym.8bitcat.io';
-const P = 'pixelresort.', TID = 4000;
+const P = 'fitnesstycoon.', TID = 4000;
 
 // localStorage kan saknas eller vara spärrat: då lever värdena bara i minnet
 const minne = {};

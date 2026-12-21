@@ -8,7 +8,7 @@ export const LANGS = [
   ['pt', 'Português'], ['nl', 'Nederlands'], ['da', 'Dansk'], ['nb', 'Norsk'], ['fi', 'Suomi'], ['pl', 'Polski'],
   ['tr', 'Türkçe'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Melayu'],
 ];
-const KEY = 'pixelresort.sprak';
+const KEY = 'fitnesstycoon.sprak';
 const IDS = LANGS.map((l) => l[0]);
 function pick() {
   try { const q = new URLSearchParams(location.search).get('lang'); if (q && IDS.includes(q)) return q; } catch { /* ok */ }

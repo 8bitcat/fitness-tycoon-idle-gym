@@ -1,7 +1,7 @@
 // Ljud och musik: filerna i audio/ (gjorda med vår lokala AI, se tools/ljud/) spelas med WebAudio.
 // Saknas en fil spelas ett litet syntljud i stället, så spelet låter alltid något.
 // Capacitors filserver svarar på ljudfiler utan HTTP-status (status 0), så r.ok räcker inte som kontroll (APPLE-FEL.md).
-const K = 'pixelresort.ljud';
+const K = 'fitnesstycoon.ljud';
 const INST = (() => { try { return { musik: true, effekter: true, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch { return { musik: true, effekter: true }; } })();
 const sparaInst = () => { try { localStorage.setItem(K, JSON.stringify(INST)); } catch { /* ok */ } };
 let AC = null, MAN = null, musikGain = null, effektGain = null, spelar = null, onskad = null;
