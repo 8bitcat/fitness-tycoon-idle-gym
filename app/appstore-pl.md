@@ -28,7 +28,7 @@ PATRZ, JAK CZŁONKOWIE ROSNĄ W SIŁĘ
 Członkowie meldują się przy recepcji lub przy bramce na kartę, znajdują sprzęt i ćwiczą. Początkujący łapią formę, a ci w formie stają się silni. Widać to po ich sylwetkach.
 
 ZATRUDNIJ SWÓJ ZESPÓŁ
-Recepcjonista, sprzątaczka, trenerzy personalni, którzy chodzą po sali, nauczycielka jogi, instruktor spinningu, instruktor Body Pump i trener Hyrox. Zbuduj sale na zajęcia grupowe i je zapełnij.
+Recepcjonista, sprzątaczka, trenerzy personalni, którzy chodzą po sali, nauczycielka jogi, instruktor spinu, instruktor Pump i trener Hybrid. Zbuduj sale na zajęcia grupowe i je zapełnij.
 
 ZARABIAJ, GDY CIĘ NIE MA
 Kasa napełnia się, nawet gdy aplikacja jest zamknięta, aż do limitu, który możesz podnieść. Codziennie czeka prezent, a codzienne wyzwanie trzyma cię w ruchu.

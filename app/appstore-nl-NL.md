@@ -28,7 +28,7 @@ ZIE JE LEDEN GROEIEN
 Leden checken in bij de balie of de kaartpoortjes, zoeken een toestel en gaan trainen. Beginners worden fit en fitte leden worden sterk. Je ziet het aan hun lichaam.
 
 HUUR JE TEAM IN
-Een receptionist, een schoonmaker, personal trainers die door de zaal lopen, een yogalerares, een spinninginstructeur, een Body Pump-instructeur en een Hyrox-coach. Bouw groepslesruimtes en vul ze.
+Een receptionist, een schoonmaker, personal trainers die door de zaal lopen, een yogalerares, een spininstructeur, een Pump-instructeur en een Hybrid-coach. Bouw groepslesruimtes en vul ze.
 
 VERDIEN TERWIJL JE WEG BENT
 De kassa blijft vollopen als de app dicht is, tot een grens die je kunt verhogen. Elke dag wacht er een cadeau, en een dagelijkse uitdaging houdt je op gang.

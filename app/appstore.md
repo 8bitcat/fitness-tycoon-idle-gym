@@ -29,7 +29,7 @@ SE MEDLEMMARNA VÄXA
 Medlemmarna blippar in vid receptionen eller kortgrinden, hittar en maskin och tränar. Nybörjare blir vältränade och de vältränade blir starka. Det syns på kropparna.
 
 ANSTÄLL DITT TEAM
-En receptionist, en städare, personliga tränare som går runt i gymmet, en yogalärare, en spinninginstruktör, en Body Pump-instruktör och en Hyrox-coach. Bygg gruppträningsrum och fyll dem.
+En receptionist, en städare, personliga tränare som går runt i gymmet, en yogalärare, en spininstruktör, en Pump-instruktör och en Hybrid-coach. Bygg gruppträningsrum och fyll dem.
 
 TJÄNA PENGAR NÄR DU ÄR BORTA
 Kassan fylls på även när appen är stängd, upp till en gräns som du kan höja. En gåva väntar varje dag, och en daglig utmaning håller dig igång.

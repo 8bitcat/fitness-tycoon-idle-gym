@@ -28,7 +28,7 @@ LIHAT AHLI ANDA BERKEMBANG
 Ahli mendaftar masuk di kaunter atau get kad, mencari alat dan berlatih. Pemula menjadi cergas, dan yang cergas menjadi kuat. Ia kelihatan pada tubuh mereka.
 
 AMBIL PASUKAN ANDA
-Seorang penyambut tetamu, seorang pembersih, jurulatih peribadi yang berjalan di sekeliling gim, guru yoga, pengajar spinning, pengajar Body Pump dan jurulatih Hyrox. Bina bilik kelas dan penuhkannya.
+Seorang penyambut tetamu, seorang pembersih, jurulatih peribadi yang berjalan di sekeliling gim, guru yoga, pengajar spin, pengajar Pump dan jurulatih Hybrid. Bina bilik kelas dan penuhkannya.
 
 DAPAT WANG WALAU ANDA TIADA
 Laci tunai terus terisi walaupun aplikasi ditutup, sehingga had yang boleh anda naikkan. Hadiah menanti setiap hari, dan cabaran harian menjaga semangat anda.

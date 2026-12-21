@@ -28,7 +28,7 @@ Her salonun nasıl görüneceğine sen karar verirsin. Resepsiyonu, koşu bantla
 Üyeler resepsiyonda ya da kartlı turnikede giriş yapar, bir alet bulur ve antrenman yapar. Yeni başlayanlar forma girer, formda olanlar güçlenir. Bunu vücutlarında görürsün.
 
 EKİBİNİ KUR
-Bir resepsiyonist, bir temizlik görevlisi, salonda dolaşan personal trainerlar, bir yoga öğretmeni, bir spinning eğitmeni, bir Body Pump eğitmeni ve bir Hyrox koçu. Grup dersi salonları yap ve doldur.
+Bir resepsiyonist, bir temizlik görevlisi, salonda dolaşan personal trainerlar, bir yoga öğretmeni, bir spin eğitmeni, bir Pump eğitmeni ve bir Hybrid koçu. Grup dersi salonları yap ve doldur.
 
 SEN YOKKEN DE KAZAN
 Uygulama kapalıyken de kasa dolmaya devam eder, yükseltebileceğin bir sınıra kadar. Her gün seni bir hediye bekler, günlük görev de seni hareketli tutar.

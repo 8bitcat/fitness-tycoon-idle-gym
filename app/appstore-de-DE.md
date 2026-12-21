@@ -28,7 +28,7 @@ SIEH DEINE MITGLIEDER WACHSEN
 Die Mitglieder checken am Tresen oder am Kartentor ein, suchen sich ein Gerät und trainieren. Anfänger werden fit, und Fitte werden stark. Man sieht es an ihren Körpern.
 
 STELL DEIN TEAM EIN
-Eine Empfangskraft, eine Putzkraft, Personal Trainer, die durch die Halle gehen, eine Yogalehrerin, ein Spinning-Trainer, ein Body-Pump-Trainer und ein Hyrox-Coach. Baue Kursräume und fülle sie.
+Eine Empfangskraft, eine Putzkraft, Personal Trainer, die durch die Halle gehen, eine Yogalehrerin, ein Spin-Trainer, ein Pump-Trainer und ein Hybrid-Coach. Baue Kursräume und fülle sie.
 
 VERDIENE, WÄHREND DU WEG BIST
 Die Kasse füllt sich auch bei geschlossener App, bis zu einer Grenze, die du erhöhen kannst. Jeden Tag wartet ein Geschenk, und eine tägliche Herausforderung hält dich in Schwung.

@@ -8,7 +8,7 @@ export const SAKER = {
   reception: { w: 3, h: 2, niva: 0, pris: 0, max: 1, kat: 'service', ikon: 'kassa', namn: ['Reception', 'Reception'], text: ['Members check in here and pay their fee.', 'Här blippar medlemmarna in och betalar avgiften.'] },
   lopband: { w: 1, h: 2, niva: 0, pris: 120, ink: 6, tid: 7, typ: 'spring', kat: 'maskin', ikon: 'lopband', platser: [[0.5, 1.55, 'spring']], namn: ['Treadmill', 'Löpband'], text: ['Cardio for everyone. Cheap and popular.', 'Kondition för alla. Billigt och populärt.'] },
   bank: { w: 1, h: 2, niva: 0, pris: 150, ink: 7, tid: 7, typ: 'bank', kat: 'vikter', ikon: 'hantel', platser: [[0.5, 1.45, 'bank']], namn: ['Bench press', 'Bänkpress'], text: ['The classic. Members get strong here.', 'Klassikern. Här blir medlemmarna starka.'] },
-  cykel: { w: 1, h: 1, niva: 1, pris: 300, ink: 7, tid: 6, typ: 'cykel', kat: 'maskin', ikon: 'lopband', platser: [[0.42, 0.86, 'cykel']], namn: ['Spin bike', 'Spinningcykel'], text: ['Small and quick. Fits in any corner.', 'Liten och snabb. Får plats i varje hörn.'] },
+  cykel: { w: 1, h: 1, niva: 1, pris: 300, ink: 7, tid: 6, typ: 'cykel', kat: 'maskin', ikon: 'lopband', platser: [[0.42, 0.86, 'cykel']], namn: ['Spin bike', 'Spincykel'], text: ['Small and quick. Fits in any corner.', 'Liten och snabb. Får plats i varje hörn.'] },
   hantel: { w: 2, h: 2, niva: 1, pris: 400, ink: 9, tid: 7, typ: 'curl', kat: 'vikter', ikon: 'hantel', platser: [[1, 1.75, 'curl']], namn: ['Dumbbell rack', 'Hantelställ'], text: ['Free weights for curls and presses.', 'Fria vikter för curls och press.'] },
   rodd: { w: 2, h: 1, niva: 3, pris: 1200, ink: 11, tid: 7, typ: 'rodd', kat: 'maskin', ikon: 'lopband', platser: [[0.95, 0.85, 'rodd']], namn: ['Rowing machine', 'Roddmaskin'], text: ['Full-body cardio. Members love it.', 'Kondition för hela kroppen. Medlemmarna älskar den.'] },
   blipp: { w: 1, h: 1, niva: 4, pris: 2000, max: 2, kat: 'service', ikon: 'kassa', namn: ['Card gate', 'Blippgrind'], text: ['Members beep in with their card by themselves.', 'Medlemmarna blippar in med kortet själva.'] },
@@ -22,9 +22,9 @@ export const SAKER = {
   kabel: { w: 2, h: 2, niva: 8, pris: 45000, ink: 30, tid: 8, typ: 'kabel', kat: 'maskin', ikon: 'hantel', platser: [[1, 1.55, 'kabel']], namn: ['Cable machine', 'Kabelmaskin'], text: ['Pulls and presses from every angle.', 'Drag och press från alla håll.'] },
   rigg: { w: 3, h: 2, niva: 8, pris: 60000, ink: 26, tid: 8, typ: 'rigg', kat: 'fritt', ikon: 'upp', platser: [[0.8, 0.95, 'pullup'], [2.2, 1.6, 'hopp']], namn: ['Calisthenics rig', 'Calisthenics-rigg'], text: ['Rings, bars and dips for two at once.', 'Ringar, stänger och dips för två samtidigt.'] },
   bastu: { w: 2, h: 2, niva: 9, pris: 80000, salj: 35, trivsel: 8, kat: 'service', ikon: 'bastu', platser: [[1, 1.9, 'dold'], [1, 1.9, 'dold'], [1, 1.9, 'dold']], namn: ['Sauna', 'Bastu'], text: ['A warm rest after training. Members pay extra.', 'Varm vila efter passet. Medlemmarna betalar extra.'] },
-  spin: { w: 4, h: 3, niva: 9, pris: 200000, ink: 32, tid: 10, typ: 'spin', kat: 'ytor', larare: 'spin', ikon: 'lopband', platser: [[0.6, 1.75, 'cykel'], [1.6, 1.75, 'cykel'], [2.6, 1.75, 'cykel'], [1.1, 2.75, 'cykel'], [2.1, 2.75, 'cykel']], larPlats: [3.5, 0.75, 'cykel'], namn: ['Spinning studio', 'Spinningsal'], text: ['Five bikes and loud music. Needs a spinning instructor.', 'Fem cyklar och hög musik. Kräver en spinninginstruktör.'] },
-  pump: { w: 4, h: 3, niva: 10, pris: 400000, ink: 40, tid: 10, typ: 'pump', kat: 'ytor', larare: 'pump', ikon: 'hantel', platser: [[0.85, 1.55, 'pump'], [2.0, 1.55, 'pump'], [3.15, 1.55, 'pump'], [1.4, 2.55, 'pump'], [2.6, 2.55, 'pump']], larPlats: [2, 0.55, 'pump'], namn: ['Body Pump studio', 'Body Pump-sal'], text: ['Group class for five. Needs a Body Pump instructor.', 'Gruppass för fem. Kräver en Body Pump-instruktör.'] },
-  hyrox: { w: 4, h: 2, niva: 11, pris: 900000, ink: 60, tid: 10, typ: 'hyrox', kat: 'ytor', larare: 'hyrox', ikon: 'blixt', platser: [[0.7, 1.2, 'hyrox'], [2.0, 1.55, 'hopp'], [3.2, 1.3, 'hopp']], larPlats: [2.0, 0.6, 'coach'], namn: ['Hyrox lane', 'Hyrox-bana'], text: ['Sled, wall balls and sandbags. Top pay.', 'Släde, wall balls och sandsäckar. Bäst betalt.'] },
+  spin: { w: 4, h: 3, niva: 9, pris: 200000, ink: 32, tid: 10, typ: 'spin', kat: 'ytor', larare: 'spin', ikon: 'lopband', platser: [[0.6, 1.75, 'cykel'], [1.6, 1.75, 'cykel'], [2.6, 1.75, 'cykel'], [1.1, 2.75, 'cykel'], [2.1, 2.75, 'cykel']], larPlats: [3.5, 0.75, 'cykel'], namn: ['Spin studio', 'Spinsal'], text: ['Five bikes and loud music. Needs a spin instructor.', 'Fem cyklar och hög musik. Kräver en spininstruktör.'] },
+  pump: { w: 4, h: 3, niva: 10, pris: 400000, ink: 40, tid: 10, typ: 'pump', kat: 'ytor', larare: 'pump', ikon: 'hantel', platser: [[0.85, 1.55, 'pump'], [2.0, 1.55, 'pump'], [3.15, 1.55, 'pump'], [1.4, 2.55, 'pump'], [2.6, 2.55, 'pump']], larPlats: [2, 0.55, 'pump'], namn: ['Pump studio', 'Pump-sal'], text: ['Group class for five. Needs a Pump instructor.', 'Gruppass för fem. Kräver en Pump-instruktör.'] },
+  hyrox: { w: 4, h: 2, niva: 11, pris: 900000, ink: 60, tid: 10, typ: 'hyrox', kat: 'ytor', larare: 'hyrox', ikon: 'blixt', platser: [[0.7, 1.2, 'hyrox'], [2.0, 1.55, 'hopp'], [3.2, 1.3, 'hopp']], larPlats: [2.0, 0.6, 'coach'], namn: ['Hybrid lane', 'Hybrid-bana'], text: ['Sled, wall balls and sandbags. Top pay.', 'Släde, wall balls och sandsäckar. Bäst betalt.'] },
   vaxt: { w: 1, h: 1, niva: 0, pris: 80, trivsel: 1, kat: 'dekor', ikon: 'hjarta', namn: ['Plant', 'Växt'], text: ['A little green makes the gym nicer.', 'Lite grönt gör gymmet trivsammare.'] },
   vatten: { w: 1, h: 1, niva: 1, pris: 300, trivsel: 2, kat: 'dekor', ikon: 'svett', namn: ['Water cooler', 'Vattenautomat'], text: ['Free water. Members like that.', 'Gratis vatten. Det gillar medlemmarna.'] },
   spegel: { w: 1, h: 1, niva: 2, pris: 800, trivsel: 2, kat: 'dekor', ikon: 'stjarna', namn: ['Mirror', 'Spegel'], text: ['For checking your form. And your muscles.', 'För att kolla tekniken. Och musklerna.'] },
@@ -47,9 +47,9 @@ export const PERSONAL = {
   stad: { niva: 2, pris: 600, max: 3, ikon: 'svett', namn: ['Cleaner', 'Städare'], text: ['Mops up sweat so the gym stays fresh.', 'Torkar upp svett så att gymmet håller sig fräscht.'] },
   pt: { niva: 5, pris: 6000, max: 3, ikon: 'pt', namn: ['Personal trainer', 'Personlig tränare'], text: ['Walks around and coaches. +50% pay and faster muscles.', 'Går runt och peppar. +50 % betalt och snabbare muskler.'] },
   yoga: { niva: 7, pris: 20000, max: 2, ikon: 'yoga', namn: ['Yoga teacher', 'Yogalärare'], text: ['Leads the classes in the yoga studio.', 'Leder passen i yogasalen.'] },
-  spin: { niva: 9, pris: 120000, max: 2, ikon: 'lopband', namn: ['Spinning instructor', 'Spinninginstruktör'], text: ['Leads the classes in the spinning studio.', 'Leder passen i spinningsalen.'] },
-  pump: { niva: 10, pris: 250000, max: 2, ikon: 'hantel', namn: ['Body Pump instructor', 'Body Pump-instruktör'], text: ['Leads Body Pump classes with barbells and music.', 'Leder Body Pump-passen med skivstång och musik.'] },
-  hyrox: { niva: 11, pris: 600000, max: 2, ikon: 'blixt', namn: ['Hyrox coach', 'Hyrox-coach'], text: ['Runs the Hyrox lane: sleds, wall balls and running.', 'Kör Hyrox-banan: släde, wall balls och löpning.'] },
+  spin: { niva: 9, pris: 120000, max: 2, ikon: 'lopband', namn: ['Spin instructor', 'Spininstruktör'], text: ['Leads the classes in the spin studio.', 'Leder passen i spinsalen.'] },
+  pump: { niva: 10, pris: 250000, max: 2, ikon: 'hantel', namn: ['Pump instructor', 'Pump-instruktör'], text: ['Leads Pump classes with barbells and music.', 'Leder Pump-passen med skivstång och musik.'] },
+  hyrox: { niva: 11, pris: 600000, max: 2, ikon: 'blixt', namn: ['Hybrid coach', 'Hybrid-coach'], text: ['Runs the Hybrid lane: sleds, wall balls and running.', 'Kör Hybrid-banan: släde, wall balls och löpning.'] },
 };
 export const personalPris = (id, antal) => Math.round(PERSONAL[id].pris * Math.pow(1.8, antal) / 10) * 10;
 export const NAMN_PERSONAL = ['Maja', 'Leo', 'Nora', 'Sami', 'Ines', 'Theo', 'Lova', 'Omar', 'Vera', 'Kai', 'Elsa', 'Nils', 'Aida', 'Juno'];
@@ -79,7 +79,7 @@ export const MAL = [
   { typ: 'har', id: 'bank', n: 2, mynt: 120, dia: 5, namn: ['Have 2 bench presses', 'Ha 2 bänkpressar'] },
   { typ: 'har', id: 'vaxt', n: 1, mynt: 100, namn: ['Put out a plant', 'Ställ ut en växt'] },
   { typ: 'anst', id: 'rec', n: 1, mynt: 200, dia: 10, namn: ['Hire a receptionist', 'Anställ en receptionist'] },
-  { typ: 'har', id: 'cykel', n: 1, mynt: 200, namn: ['Buy a spin bike', 'Köp en spinningcykel'] },
+  { typ: 'har', id: 'cykel', n: 1, mynt: 200, namn: ['Buy a spin bike', 'Köp en spincykel'] },
   { typ: 'lokal', n: 1, mynt: 400, dia: 10, namn: ['Expand into the storeroom', 'Bygg ut i förrådet'] },
   { typ: 'har', id: 'hantel', n: 1, mynt: 400, namn: ['Buy a dumbbell rack', 'Köp ett hantelställ'] },
   { typ: 'uppg', n: 2, mynt: 450, namn: ['Upgrade a machine', 'Uppgradera en maskin'] },
@@ -106,13 +106,13 @@ export const MAL = [
   { typ: 'har', id: 'bastu', n: 1, mynt: 20000, dia: 30, namn: ['Build a sauna', 'Bygg en bastu'] },
   { typ: 'starka', s: 2, n: 5, mynt: 25000, namn: ['Make 5 members really strong', 'Gör 5 medlemmar riktigt starka'] },
   { typ: 'lokal', n: 6, mynt: 50000, dia: 30, namn: ['Move into the corner house', 'Flytta in i hörnhuset'] },
-  { typ: 'har', id: 'spin', n: 1, mynt: 40000, namn: ['Build a spinning studio', 'Bygg en spinningsal'] },
-  { typ: 'anst', id: 'spin', n: 1, mynt: 40000, dia: 30, namn: ['Hire a spinning instructor', 'Anställ en spinninginstruktör'] },
-  { typ: 'har', id: 'pump', n: 1, mynt: 60000, namn: ['Build a Body Pump studio', 'Bygg en Body Pump-sal'] },
-  { typ: 'anst', id: 'pump', n: 1, mynt: 60000, dia: 40, namn: ['Hire a Body Pump instructor', 'Anställ en Body Pump-instruktör'] },
+  { typ: 'har', id: 'spin', n: 1, mynt: 40000, namn: ['Build a spin studio', 'Bygg en spinsal'] },
+  { typ: 'anst', id: 'spin', n: 1, mynt: 40000, dia: 30, namn: ['Hire a spin instructor', 'Anställ en spininstruktör'] },
+  { typ: 'har', id: 'pump', n: 1, mynt: 60000, namn: ['Build a Pump studio', 'Bygg en Pump-sal'] },
+  { typ: 'anst', id: 'pump', n: 1, mynt: 60000, dia: 40, namn: ['Hire a Pump instructor', 'Anställ en Pump-instruktör'] },
   { typ: 'lokal', n: 7, mynt: 250000, dia: 60, namn: ['Move into the old factory', 'Flytta in i gamla fabriken'] },
-  { typ: 'har', id: 'hyrox', n: 1, mynt: 300000, namn: ['Build a Hyrox lane', 'Bygg en Hyrox-bana'] },
-  { typ: 'anst', id: 'hyrox', n: 1, mynt: 300000, dia: 60, namn: ['Hire a Hyrox coach', 'Anställ en Hyrox-coach'] },
+  { typ: 'har', id: 'hyrox', n: 1, mynt: 300000, namn: ['Build a Hybrid lane', 'Bygg en Hybrid-bana'] },
+  { typ: 'anst', id: 'hyrox', n: 1, mynt: 300000, dia: 60, namn: ['Hire a Hybrid coach', 'Anställ en Hybrid-coach'] },
   { typ: 'lokal', n: 8, mynt: 600000, dia: 80, namn: ['Move into the sports hall', 'Flytta in i sporthallen'] },
   { typ: 'starka', s: 2, n: 12, mynt: 800000, namn: ['Get 12 members really strong', 'Få 12 medlemmar riktigt starka'] },
   { typ: 'in', n: 5000, mynt: 1000000, dia: 50, namn: ['Check in 5,000 members', 'Blippa in 5 000 medlemmar'] },
@@ -136,4 +136,4 @@ export const STEG_XP = [0, 6, 20];          // xp för steg 1 (i form) och 2 (st
 export const STEGNAMN = [['Beginner', 'Nybörjare'], ['In shape', 'I form'], ['Strong', 'Stark']];
 // önskan → ikon i pratbubblan
 export const TYPIKON = { spring: 'lopband', bank: 'hantel', cykel: 'lopband', curl: 'hantel', rodd: 'lopband', boxa: 'hjarta', pullup: 'upp', knaboj: 'hantel', kabel: 'hantel', rigg: 'upp', yoga: 'yoga', pump: 'hantel', hyrox: 'blixt', spin: 'lopband' };
-export const TYPNAMN = { spring: ['run on the treadmill', 'springa på löpbandet'], bank: ['bench press', 'köra bänkpress'], cykel: ['ride a spin bike', 'cykla'], curl: ['lift dumbbells', 'lyfta hantlar'], rodd: ['row', 'ro'], boxa: ['box', 'boxas'], pullup: ['do pull-ups', 'göra pull-ups'], knaboj: ['squat', 'köra knäböj'], kabel: ['use the cable machine', 'köra kabelmaskinen'], rigg: ['train on the rig', 'träna i riggen'], yoga: ['do yoga', 'köra yoga'], pump: ['do Body Pump', 'köra Body Pump'], hyrox: ['do Hyrox', 'köra Hyrox'], spin: ['join a spinning class', 'köra spinning'] };
+export const TYPNAMN = { spring: ['run on the treadmill', 'springa på löpbandet'], bank: ['bench press', 'köra bänkpress'], cykel: ['ride a spin bike', 'cykla'], curl: ['lift dumbbells', 'lyfta hantlar'], rodd: ['row', 'ro'], boxa: ['box', 'boxas'], pullup: ['do pull-ups', 'göra pull-ups'], knaboj: ['squat', 'köra knäböj'], kabel: ['use the cable machine', 'köra kabelmaskinen'], rigg: ['train on the rig', 'träna i riggen'], yoga: ['do yoga', 'köra yoga'], pump: ['do Pump', 'köra Pump'], hyrox: ['do hybrid training', 'köra hybridträning'], spin: ['join a spin class', 'köra spin'] };

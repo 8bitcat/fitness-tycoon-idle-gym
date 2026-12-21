@@ -28,7 +28,7 @@ SE MEDLEMMENE VOKSE
 Medlemmene sjekker inn i resepsjonen eller ved kortporten, finner et apparat og trener. Nybegynnere blir spreke, og de spreke blir sterke. Det synes på kroppen.
 
 ANSETT TEAMET DITT
-En resepsjonist, en renholder, personlige trenere som går rundt i salen, en yogalærer, en spinninginstruktør, en Body Pump-instruktør og en Hyrox-trener. Bygg gruppetimerom og fyll dem.
+En resepsjonist, en renholder, personlige trenere som går rundt i salen, en yogalærer, en spininstruktør, en Pump-instruktør og en Hybrid-trener. Bygg gruppetimerom og fyll dem.
 
 TJEN PENGER NÅR DU ER BORTE
 Kassen fylles på selv når appen er lukket, opp til en grense du kan heve. En gave venter hver dag, og en daglig utfordring holder deg i gang.

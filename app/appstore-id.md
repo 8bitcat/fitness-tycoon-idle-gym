@@ -28,7 +28,7 @@ LIHAT ANGGOTAMU BERTUMBUH
 Anggota check-in di meja atau gerbang kartu, mencari alat, lalu berlatih. Pemula jadi bugar, dan yang bugar jadi kuat. Terlihat jelas dari tubuh mereka.
 
 REKRUT TIMMU
-Resepsionis, petugas kebersihan, personal trainer yang berkeliling gym, guru yoga, instruktur spinning, instruktur Body Pump, dan pelatih Hyrox. Bangun ruang kelas dan penuhi.
+Resepsionis, petugas kebersihan, personal trainer yang berkeliling gym, guru yoga, instruktur spin, instruktur Pump, dan pelatih Hybrid. Bangun ruang kelas dan penuhi.
 
 DAPAT UANG SAAT KAMU PERGI
 Kasnya terus terisi walau aplikasi ditutup, sampai batas yang bisa kamu naikkan. Hadiah menunggu setiap hari, dan tantangan harian menjaga semangatmu.

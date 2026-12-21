@@ -28,7 +28,7 @@ VOIS TES MEMBRES PROGRESSER
 Les membres badgent à l'accueil ou au portique, trouvent une machine et s'entraînent. Les débutants deviennent en forme, et ceux en forme deviennent forts. Ça se voit sur leur corps.
 
 RECRUTE TON ÉQUIPE
-Un réceptionniste, un agent d'entretien, des coachs personnels qui font le tour de la salle, une prof de yoga, un coach de spinning, un coach de Body Pump et un coach Hyrox. Construis des salles de cours collectifs et remplis-les.
+Un réceptionniste, un agent d'entretien, des coachs personnels qui font le tour de la salle, une prof de yoga, un coach de spin, un coach de Pump et un coach Hybrid. Construis des salles de cours collectifs et remplis-les.
 
 GAGNE DE L'ARGENT PENDANT TON ABSENCE
 La caisse continue de se remplir quand l'appli est fermée, jusqu'à une limite que tu peux relever. Un cadeau t'attend chaque jour, et un défi quotidien te garde motivé.

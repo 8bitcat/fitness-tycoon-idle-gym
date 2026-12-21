@@ -28,7 +28,7 @@ SE DINE MEDLEMMER VOKSE
 Medlemmerne tjekker ind i receptionen eller ved kortlåsen, finder en maskine og træner. Begyndere bliver i form, og dem i form bliver stærke. Man kan se det på kroppen.
 
 ANSÆT DIT HOLD
-En receptionist, en rengøringsassistent, personlige trænere, der går rundt i salen, en yogalærer, en spinninginstruktør, en Body Pump-instruktør og en Hyrox-træner. Byg holdsale og fyld dem.
+En receptionist, en rengøringsassistent, personlige trænere, der går rundt i salen, en yogalærer, en spininstruktør, en Pump-instruktør og en Hybrid-træner. Byg holdsale og fyld dem.
 
 TJEN, MENS DU ER VÆK
 Kassen bliver ved med at fyldes, når appen er lukket, op til en grænse, du kan hæve. En gave venter hver dag, og en daglig udfordring holder dig i gang.

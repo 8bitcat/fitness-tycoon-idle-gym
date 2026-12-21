@@ -28,7 +28,7 @@ GUARDA CRESCERE I TUOI ISCRITTI
 Gli iscritti timbrano alla reception o al tornello con la tessera, trovano un attrezzo e si allenano. I principianti diventano in forma, e chi è in forma diventa forte. Lo si vede dal fisico.
 
 ASSUMI IL TUO TEAM
-Un receptionist, un addetto alle pulizie, personal trainer che girano per la sala, un'insegnante di yoga, un istruttore di spinning, un istruttore di Body Pump e un coach di Hyrox. Costruisci le sale corsi e riempile.
+Un receptionist, un addetto alle pulizie, personal trainer che girano per la sala, un'insegnante di yoga, un istruttore di spin, un istruttore di Pump e un coach di Hybrid. Costruisci le sale corsi e riempile.
 
 GUADAGNA ANCHE QUANDO SEI VIA
 La cassa continua a riempirsi con l'app chiusa, fino a un limite che puoi alzare. Ogni giorno ti aspetta un regalo, e una sfida quotidiana ti tiene in moto.
@@ -45,7 +45,7 @@ Disponibile in 15 lingue.
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-allenamento,simulatore,gestionale,club,istruttore,muscoli,pesi,pixel,costruire,sport,yoga,crossfit
+allenamento,simulatore,gestionale,club,istruttore,muscoli,pesi,pixel,costruire,sport,yoga,forza
 ```
 
 **Support URL**

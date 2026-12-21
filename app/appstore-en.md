@@ -30,7 +30,7 @@ WATCH YOUR MEMBERS GROW
 Members check in at the desk or the card gate, find a machine and train. Beginners turn fit, and fit members turn strong. You can see it on their bodies.
 
 HIRE YOUR TEAM
-A receptionist, a cleaner, personal trainers who walk the floor, a yoga teacher, a spinning instructor, a Body Pump instructor and a Hyrox coach. Build class rooms and fill them.
+A receptionist, a cleaner, personal trainers who walk the floor, a yoga teacher, a spin instructor, a Pump instructor and a Hybrid coach. Build class rooms and fill them.
 
 EARN WHILE YOU ARE AWAY
 The till keeps filling when the app is closed, up to a limit you can raise. A gift waits every day, and a daily challenge keeps you going.
@@ -69,7 +69,7 @@ https://8bitcat.github.io/fitness-tycoon-idle-gym/
 ```
 1) No account or login. On first launch a short guide points at the real buttons and moves on only when the right thing is tapped. It can be skipped and opened again from the menu.
 
-2) How to play (portrait, one hand): you take over a tiny basement gym. Members arrive and check in at the reception desk or card gate, walk to a machine, train and pay. Tap the Build button in the bottom bar to place the reception, machines, snack machine, clothes shop, locker room, sauna and class rooms (yoga, spinning, Body Pump, Hyrox) with coins. Staff (receptionist, cleaner, personal trainers and class instructors) are hired in the same way and work automatically. Members get stronger in three body stages (beginner, fit, strong). The goal bar shows what is needed to move on to the next of 10 gyms.
+2) How to play (portrait, one hand): you take over a tiny basement gym. Members arrive and check in at the reception desk or card gate, walk to a machine, train and pay. Tap the Build button in the bottom bar to place the reception, machines, snack machine, clothes shop, locker room, sauna and class rooms (yoga, spin, Pump, Hybrid) with coins. Staff (receptionist, cleaner, personal trainers and class instructors) are hired in the same way and work automatically. Members get stronger in three body stages (beginner, fit, strong). The goal bar shows what is needed to move on to the next of 10 gyms.
 
 3) Purpose and audience: a calm building and management game about running a gym, for a general audience. No violence, no chat, no user generated content, no gambling, no loot boxes or random paid rewards, no ads.
 

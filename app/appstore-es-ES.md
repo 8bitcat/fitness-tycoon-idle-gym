@@ -28,7 +28,7 @@ MIRA CRECER A TUS SOCIOS
 Los socios fichan en el mostrador o en el torno de tarjeta, buscan una máquina y entrenan. Los principiantes se ponen en forma y los que están en forma se vuelven fuertes. Se nota en sus cuerpos.
 
 CONTRATA A TU EQUIPO
-Un recepcionista, una limpiadora, entrenadores personales que recorren la sala, una profesora de yoga, un monitor de spinning, un monitor de Body Pump y un entrenador de Hyrox. Construye salas de clases y llénalas.
+Un recepcionista, una limpiadora, entrenadores personales que recorren la sala, una profesora de yoga, un monitor de spin, un monitor de Pump y un entrenador de Hybrid. Construye salas de clases y llénalas.
 
 GANA MIENTRAS ESTÁS FUERA
 La caja sigue llenándose con la app cerrada, hasta un límite que puedes subir. Cada día te espera un regalo, y un reto diario te mantiene en marcha.

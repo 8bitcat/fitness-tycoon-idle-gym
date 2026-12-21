@@ -28,7 +28,7 @@ KATSO, KUINKA JÄSENET KASVAVAT
 Jäsenet kirjautuvat sisään tiskillä tai korttiportilla, löytävät laitteen ja treenaavat. Aloittelijoista tulee kuntoisia ja kuntoisista vahvoja. Sen näkee heidän vartalostaan.
 
 PALKKAA TIIMISI
-Vastaanottovirkailija, siivooja, henkilökohtaiset valmentajat, jotka kiertävät salilla, joogaopettaja, spinning-ohjaaja, Body Pump -ohjaaja ja Hyrox-valmentaja. Rakenna ryhmäliikuntasalit ja täytä ne.
+Vastaanottovirkailija, siivooja, henkilökohtaiset valmentajat, jotka kiertävät salilla, joogaopettaja, spin-ohjaaja, Pump-ohjaaja ja Hybrid-valmentaja. Rakenna ryhmäliikuntasalit ja täytä ne.
 
 ANSAITSE, VAIKKA OLET POISSA
 Kassa täyttyy, vaikka sovellus on kiinni, rajaan asti, jota voit nostaa. Joka päivä odottaa lahja, ja päivittäinen haaste pitää vauhdissa.

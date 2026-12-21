@@ -48,7 +48,7 @@ const PRODUKTER = [
   { sku: PFX + 'guldkort', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Gold Card', 'Double income forever, bigger till'], sv: ['Guldkortet', 'Dubbla intäkter för alltid, större kassa'] } },
   { sku: PFX + 'burkM', typ: 'CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Protein Tub', '300 diamonds'], sv: ['Proteinburk', '300 diamanter'] } },
   { sku: PFX + 'burkL', typ: 'CONSUMABLE', usd: 11.99, loc: { 'en-US': ['Giant Protein Tub', '750 diamonds'], sv: ['Jätteburk protein', '750 diamanter'] } },
-  { sku: PFX + 'vip', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['VIP Club', 'Gold Card, 500 diamonds, free trainer'], sv: ['VIP-klubben', 'Guldkortet, 500 diamanter, gratis PT'] } },
+  { sku: PFX + 'vip', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['VIP Club', 'Gold Card, 500 diamonds, personal trainer'], sv: ['VIP-klubben', 'Guldkortet, 500 diamanter, personlig tränare'] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
@@ -158,7 +158,7 @@ if (cmd === 'allt') {
     for (const [locale, [name, description]] of Object.entries(P.loc)) {
       const fin = har.find((x) => x.attributes.locale === locale);
       if (!fin) { await call('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations', attributes: { locale, name, description }, relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id } } } } }); console.log(`  + ${locale}: ${name} – ${description}`); }
-      else if (fin.attributes.name !== name || fin.attributes.description !== description) console.log(`  (${locale} finns redan: "${fin.attributes.name}" / "${fin.attributes.description}" – lämnas)`);
+      else if (fin.attributes.name !== name || fin.attributes.description !== description) { await call('PATCH', `/v1/inAppPurchaseLocalizations/${fin.id}`, { data: { type: 'inAppPurchaseLocalizations', id: fin.id, attributes: { name, description } } }); console.log(`  ~ ${locale}: ${name} – ${description}`); }
     }
     // priset: USA som basland, exakt dollarpris
     const sched = await tyst404(call('GET', `/v2/inAppPurchases/${id}/iapPriceSchedule`));

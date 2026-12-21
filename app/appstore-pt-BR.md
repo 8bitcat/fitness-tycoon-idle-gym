@@ -28,7 +28,7 @@ VEJA SEUS ALUNOS CRESCEREM
 Os alunos passam na recepção ou na catraca com o cartão, acham um aparelho e treinam. Iniciantes ficam em forma, e quem está em forma fica forte. Dá para ver no corpo deles.
 
 CONTRATE SUA EQUIPE
-Um recepcionista, um faxineiro, personal trainers que circulam pelo salão, uma professora de yoga, um instrutor de spinning, um instrutor de Body Pump e um treinador de Hyrox. Construa salas de aula e encha todas.
+Um recepcionista, um faxineiro, personal trainers que circulam pelo salão, uma professora de yoga, um instrutor de spin, um instrutor de Pump e um treinador de Hybrid. Construa salas de aula e encha todas.
 
 GANHE ENQUANTO ESTÁ FORA
 A caixa continua enchendo com o app fechado, até um limite que você pode aumentar. Um presente espera por você todo dia, e um desafio diário mantém o ritmo.
