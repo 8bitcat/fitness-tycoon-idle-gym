@@ -1339,7 +1339,7 @@ function bot(o = {}){
   const m = malNr(S.mal);
   if(!malKlart(m)){
     if(m.typ === 'laga'){ for(const s of S.saker) if(s.trasig && S.mynt >= 40){ S.mynt -= 40; s.trasig = 0; } }
-    else if(m.typ === 'har'){ if(!kop(m.id) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id)){ const s = S.saker.filter(s => s.id !== 'reception' && !YTOR.includes(s.id) && (antal(s.id) > 1 || !SAKER[s.id].ink)).sort((a, b) => (SAKER[a.id].ink || 0) * a.n - (SAKER[b.id].ink || 0) * b.n)[0]; if(s) saljSak(s); } }
+    else if(m.typ === 'har'){ if(!kop(m.id) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id)){ const s = S.saker.filter(s => s.id !== 'reception' && !YTOR.includes(s.id) && s.id !== 'bastu').sort((a, b) => (SAKER[a.id].ink || 0) * a.n - (SAKER[b.id].ink || 0) * b.n)[0]; if(s) saljSak(s); } }
     else if(m.typ === 'anst'){ if(PERSONAL[m.id].niva <= niva()) anstall(m.id); }
     else if(m.typ === 'lokal'){ byggUt(); R.modal = null; }
     else if(m.typ === 'betyg'){ if(PERSONAL.stad.niva <= niva() && !(S.personal.stad)) anstall('stad'); S.pol.length = 0;
