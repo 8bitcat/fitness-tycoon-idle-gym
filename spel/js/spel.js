@@ -152,12 +152,14 @@ function nyMedlem(){
   return m;
 }
 const steg = (m) => m.xp >= STEG_XP[2] ? 2 : m.xp >= STEG_XP[1] ? 1 : 0;
-function spawna(){
+function spawna(vidDorren){
   const m = nyMedlem(); if(!m) return;
   const vanster = Math.random() < 0.5;
   const f = { m, x: vanster ? -0.5 : LOT_C + 0.5, y: TROTT + 0.5, vag: [], ts: 'in', t: 0, fi: Math.random() * 4, pass: 2 + Math.floor(Math.random() * 2), sak: null, plats: -1, onskan: null, vant: 0, dir: vanster ? 3 : 2 };
   f.vag = utvag().reverse().concat([{ x: dorrIn().x + 0.5, y: dorrIn().y + 0.5 }]);
   f.vag.unshift({ x: DX() + 0.5, y: TROTT + 0.5 });
+  // guidens första medlem står redan utanför dörren och går rakt in (annars väntade guiden 11 s på någon från gatan)
+  if(vidDorren){ f.x = DX() + 0.5; f.y = IY + IR() + 0.5; f.dir = 1; f.vag = [{ x: dorrIn().x + 0.5, y: dorrIn().y + 0.5 }]; }
   R.folk.push(f);
   return f;
 }
@@ -1263,9 +1265,10 @@ function uppdatera(dt){
   const tak = 1 + Math.ceil(stationer * 1.2);
   if(recFinns && S.guide.steg >= 3){
     R.spawn -= dt;
-    const guideVantar = !S.guide.klar && S.guide.steg <= 3;
+    const guideVantar = !S.guide.klar && S.guide.steg <= 3, guideForsta = guideVantar && S.guide.steg === 3 && !R.guideMedlem;
+    if(guideForsta) R.spawn = Math.min(R.spawn, 0.4);   // receptionen står: den första medlemmen kommer direkt
     if(R.spawn <= 0 && inneNu < tak && !(guideVantar && R.folk.length >= 1)){
-      const f = spawna(); if(S.guide.steg === 3 && !R.guideMedlem) R.guideMedlem = f;
+      const f = spawna(guideForsta); if(guideForsta) R.guideMedlem = f;
       const bas = Math.max(1.1, 8.5 / (1 + stationer * 0.4));
       R.spawn = bas / (0.6 + R.betyg * 0.2) / (S.turbo > Date.now() ? 1.6 : 1) * (0.7 + Math.random() * 0.6);
     }

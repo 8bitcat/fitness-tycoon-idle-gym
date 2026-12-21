@@ -33,8 +33,10 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.mouse.click(195, 300); console.log('tryck utanför under guiden:', (await S()).steg === 0 ? 'ignorerat ✓' : 'FEL');
   await tryck(/^bygg$/); await steg(1); await bild('guide-1-reception');
   await tryck(/^kort-reception$/); await steg(2); await bild('guide-2-placera');
-  await tryck(/^placera-ok$/); await steg(3);
-  await vanta(() => window.SPEL.kn().some(k => k.id === 'medlem-in'), 'medlem vid disken', 60000); await bild('guide-3-medlem');
+  await tryck(/^placera-ok$/); await steg(3); const t3 = Date.now();
+  await vanta(() => window.SPEL.kn().some(k => k.id === 'medlem-in'), 'medlem vid disken', 60000);
+  const vant = (Date.now() - t3) / 1000; console.log(`medlem vid disken efter ${vant.toFixed(1)} s`); if(vant > 5) fel.push(`guiden väntade ${vant.toFixed(1)} s på första medlemmen (högst 5)`);
+  await bild('guide-3-medlem');
   await tryck(/^medlem-in$/); await steg(4); await bild('guide-4-lopband');
   await tryck(/^sak-lopband-trasig$/); await bild('guide-4b-laga');
   await tryck(/^laga$/); await steg(5); await bild('guide-5-mal');
