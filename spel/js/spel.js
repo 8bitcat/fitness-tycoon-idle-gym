@@ -38,7 +38,7 @@ function nyttSpel(){
     dag: { senast: '', kort: 0, svit: 0, tagen: true, forra: '' }, utm: null,
     sist: Date.now(), ips: 0, turbo: 0, kop: {}, tx: [], sessioner: 0, speldagar: 0, forstaDag: idag(), sistDag: '',
     startpaket: { visad: 0 }, notisFragad: false, glad: 0, gymNamn: 'Pump Club', smek: SMEK_A[Math.floor(Math.random() * 10)] + ' ' + SMEK_B[Math.floor(Math.random() * 10)],
-    utmKlara: 0, idagIn: 0, idagDag: '', gratisStaty: 0, gratisPT: 0, nyttMarke: {} };
+    utmKlara: 0, idagIn: 0, idagDag: '', gratisStaty: 0, gratisPT: 0, nyttMarke: {}, tips: {} };
 }
 let S;
 const befintlig = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
@@ -1210,6 +1210,8 @@ const MODAL = {
 };
 function oppnaDiaBrist(){ toast(L(['Not enough diamonds.', 'Inte tillräckligt med diamanter.'])); oppna('butik'); }
 function efterBelon(M){
+  // första gymnivån: vad nivån är och vad den öppnade (m5)
+  if(M.ny && !S.tips.niva) visaTips('niva', L(['Every 3 goals raise the gym level. Level {0} unlocked: {1}.', 'Var tredje mål höjer gymnivån. Nivå {0} öppnade: {1}.'], niva(), (M.upp || []).map(k => L((SAKER[k] || PERSONAL[k]).namn)).join(', ')), { mal: 'mal' });
   // notisfrågan efter första framgången (aldrig vid start)
   if(!S.notisFragad && S.guide.klar && PL.kanFraga()){ S.notisFragad = true; setTimeout(() => { if(!R.modal && !R.place) oppna('notisfraga'); }, 600); }
   // nybörjarpaketet: en gång, från session 3, efter att lokalen byggts ut första gången
@@ -1401,7 +1403,7 @@ function rita(dt){
   ritaVarld();
   varldsYtor();
   ritaPop(dt);
-  if(!R.place) ritaHud(); else ritaPlacering();
+  if(!R.place){ ritaHud(); ritaTips(); } else ritaPlacering();
   ritaModal();
   ritaFyrverk(dt);
   ritaGuide();
@@ -1449,6 +1451,27 @@ function traff(x, y){
   for(let i = lista.length - 1; i >= 0; i--){ const k = lista[i]; if(x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) return k; }
   return null;
 }
+// ---------- tipsen ----------
+// En lapp första gången något händer (ny nivå, någon väntar, en pöle). Den stoppar inte spelet: den försvinner när spelaren
+// trycker på det den pekar på, eller på ✕. Varje tips visas en gång (S.tips).
+function visaTips(id, text, o = {}){ if(S.tips[id] || (R.tips && R.tips.id === id)) return; R.tips = { id, text, ...o, t: 0 }; }
+function tipsKlar(){ if(!R.tips) return; S.tips[R.tips.id] = 1; const f = R.tips.efter; R.tips = null; spara(); if(f) f(); }
+function ritaTips(){
+  const T = R.tips; if(!T || R.modal || guideAktiv()) return;
+  T.t += 1 / 60;
+  const ky = H - SB - 66, bh = 34 + rader(T.text, W - 110, 13).length * 17, by = r2(ky - 80 - bh);
+  // pilen och ramen: en knapp (T.mal) eller en plats på golvet (T.varld)
+  const p = Math.sin(R.t * 6) > 0 ? 2 : 0;
+  const mal = T.mal ? R.kn.find(k => k.id === T.mal) : null;
+  if(mal){ g.strokeStyle = '#f6d050'; g.lineWidth = 4; g.strokeRect(mal.x - 4 - p, mal.y - 4 - p, mal.w + 8 + p * 2, mal.h + 8 + p * 2);
+    const ovan = mal.y > H / 2; (ovan ? ritNed : rit)(G.ikon('pil'), r2(mal.x + mal.w / 2 - 16), ovan ? mal.y - 40 - p * 2 : mal.y + mal.h + 6 + p * 2); }
+  if(T.varld){ const v = T.varld(); if(v) ritNed(G.ikon('pil'), r2(zsx(v.x) - 16), r2(zsy(v.y) - 40 - p * 2)); }
+  lapp(12, by, W - 24, bh, { nal: '#e8604c' });
+  rit(G.ikon(T.ik || 'info'), 22, by + 12);
+  stycke(T.text, 64, by + 22, W - 110, { size: 13, lh: 17 });
+  knapp('tipsStang', W - 56, by + 6, 40, 40, '', tipsKlar, { farg: 'rod', ik: 'kryss', platt: 1 });
+}
+
 function tryck(x, y){
   // i guiden: bara målet, «Nästa» och «Hoppa över» tar emot tryck
   if(guideAktiv()){
@@ -1462,7 +1485,8 @@ function tryck(x, y){
   }
   const k = traff(x, y);
   if(R.place && golvTryck(k)){ if(y < placeringY() - 6) flyttaSpoke(x, y); return; }
-  if(k && k.f){ k.f(); return; }
+  const tipsMal = R.tips && k && !R.modal && (k.id === R.tips.mal || (R.tips.ytor || []).includes(k.id));
+  if(k && k.f){ k.f(); if(tipsMal) tipsKlar(); return; }
 }
 const golvTryck = (k) => !k || k.id === 'modal-bakom' || k.id.startsWith('sak-') || k.id === 'pol' || k.id === 'medlem-in';
 function flyttaSpoke(x, y){
@@ -1510,7 +1534,7 @@ async function hamtaVanner(){ try { R.vlista = await PL.vanner.lista(); } catch 
 window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), S: () => S, R: () => R, T: R,
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla,
-  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }

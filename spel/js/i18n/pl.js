@@ -318,5 +318,6 @@ export default {
   "{0} goals to go": "zostały {0} cele",
   "With the Gold Card: +{0}": "Ze Złotą Kartą: +{0}",
   "2× income and {0} hours in the till": "2× przychód i {0} godz. w kasie",
-  "Collect ×2 for {0}": "Odbierz ×2 za {0}"
+  "Collect ×2 for {0}": "Odbierz ×2 za {0}",
+  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Co 3 cele poziom siłowni rośnie. Poziom {0} odblokowuje: {1}."
 };

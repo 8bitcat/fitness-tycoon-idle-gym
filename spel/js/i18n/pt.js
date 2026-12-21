@@ -318,5 +318,6 @@ export default {
   "{0} goals to go": "faltam {0} metas",
   "With the Gold Card: +{0}": "Com o Cartão Ouro: +{0}",
   "2× income and {0} hours in the till": "2× renda e {0} horas de caixa",
-  "Collect ×2 for {0}": "Coletar ×2 por {0}"
+  "Collect ×2 for {0}": "Coletar ×2 por {0}",
+  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "A cada 3 metas o nível da academia sobe. O nível {0} desbloqueia: {1}."
 };

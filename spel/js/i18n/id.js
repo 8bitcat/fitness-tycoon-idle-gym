@@ -318,5 +318,6 @@ export default {
   "{0} goals to go": "{0} target lagi",
   "With the Gold Card: +{0}": "Dengan Kartu Emas: +{0}",
   "2× income and {0} hours in the till": "2× pendapatan dan kas {0} jam",
-  "Collect ×2 for {0}": "Ambil ×2 seharga {0}"
+  "Collect ×2 for {0}": "Ambil ×2 seharga {0}",
+  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Setiap 3 target, level gym naik. Level {0} membuka: {1}."
 };

@@ -138,6 +138,14 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(efter.modal !== 'belon') fel.push('belöningen kom inte efter placeringen: ' + efter.modal);
     await bild('placering-belon'); await stang(); }
 
+  // tipsen: en lapp första gången något händer, som försvinner när spelaren trycker på det den pekar på (m5, m6, m9)
+  const tips = () => p.evaluate(() => window.SPEL.tips());
+  { if((await S()).modal) await stang();
+    await p.evaluate(() => { const s = window.SPEL.S(); delete s.tips.niva; s.mal = 5; window.SPEL.oppna('belon', { titel: 'Nivå 1!', text: '', ny: true, upp: ['cykel', 'hantel'] }); });
+    await p.waitForTimeout(150); await tryck(/^belonOk$/); await p.waitForTimeout(1000); if((await S()).modal) await stang();
+    const t = await tips(); await bild('tips-niva'); console.log('tips nivå:', t && t.text);
+    if(!t || t.id !== 'niva') fel.push('ingen lapp om gymnivån'); else { await tryck(/^mal$/); if((await S()).modal !== 'mal') fel.push('tipsets mål öppnade inte Mål'); if(await tips()) fel.push('nivålappen försvann inte'); await stang(); } }
+
   // medan du var borta: ×2 med hela orden och Guldkortet med det riktiga beloppet efter 2 timmar (u9)
   { if((await S()).modal) await stang();
     const ruta = (sek) => p.evaluate((sek) => { const s = window.SPEL.S(); s.ips = 3; delete s.kop.guldkort; delete s.kop.vip; const M = window.SPEL.offline(sek); return M && { mynt: M.mynt, guld: M.guld, tak: M.tak }; }, sek);

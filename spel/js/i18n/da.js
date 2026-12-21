@@ -318,5 +318,6 @@ export default {
   "{0} goals to go": "{0} mål tilbage",
   "With the Gold Card: +{0}": "Med Guldkortet: +{0}",
   "2× income and {0} hours in the till": "2× indtægt og {0} timers kasse",
-  "Collect ×2 for {0}": "Hent ×2 for {0}"
+  "Collect ×2 for {0}": "Hent ×2 for {0}",
+  "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Hvert 3. mål hæver fitnesscentrets niveau. Niveau {0} låser op for: {1}."
 };
