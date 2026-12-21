@@ -106,8 +106,6 @@ export default {
   "It does not fit there – it would block the way.": "Non ci sta lì: bloccherebbe il passaggio.",
   "Welcome!": "Benvenuto!",
   "The gym is bigger now. More room for machines and members!": "La palestra è più grande! Più spazio per macchine e iscritti!",
-  "You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!": "Hai rilevato il Pump Club, una minuscola palestra in un seminterrato. Ci sono 10 palestre da scalare, fino all'Arena della Città!",
-  "Members need somewhere to check in. Tap Build.": "Gli iscritti hanno bisogno di un posto dove registrarsi. Tocca Costruisci.",
   "Choose the reception. The first one is free.": "Scegli la reception. La prima è gratis.",
   "Tap the floor to move it. Then tap Place here.": "Tocca il pavimento per spostarla. Poi tocca Metti qui.",
   "A member is at the desk! Tap them to check them in.": "Un iscritto è al banco! Toccalo per registrarlo.",
@@ -304,5 +302,7 @@ export default {
   "Album": "Album",
   "Add a friend's code": "Aggiungi il codice di un amico",
   "Enter your friend's six-digit code": "Inserisci il codice a sei cifre del tuo amico",
-  "City's strongest – today": "I più forti della città – oggi"
+  "City's strongest – today": "I più forti della città – oggi",
+  "Welcome to Pump Club, your first of 10 gyms!": "Benvenuto al Pump Club, la tua prima di 10 palestre!",
+  "Tap Build to set up a reception.": "Tocca Crea e metti una reception."
 };

@@ -106,8 +106,6 @@ export default {
   "It does not fit there – it would block the way.": "Oraya sığmıyor – yolu kapatır.",
   "Welcome!": "Hoş geldin!",
   "The gym is bigger now. More room for machines and members!": "Salon artık daha büyük. Daha çok makine ve üye için yer var!",
-  "You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!": "Küçücük bir bodrum salonu olan Pump Club'ı devraldın. Çıkman gereken 10 salon var – Şehir Arenası'na kadar!",
-  "Members need somewhere to check in. Tap Build.": "Üyelerin giriş yapacağı bir yer lazım. İnşa'ya dokun.",
   "Choose the reception. The first one is free.": "Resepsiyonu seç. İlki ücretsiz.",
   "Tap the floor to move it. Then tap Place here.": "Taşımak için zemine dokun. Sonra Buraya koy'a dokun.",
   "A member is at the desk! Tap them to check them in.": "Bir üye tezgâhta! Giriş yaptırmak için ona dokun.",
@@ -304,5 +302,7 @@ export default {
   "Album": "Albüm",
   "Add a friend's code": "Arkadaş kodu ekle",
   "Enter your friend's six-digit code": "Arkadaşının altı haneli kodunu gir",
-  "City's strongest – today": "Şehrin en güçlüleri – bugün"
+  "City's strongest – today": "Şehrin en güçlüleri – bugün",
+  "Welcome to Pump Club, your first of 10 gyms!": "Pump Club'a hoş geldin, 10 salonundan ilki!",
+  "Tap Build to set up a reception.": "İnşa'ya dokun ve bir resepsiyon kur."
 };

@@ -61,7 +61,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     const s = await S(); if(s.place){ fel.push('kunde inte ställa ' + id); await tryck(/^placera-avbryt$/); return false; } return true;
   };
   // spelaren blippar in medlemmarna själv i början
-  for(let i = 0; i < 14; i++){ await p.evaluate(() => window.SPEL.spola(8)); await p.waitForTimeout(80); const ids = (await kn()).map(k => k.id); if(ids.includes('notisJa')) await tryck(/^notisJa$/); if(ids.includes('belonOk')) await tryck(/^belonOk$/); if(ids.includes('medlem-in')) await tryck(/^medlem-in$/, 120); }
+  for(let i = 0; i < 14; i++){ await p.evaluate(() => window.SPEL.spola(8)); await p.waitForTimeout(80); const ids = (await kn()).map(k => k.id); if(ids.includes('notisJa')) await tryck(/^notisJa$/); if(ids.includes('belonOk')) await tryck(/^belonOk$/);
+    const mi = (await kn()).find(k => k.id === 'medlem-in'); if(mi){ await p.mouse.click(mi.x + mi.w / 2, mi.y + mi.h / 2); await p.waitForTimeout(120); } }   // medlemmen kan hinna blippa in sig själv: inget fel
   console.log('efter blipp', JSON.stringify(await S()), 'mål', await p.evaluate(() => window.SPEL.S().mal));
   for(const id of ['vaxt', 'lopband', 'bank']) console.log('köp', id, await kop(id));
   if((await S()).modal) await stang();

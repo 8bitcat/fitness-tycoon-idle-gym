@@ -106,8 +106,6 @@ export default {
   "It does not fit there – it would block the way.": "Det passer ikke dér – det ville blokere vejen.",
   "Welcome!": "Velkommen!",
   "The gym is bigger now. More room for machines and members!": "Gymmet er større nu. Mere plads til maskiner og medlemmer!",
-  "You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!": "Du har overtaget Pump Club, et lille kældergym. Der er 10 gyms at arbejde dig op igennem – helt til Byarenaen!",
-  "Members need somewhere to check in. Tap Build.": "Medlemmerne skal have et sted at tjekke ind. Tryk på Byg.",
   "Choose the reception. The first one is free.": "Vælg receptionen. Den første er gratis.",
   "Tap the floor to move it. Then tap Place here.": "Tryk på gulvet for at flytte den. Tryk så på Sæt her.",
   "A member is at the desk! Tap them to check them in.": "Et medlem står ved skranken! Tryk på dem for at tjekke dem ind.",
@@ -304,5 +302,7 @@ export default {
   "Album": "Album",
   "Add a friend's code": "Tilføj en vens kode",
   "Enter your friend's six-digit code": "Skriv din vens sekscifrede kode",
-  "City's strongest – today": "Byens stærkeste – i dag"
+  "City's strongest – today": "Byens stærkeste – i dag",
+  "Welcome to Pump Club, your first of 10 gyms!": "Velkommen til Pump Club, dit første af 10 fitnesscentre!",
+  "Tap Build to set up a reception.": "Tryk på Byg og stil en reception op."
 };

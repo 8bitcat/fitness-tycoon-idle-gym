@@ -106,8 +106,6 @@ export default {
   "It does not fit there – it would block the way.": "Det passer ikke der – det ville blokkert veien.",
   "Welcome!": "Velkommen!",
   "The gym is bigger now. More room for machines and members!": "Gymmen er større nå. Mer plass til maskiner og medlemmer!",
-  "You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!": "Du har overtatt Pump Club, en liten kjellergym. Det er 10 gym å jobbe deg opp gjennom – helt til Byarenaen!",
-  "Members need somewhere to check in. Tap Build.": "Medlemmene trenger et sted å sjekke inn. Trykk på Bygg.",
   "Choose the reception. The first one is free.": "Velg resepsjonen. Den første er gratis.",
   "Tap the floor to move it. Then tap Place here.": "Trykk på gulvet for å flytte den. Trykk så på Plasser her.",
   "A member is at the desk! Tap them to check them in.": "Et medlem står ved disken! Trykk på dem for å sjekke dem inn.",
@@ -304,5 +302,7 @@ export default {
   "Album": "Album",
   "Add a friend's code": "Legg til en venns kode",
   "Enter your friend's six-digit code": "Skriv inn vennens sekssifrede kode",
-  "City's strongest – today": "Byens sterkeste – i dag"
+  "City's strongest – today": "Byens sterkeste – i dag",
+  "Welcome to Pump Club, your first of 10 gyms!": "Velkommen til Pump Club, ditt første av 10 treningssentre!",
+  "Tap Build to set up a reception.": "Trykk på Bygg og sett opp en resepsjon."
 };

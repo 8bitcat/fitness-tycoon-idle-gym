@@ -106,8 +106,6 @@ export default {
   "It does not fit there – it would block the way.": "Tidak muat di sana – akan menghalangi jalan.",
   "Welcome!": "Halo!",
   "The gym is bigger now. More room for machines and members!": "Gym sekarang lebih besar. Lebih banyak ruang untuk alat dan anggota!",
-  "You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!": "Kamu mengambil alih Pump Club, gym ruang bawah tanah yang mungil. Ada 10 gym untuk kamu taklukkan – sampai Arena Kota!",
-  "Members need somewhere to check in. Tap Build.": "Anggota butuh tempat check-in. Ketuk Bangun.",
   "Choose the reception. The first one is free.": "Pilih meja resepsi. Yang pertama gratis.",
   "Tap the floor to move it. Then tap Place here.": "Ketuk lantai untuk memindahkannya. Lalu ketuk Taruh di sini.",
   "A member is at the desk! Tap them to check them in.": "Ada anggota di meja! Ketuk dia untuk check-in.",
@@ -304,5 +302,7 @@ export default {
   "Album": "Album",
   "Add a friend's code": "Tambah kode teman",
   "Enter your friend's six-digit code": "Masukkan kode enam angka temanmu",
-  "City's strongest – today": "Terkuat di kota – hari ini"
+  "City's strongest – today": "Terkuat di kota – hari ini",
+  "Welcome to Pump Club, your first of 10 gyms!": "Selamat datang di Pump Club, gym pertamamu dari 10!",
+  "Tap Build to set up a reception.": "Ketuk Bangun dan pasang resepsi."
 };

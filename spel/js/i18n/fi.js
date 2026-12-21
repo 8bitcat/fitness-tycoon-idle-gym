@@ -106,8 +106,6 @@ export default {
   "It does not fit there – it would block the way.": "Se ei mahdu sinne – se tukkisi kulkureitin.",
   "Welcome!": "Tervetuloa!",
   "The gym is bigger now. More room for machines and members!": "Sali on nyt isompi. Lisää tilaa laitteille ja jäsenille!",
-  "You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!": "Olet ottanut haltuun Pump Clubin, pienen kellarisalin. Sinulla on 10 salia noustavana – aina Kaupunkiareenalle asti!",
-  "Members need somewhere to check in. Tap Build.": "Jäsenet tarvitsevat paikan, johon kirjautua sisään. Napauta Rakenna.",
   "Choose the reception. The first one is free.": "Valitse vastaanotto. Ensimmäinen on ilmainen.",
   "Tap the floor to move it. Then tap Place here.": "Napauta lattiaa siirtääksesi sen. Napauta sitten Aseta tähän.",
   "A member is at the desk! Tap them to check them in.": "Jäsen on tiskillä! Napauta häntä kirjataksesi hänet sisään.",
@@ -304,5 +302,7 @@ export default {
   "Album": "Albumi",
   "Add a friend's code": "Lisää kaverin koodi",
   "Enter your friend's six-digit code": "Kirjoita kaverisi kuusinumeroinen koodi",
-  "City's strongest – today": "Kaupungin vahvimmat – tänään"
+  "City's strongest – today": "Kaupungin vahvimmat – tänään",
+  "Welcome to Pump Club, your first of 10 gyms!": "Tervetuloa Pump Clubiin, ensimmäiseen kymmenestä salistasi!",
+  "Tap Build to set up a reception.": "Napauta Rakenna ja laita vastaanotto paikalleen."
 };

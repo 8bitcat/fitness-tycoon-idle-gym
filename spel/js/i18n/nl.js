@@ -106,8 +106,6 @@ export default {
   "It does not fit there – it would block the way.": "Dat past daar niet – het zou de weg versperren.",
   "Welcome!": "Welkom!",
   "The gym is bigger now. More room for machines and members!": "De gym is nu groter. Meer ruimte voor toestellen en leden!",
-  "You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!": "Je hebt Pump Club overgenomen, een piepkleine kelder-gym. Er zijn 10 gyms om je doorheen te werken – helemaal tot de Stadsarena!",
-  "Members need somewhere to check in. Tap Build.": "Leden moeten ergens kunnen inchecken. Tik op Bouw.",
   "Choose the reception. The first one is free.": "Kies de receptie. De eerste is gratis.",
   "Tap the floor to move it. Then tap Place here.": "Tik op de vloer om hem te verplaatsen. Tik dan op Plaats hier.",
   "A member is at the desk! Tap them to check them in.": "Een lid staat bij de balie! Tik erop om in te checken.",
@@ -304,5 +302,7 @@ export default {
   "Album": "Album",
   "Add a friend's code": "Code van een vriend toevoegen",
   "Enter your friend's six-digit code": "Voer de zescijferige code van je vriend in",
-  "City's strongest – today": "Sterksten van de stad – vandaag"
+  "City's strongest – today": "Sterksten van de stad – vandaag",
+  "Welcome to Pump Club, your first of 10 gyms!": "Welkom bij Pump Club, je eerste van 10 sportscholen!",
+  "Tap Build to set up a reception.": "Tik op Bouw en zet een receptie neer."
 };

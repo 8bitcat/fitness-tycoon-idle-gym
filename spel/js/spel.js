@@ -1176,7 +1176,7 @@ function byggUt(){
 // ---------- guiden ----------
 // Spelaren gör för att komma framåt: varje steg som pekar på en knapp går vidare först när knappen trycks.
 const GUIDE = [   // sex steg (regel 1c: 3–6 steg, spelaren gör något i varje), texterna finns på alla språk
-  { mal: 'bygg', text: [['You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!', 'Du har tagit över Pump Club, ett litet källargym. Det finns 10 gym att arbeta dig upp genom – ända till stadsarenan!'], ['Members need somewhere to check in. Tap Build.', 'Medlemmarna behöver någonstans att blippa in. Tryck på Bygg.']], galler: () => !antal('reception') },
+  { mal: 'bygg', text: [['Welcome to Pump Club, your first of 10 gyms!', 'Välkommen till Pump Club, ditt första av 10 gym!'], ['Tap Build to set up a reception.', 'Tryck på Bygg och ställ ut en reception.']], galler: () => !antal('reception') },
   { mal: 'kort-reception', text: ['Choose the reception. The first one is free.', 'Välj receptionen. Den första är gratis.'], galler: () => !antal('reception') },
   { mal: 'placera-ok', text: ['Tap the floor to move it. Then tap Place here.', 'Tryck på golvet för att flytta den. Tryck sedan på Ställ här.'], galler: () => !antal('reception') },
   { mal: 'medlem-in', text: ['A member is at the desk! Tap them to check them in.', 'En medlem står vid disken! Tryck på hen för att blippa in.'], galler: () => !S.personal.rec },
