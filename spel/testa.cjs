@@ -222,6 +222,18 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     const kort = await p.evaluate(() => { const ko = window.SPEL.R().folk.filter(f => f.ts === 'ko'); let m = 9; for(let i = 0; i < ko.length; i++) for(let j = i + 1; j < ko.length; j++) m = Math.min(m, Math.hypot(ko[i].x - ko[j].x, ko[i].y - ko[j].y)); return { n: ko.length, m }; });
     await bild('ko'); await p.evaluate(() => window.SPEL.fart(1)); console.log(`kön: ${kort.n} i kö, närmast ${kort.m.toFixed(2)} rutor`); if(kort.n >= 2 && kort.m < 0.7) fel.push('kön står för tätt: ' + kort.m.toFixed(2)); }
 
+  // en sal utan lärare: skylten «Stängd – Anställ en yogalärare», och ett tryck öppnar Personal vid yogaläraren (m16)
+  { if((await S()).modal) await stang();
+    const plats = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); s.personal.yoga = 0; R.pers = R.pers.filter(x => x.roll !== 'yoga'); const pl = window.SPEL.forstaPlats('yoga'); if(!pl) return null;
+      s.saker.push({ u: s.nid++, id: 'yoga', x: pl.x, y: pl.y, n: 1 }); window.SPEL.zoom(1); window.SPEL.kamera((pl.x + 1.5) * 32 - 195, (pl.y + 1.5) * 32 - 422); return pl; });
+    await p.waitForTimeout(200); await bild('sal-stangd');
+    const sk = (await kn()).find(k => k.id === 'salStangd-yoga'); console.log('stängd sal:', plats && `${plats.x},${plats.y}`, sk ? `skylt ${sk.w}×${sk.h}` : 'ingen skylt');
+    if(!sk) fel.push('ingen skylt på yogasalen utan lärare');
+    else { await p.mouse.click(sk.x + sk.w / 2, sk.y + sk.h / 2); await p.waitForTimeout(250); await bild('sal-stangd-personal');
+      const m = await p.evaluate(() => ({ typ: window.SPEL.R().modal && window.SPEL.R().modal.typ, scroll: window.SPEL.R().scroll }));
+      if(m.typ !== 'personal' || !(m.scroll > 0)) fel.push('skylten öppnade inte Personal vid yogaläraren: ' + JSON.stringify(m));
+      if(!(await kn()).some(k => k.id === 'anst-yoga' || /yoga/.test(k.id))) console.log('(yogaläraren är låst på den här nivån)'); await stang(); } }
+
   console.log(fel.length ? 'FEL:\n' + [...new Set(fel)].join('\n') : 'inga fel');
   await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
 });

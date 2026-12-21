@@ -323,5 +323,6 @@ export default {
   "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} ingin {1} – taruh satu lagi! Gelembung menunjukkan apa yang ditunggu anggota.",
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Keringat di lantai menurunkan rating. Ketuk untuk mengelapnya, atau rekrut tukang bersih.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Rating {0}: dekor, tukang bersih, dan lantai kering menaikkannya. Genangan dan anggota yang pergi kecewa menurunkannya. Rating lebih tinggi membawa lebih banyak anggota.",
-  "check-ins": "check-in"
+  "check-ins": "check-in",
+  "Closed": "Tutup"
 };

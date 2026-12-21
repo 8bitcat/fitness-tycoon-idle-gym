@@ -323,5 +323,6 @@ export default {
   "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} veut {1} – installe-en un autre ! La bulle montre ce qu'un membre attend.",
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "La sueur au sol fait baisser la note. Touche pour essuyer, ou embauche quelqu'un pour l'entretien.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Note {0} : la déco, un agent d'entretien et un sol sec la montent. Les flaques et les membres déçus la font baisser. Une meilleure note attire plus de membres.",
-  "check-ins": "entrées"
+  "check-ins": "entrées",
+  "Closed": "Fermé"
 };

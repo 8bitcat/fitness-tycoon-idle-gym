@@ -5,7 +5,7 @@ import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { ljudStart, ljud, musik, installning, satt as sattLjud } from './ljud.js';
 import { VERSION } from './config.js';
 import * as G from './grafik.js';
-import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN } from './data.js';
+import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL } from './data.js';
 import * as PL from './plattform.js';
 
 const Q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
@@ -556,7 +556,23 @@ function ritaVarld(){
   // bastuånga
   for(const s of S.saker) if(s.id === 'bastu' && R.folk.some(f => f.sak === s && f.dold)){ g.fillStyle = 'rgba(255,248,236,.7)'; const t = (R.t * 0.8) % 1; for(let i = 0; i < 3; i++){ const yy = sy(s.y) - 60 - ((t + i / 3) % 1) * 22; g.fillRect(sx(s.x) + 14 + i * 12, Math.round(yy / 2) * 2, 4, 4); } }
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ritaStangdaSalar();
   if(skyltNasta && S.guide.klar) skyltNasta();
+}
+// en sal utan sin lärare är stängd: skylten säger vem som behövs, och ett tryck öppnar Personal vid den rollen (m16)
+const salUtanLarare = (s) => { const d = SAKER[s.id]; return d.larare && !R.pers.some(p => p.roll === d.larare && p.omrade === s); };
+function ritaStangdaSalar(){
+  R.salSkyltar = [];
+  for(const s of S.saker){ if(!salUtanLarare(s)) continue;
+    const d = SAKER[s.id], mal = MAL.find(m => m.typ === 'anst' && m.id === d.larare);
+    const t1 = L(['Closed', 'Stängd']), t2 = mal ? L(mal.namn) : L(PERSONAL[d.larare].namn);
+    const w = r2(Math.min(W - 12, Math.max(textBredd(t1, 13, true), textBredd(t2, 11, true)) + 24)), h = 42;
+    const x = r2(Math.max(6, Math.min(W - 6 - w, zsx(s.x + d.w / 2) - w / 2))), y = r2(zsy(s.y + d.h / 2) - h / 2);
+    if(y + h < 0 || y > H) continue;
+    lapp(x, y, w, h, { nal: '#c23e3a' });
+    txt(t1, x + w / 2, y + 14, { size: 13, bold: 1, farg: '#a02c28', align: 'center' });
+    txt(t2, x + w / 2, y + 30, { size: 11, bold: 1, align: 'center', max: w - 12 });
+    R.salSkyltar.push({ id: 'salStangd-' + s.id, x, y, w, h, roll: d.larare }); }
 }
 function skylt(cx, y, text){
   g.font = `700 13px ${FONT}`; const w = Math.round((g.measureText(text).width + 20) / 2) * 2, x = Math.round((cx - w / 2) / 2) * 2;
@@ -787,6 +803,7 @@ function varldsYtor(){
   const Z = R.zoom;   // ytorna ligger i skärmens punkter
   for(const s of S.saker){ const d = SAKER[s.id], t = s.trasig ? 24 : 0; yta('sak-' + s.id + (s.trasig ? '-trasig' : ''), zsx(s.x), (sy(s.y) - t) * Z, d.w * TS * Z, (d.h * TS + t) * Z, () => oppna('sak', { s })); }
   for(const p of S.pol){ const m = Math.max(0, (44 - TS * Z) / 2); yta('pol', zsx(p.x) - m, zsy(p.y) - m, TS * Z + m * 2, TS * Z + m * 2, () => { const i = S.pol.indexOf(p); if(i >= 0){ S.pol.splice(i, 1); ge(3); popText(p.x + 0.5, p.y, '+3'); ljud('stad'); } }); }
+  for(const k of R.salSkyltar || []) yta(k.id, k.x, k.y - 4, k.w, k.h + 4, () => { oppna('personal'); R.scrollMal = Object.keys(PERSONAL).indexOf(k.roll) * 110; });
   const ko = R.folk.filter(f => f.ts === 'ko');
   if(ko[0]){ const h = Math.max(44, 70 * Z); yta('medlem-in', zsx(ko[0].x) - 22, zsy(ko[0].y) + 4 * Z - h, 44, h, () => blippaIn(ko[0])); }
 }
@@ -942,6 +959,7 @@ const MODAL = {
     }
     y += h;
     klippSlut(r, y + R.scroll - r.y);
+    if(R.scrollMal != null){ R.scroll = Math.min(R.scrollMal, R.scrollMax); R.scrollMal = null; }   // öppnad från en stängd sal: rollen syns (m16)
   },
   butik(M){
     const r = modalRam(L(['Shop', 'Butik']));

@@ -323,5 +323,6 @@ export default {
   "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} quer {1}: coloque mais um! O balão mostra o que um aluno está esperando.",
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Suor no chão baixa a avaliação. Toque para secar ou contrate um faxineiro.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Avaliação {0}: decoração, um faxineiro e chão seco a aumentam. Poças e alunos que saem decepcionados a diminuem. Avaliação maior traz mais alunos.",
-  "check-ins": "entradas"
+  "check-ins": "entradas",
+  "Closed": "Fechado"
 };

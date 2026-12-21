@@ -323,5 +323,6 @@ export default {
   "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} haluaa {1} – laita esille toinen! Puhekupla näyttää, mitä jäsen odottaa.",
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Hiki lattialla laskee arvosanaa. Napauta pyyhkiäksesi tai palkkaa siivooja.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Arvosana {0}: sisustus, siivooja ja kuiva lattia nostavat sitä. Lätäköt ja pettyneinä lähtevät jäsenet laskevat sitä. Parempi arvosana tuo lisää jäseniä.",
-  "check-ins": "sisäänkirjausta"
+  "check-ins": "sisäänkirjausta",
+  "Closed": "Suljettu"
 };

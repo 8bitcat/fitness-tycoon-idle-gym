@@ -323,5 +323,6 @@ export default {
   "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} chce {1} – postaw jeszcze jeden! Dymek pokazuje, na co czeka członek.",
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Pot na podłodze obniża ocenę. Stuknij, aby wytrzeć, albo zatrudnij sprzątacza.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Ocena {0}: dekoracje, sprzątacz i sucha podłoga ją podnoszą. Kałuże i zawiedzeni członkowie ją obniżają. Wyższa ocena przyciąga więcej członków.",
-  "check-ins": "wejść"
+  "check-ins": "wejść",
+  "Closed": "Zamknięte"
 };
