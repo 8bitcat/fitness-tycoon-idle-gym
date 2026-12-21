@@ -239,6 +239,19 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     console.log(`skylten för nästa gym: ${provat} lägen provade`);
     await p.evaluate((l) => { window.SPEL.S().lokal = l; window.SPEL.zoom(null); }, fore); }
 
+  // bygga ut med rörelse: väggen faller, golvet läggs ut och rutan kommer först efteråt (a3)
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(), f = { lokal: s.lokal, mal: s.mal }; s.lokal = 0; s.mal = 6; s.mynt += 5000; window.SPEL.zoom(null); window.SPEL.oppna('gymstege'); return f; });
+    await p.waitForTimeout(150); await tryck(/^byggut$/, 0);
+    const under = await p.evaluate(() => { const R = window.SPEL.R(); return { bu: !!R.bu, modal: R.modal && R.modal.typ, lokal: window.SPEL.S().lokal }; });
+    await p.evaluate(() => window.SPEL.fart(0)); await p.evaluate(() => window.SPEL.spola(0.75)); await bild('byggut-under');
+    await p.evaluate(() => window.SPEL.spola(2)); const efter = await S();
+    console.log('bygga ut:', JSON.stringify(under), '→', efter.modal);
+    if(!under.bu || under.modal || under.lokal !== 1) fel.push('utbyggnaden började inte med rörelsen: ' + JSON.stringify(under));
+    if(efter.modal !== 'belon') fel.push('rutan kom inte efter utbyggnaden: ' + efter.modal);
+    await p.evaluate(() => window.SPEL.fart(1)); await stang();
+    await p.evaluate((f) => { const s = window.SPEL.S(); s.lokal = f.lokal; s.mal = f.mal; window.SPEL.zoom(null); }, fore); }
+
   // en sal utan lärare: skylten «Stängd – Anställ en yogalärare», och ett tryck öppnar Personal vid yogaläraren (m16)
   { if((await S()).modal) await stang();
     const plats = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); s.personal.yoga = 0; R.pers = R.pers.filter(x => x.roll !== 'yoga'); const pl = window.SPEL.forstaPlats('yoga'); if(!pl) return null;

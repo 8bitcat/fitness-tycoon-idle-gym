@@ -47,7 +47,7 @@ function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JSON.stri
 
 // ---------- körtid ----------
 const R = { folk: [], pers: [], pop: [], modal: null, kn: [], place: null, cam: { x: 0, y: 0 }, t: 0, spawn: 2, tick: 0, betyg: 3, ipsAcc: 0, ipsT: 0,
-  scroll: 0, scrollMax: 0, toast: null, fyrverk: [], flik: 'maskin', ledsen: 0, fokus: null, guideMedlem: null, zoom: 1 };
+  scroll: 0, scrollMax: 0, toast: null, fyrverk: [], flik: 'maskin', ledsen: 0, fokus: null, guideMedlem: null, zoom: 1, damm: [], bu: null, glid: null };
 const lok = () => LOKALER[S.lokal];
 const IC = () => lok().c, IR = () => lok().r;
 const DX = () => IX + 1;                            // dörren: kolumn
@@ -427,7 +427,7 @@ const malNamn = (m) => L(m.namn, m.arg ? fmt(m.arg) : '');
 // det som öppnas på nästa gymnivå: saker först, sedan personal
 const nastaNiva = () => Object.keys(SAKER).filter(k => SAKER[k].niva === niva() + 1).map(k => L(SAKER[k].namn)).concat(Object.keys(PERSONAL).filter(k => PERSONAL[k].niva === niva() + 1).map(k => L(PERSONAL[k].namn)));
 function kollaMal(){
-  if(R.modal || R.place || !S.guide.klar) return;   // belöningen väntar tills placeringen är klar
+  if(R.modal || R.place || R.bu || !S.guide.klar) return;   // belöningen väntar tills placeringen är klar
   const m = malNr(S.mal);
   if(!malKlart(m)) return;
   const fore = niva();
@@ -524,17 +524,24 @@ function ritaVarld(){
   }
   // byggnaden: bakvägg, golv, sidoväggar
   const bx = IX * TS - R.cam.x, by = IY * TS - R.cam.y, bw = IC() * TS, bh = IR() * TS;
-  for(let i = 0; i < IC(); i++) rit(G.vaggRuta(L0.vagg, i), bx + i * TS, by - 64);
-  for(let j = 0; j < IR(); j++) for(let i = 0; i < IC(); i++) rit(G.golvRuta(L0.golv, IX + i, IY + j), bx + i * TS, by + j * TS);
+  const B = R.bu, klar = !B || B.t >= B.slut - 0.2;   // under utbyggnaden (a3): nya rutor och väggar kommer en i taget
+  for(let i = 0; i < IC(); i++) if(rutaSynlig(i, 0)) rit(G.vaggRuta(L0.vagg, i), bx + i * TS, by - 64);
+  for(let j = 0; j < IR(); j++) for(let i = 0; i < IC(); i++) if(rutaSynlig(i, j)) rit(G.golvRuta(L0.golv, IX + i, IY + j), bx + i * TS, by + j * TS);
   // rutnät på golvet under placeringen, så att man ser rutorna
   if(R.place){ g.fillStyle = 'rgba(42,28,30,.22)';
     for(let i = 1; i < IC(); i++) g.fillRect(bx + i * TS - 1, by, 2, bh);
     for(let j = 1; j < IR(); j++) g.fillRect(bx, by + j * TS - 1, bw, 2); }
   // vägghörnens ovansida
   const vt = G.vaggTopp(L0.vagg);
-  for(let j = -2; j < IR() + 1; j++){ for(let k = 0; k < 2; k++){ rit(vt, bx - 16, by + j * TS + k * 16); rit(vt, bx + bw, by + j * TS + k * 16); } }
-  for(let i = 0; i < IC(); i++){ if(IX + i === DX()) continue; rit(vt, bx + i * TS, by + bh); rit(vt, bx + i * TS + 16, by + bh); }
-  for(let i = -1; i <= IC(); i++){ rit(vt, bx + i * TS, by - 64 - 16 + 0); rit(vt, bx + i * TS + 16, by - 64 - 16); }
+  for(let j = -2; j < IR() + 1; j++){ for(let k = 0; k < 2; k++){ if(klar || j < B.r0) rit(vt, bx - 16, by + j * TS + k * 16); else if(rutaSynlig(0, Math.min(j, IR() - 1))) rit(vt, bx - 16, by + j * TS + k * 16); if(klar) rit(vt, bx + bw, by + j * TS + k * 16); } }
+  if(klar) for(let i = 0; i < IC(); i++){ if(IX + i === DX()) continue; rit(vt, bx + i * TS, by + bh); rit(vt, bx + i * TS + 16, by + bh); }
+  for(let i = -1; i <= IC(); i++){ if(B && !klar && i >= B.c0 && !rutaSynlig(Math.min(i, IC() - 1), 0)) continue; rit(vt, bx + i * TS, by - 64 - 16 + 0); rit(vt, bx + i * TS + 16, by - 64 - 16); }
+  // den gamla väggen faller: sjunker, bleknar och dammar när den slår i golvet (a3)
+  if(B && B.t < 0.7){ const a = Math.max(0, Math.min(1, (B.t - 0.25) / 0.4)), ned = r2(a * a * 22);
+    g.globalAlpha = a < 0.6 ? 1 : a < 0.85 ? 0.6 : 0.3;
+    if(IC() > B.c0) for(let j = -2; j < B.r0 + 1; j++) for(let k = 0; k < 2; k++) rit(vt, bx + B.c0 * TS, by + j * TS + k * 16 + ned);
+    if(IR() > B.r0) for(let i = 0; i < B.c0; i++){ if(IX + i === DX()) continue; rit(vt, bx + i * TS, by + B.r0 * TS + ned); rit(vt, bx + i * TS + 16, by + B.r0 * TS + ned); }
+    g.globalAlpha = 1; }
   rit(G.dorr(R.folk.some(f => Math.abs(f.x - (DX() + 0.5)) < 0.6 && Math.abs(f.y - (IY + IR() + 0.2)) < 0.9)), sx(DX()), by + bh);
   // skylt över dörren / på väggen
   skylt(bx + bw / 2, by - 72, S.gymNamn);
@@ -563,6 +570,7 @@ function ritaVarld(){
     for(const s of visa){ const d = SAKER[s.id]; rit(G.ikon('upp'), r2(sx(s.x + d.w / 2) - 16), sy(s.y) - 54 - hopp); } }
   // bastuånga
   for(const s of S.saker) if(s.id === 'bastu' && R.folk.some(f => f.sak === s && f.dold)){ g.fillStyle = 'rgba(255,248,236,.7)'; const t = (R.t * 0.8) % 1; for(let i = 0; i < 3; i++){ const yy = sy(s.y) - 60 - ((t + i / 3) % 1) * 22; g.fillRect(sx(s.x) + 14 + i * 12, Math.round(yy / 2) * 2, 4, 4); } }
+  ritaDamm();
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   ritaStangdaSalar();
   R.skyltNasta = null;
@@ -573,7 +581,7 @@ function ritaVarld(){
 // växer nedåt), till höger om gången från dörren, så att den aldrig täcker golvet eller maskinerna, inte ens när nästa gym
 // bara är en kolumn bredare (gym 8 → 9).
 function nastaGymSkylt(){
-  const nx = LOKALER[S.lokal + 1]; if(!nx || (nx.c <= IC() && nx.r <= IR())) return null;
+  const nx = LOKALER[S.lokal + 1]; if(!nx || R.bu || (nx.c <= IC() && nx.r <= IR())) return null;
   const Z = R.zoom, v = 16 / TS;   // väggens tjocklek i rutor
   const streck = (ax, ay, bx_, by_) => {   // världens rutor → skärmen, 12 punkter långa streck och 2 punkter breda
     const x0 = zsx(ax), y0 = zsy(ay), x1 = zsx(bx_), y1 = zsy(by_), n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 12));
@@ -1328,12 +1336,60 @@ function anstall(id){
   popText(dorrIn().x + 0.5, dorrIn().y, L(['Welcome!', 'Välkommen!']), '#a8ece0'); spara();
 }
 function byggUt(){
-  const nx = LOKALER[S.lokal + 1]; if(!nx || S.mynt < nx.pris || nx.niva > niva()) return;
+  const nx = LOKALER[S.lokal + 1]; if(R.bu || !nx || S.mynt < nx.pris || nx.niva > niva()) return;
+  const c0 = IC(), r0 = IR(), Z0 = R.zoom;
   S.mynt -= nx.pris; S.lokal++; OCC = occ(); R.modal = null;
   for(const f of R.folk) if(f.ts === 'ut' || f.ts === 'in') f.vag = f.vag.filter(p => p.y < IY + IR() - 1 || p.y > IY + IR() + 0.6);
-  ljud('fanfar'); R.fyrverk.push({ t: 0 }); S.zoom = null; R.zoom = zoomPassa(); centrera(); PL.h('byggt_ut', { plats: 'l' + S.lokal });
-  oppna('belon', { titel: L(nx.namn), text: L(['The gym is bigger now. More room for machines and members!', 'Gymmet är större nu. Mer plats för maskiner och medlemmar!']), ik: 'bygg' });
-  gladtOgonblick('lokal'); spara();
+  // a3: zoomen byts så att det gamla gymmet står kvar där det stod på skärmen, och sedan glider kameran till det nya
+  const wx = (IX + c0 / 2) * TS, wy = (IY + r0 / 2) * TS, px = (wx - R.cam.x) * Z0, py = (wy - R.cam.y) * Z0;
+  S.zoom = null; R.zoom = zoomPassa(); centrera(); const mal = { x: R.cam.x, y: R.cam.y };
+  R.cam.x = wx - px / R.zoom; R.cam.y = wy - py / R.zoom; klampKamera(); glid(mal.x, mal.y, 0.7);
+  R.bu = byggUtAnim(c0, r0, nx); ljud('bygg'); PL.h('byggt_ut', { plats: 'l' + S.lokal }); spara();
+}
+// Bygga ut med rörelse (a3): den gamla väggen faller i damm (0,25–0,65 s), golvet läggs ut ruta för ruta från det gamla
+// gymmet och utåt, och de nya ytterväggarna kommer sist. Först därefter kommer rutan. Allt räknas i uppdatera(), så att
+// simuleringen och snabbspolningen går igenom den.
+function byggUtAnim(c0, r0, nx){
+  const nya = [];
+  for(let j = 0; j < IR(); j++) for(let i = 0; i < IC(); i++) if(i >= c0 || j >= r0) nya.push({ i, j, k: Math.max(0, i - c0 + 1) + Math.max(0, j - r0 + 1), a: i >= c0 ? j : i });
+  nya.sort((a, b) => a.k - b.k || a.a - b.a);
+  const steg = Math.min(0.06, 0.9 / Math.max(1, nya.length)), tid = new Map();
+  nya.forEach((n, x) => tid.set(n.i + ',' + n.j, 0.6 + x * steg));
+  return { t: 0, c0, r0, nx, tid, slut: 0.6 + nya.length * steg + 0.2, dammat: false, lagda: 0, nya };
+}
+// golvrutan (i, j) i gymmet syns: alltid, utom de nya rutorna under utbyggnaden innan deras tur kommit
+const rutaSynlig = (i, j) => { const B = R.bu; if(!B) return true; const t = B.tid.get(i + ',' + j); return t == null || B.t >= t; };
+function buTick(dt){
+  const B = R.bu; if(!B) return;
+  B.t += dt;
+  // väggen slår i golvet: damm längs hela den gamla väggen
+  if(!B.dammat && B.t >= 0.5){ B.dammat = true; ljud('stad');
+    if(IC() > B.c0) for(let j = -1; j < B.r0; j++) damm((IX + B.c0) * TS + 8, (IY + j) * TS + 24, 3);
+    if(IR() > B.r0) for(let i = 0; i < B.c0; i++) damm((IX + i) * TS + 16, (IY + B.r0) * TS + 8, 3); }
+  // varje ny ruta som läggs ut puffar lite och knäpper
+  while(B.lagda < B.nya.length && B.t >= B.tid.get(B.nya[B.lagda].i + ',' + B.nya[B.lagda].j)){ const n = B.nya[B.lagda++]; damm((IX + n.i) * TS + 16, (IY + n.j) * TS + 26, 2); if(B.lagda % 3 === 1) ljud('klick'); }
+  if(B.t >= B.slut){ R.bu = null; ljud('fanfar'); R.fyrverk.push({ t: 0 });
+    oppna('belon', { titel: L(B.nx.namn), text: L(['The gym is bigger now. More room for machines and members!', 'Gymmet är större nu. Mer plats för maskiner och medlemmar!']), ik: 'bygg' });
+    gladtOgonblick('lokal'); spara(); }
+}
+// ---------- dammet och kameran ----------
+// Damm (a3, a4, a8): små block i varma ljusa toner, 1–2 bildpunkter, som stiger, saktar in och försvinner. Högst 160 åt gången.
+function damm(x, y, n, o = {}){
+  for(let i = 0; i < n && R.damm.length < 160; i++){ const a = Math.random() * Math.PI * 2, v = (o.fart || 26) * (0.4 + Math.random() * 0.8);
+    R.damm.push({ x: x + (Math.random() - 0.5) * (o.bredd || 16), y: y + (Math.random() - 0.5) * 6, vx: Math.cos(a) * v, vy: -Math.abs(Math.sin(a)) * v * 0.6 - 6, t: 0, liv: 0.45 + Math.random() * 0.35, s: Math.random() < 0.4 ? 4 : 2, c: ['#fff8ec', '#e8d4b4', '#d4b890', '#c8a878'][Math.floor(Math.random() * 4)] }); }
+}
+function dammTick(dt){ for(const d of R.damm){ d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= 1 - Math.min(1, dt * 3); d.vy = d.vy * (1 - Math.min(1, dt * 2)) - 4 * dt; } R.damm = R.damm.filter(d => d.t < d.liv); }
+function ritaDamm(){   // i världens skala, på jämna punkter
+  for(const d of R.damm){ g.globalAlpha = d.t / d.liv < 0.6 ? 0.9 : 0.5; g.fillStyle = d.c; g.fillRect(r2(d.x - R.cam.x), r2(d.y - R.cam.y), d.s, d.s); }
+  g.globalAlpha = 1;
+}
+// kameran glider mjukt till (x, y) på dur sekunder; ett drag med fingret tar över
+function glid(x, y, dur){ R.glid = { fx: R.cam.x, fy: R.cam.y, tx: x, ty: y, t: 0, dur }; }
+function glidTick(dt){
+  const G_ = R.glid; if(!G_) return;
+  G_.t += dt; const a = Math.min(1, G_.t / G_.dur), e = a * a * (3 - 2 * a);
+  R.cam.x = G_.fx + (G_.tx - G_.fx) * e; R.cam.y = G_.fy + (G_.ty - G_.fy) * e; klampKamera();
+  if(a >= 1) R.glid = null;
 }
 
 // ---------- guiden ----------
@@ -1451,6 +1507,7 @@ function uppdatera(dt){
   for(const f of R.folk) folkTick(f, dt);
   R.folk = R.folk.filter(f => f.ts !== 'borta');
   for(const p of R.pers) persTick(p, dt);
+  buTick(dt); dammTick(dt); glidTick(dt);
   R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
   R.tick += dt;
   if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); nyDagKoll(); tipsKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
@@ -1494,7 +1551,7 @@ cv.addEventListener('pointermove', (e) => {
   if(ned.drar){
     if(R.modal){ R.scroll = Math.max(0, Math.min(R.scrollMax, ned.sc - dy)); }
     else if(ned.spoke && R.place){ flyttaSpoke(e.clientX, Math.min(e.clientY, placeringY() - 8)); }
-    else { R.cam.x = ned.cx - dx / R.zoom; R.cam.y = ned.cy - dy / R.zoom; klampKamera(); }
+    else { R.glid = null; R.cam.x = ned.cx - dx / R.zoom; R.cam.y = ned.cy - dy / R.zoom; klampKamera(); }
   }
 });
 const slapp = (e) => { fingrar.delete(e.pointerId); if(nyp && fingrar.size < 2){ nyp = null; S.zoom = R.zoom; spara(); } };
@@ -1519,7 +1576,7 @@ function traff(x, y){
 function visaTips(id, text, o = {}){ if(S.tips[id] || (R.tips && R.tips.id === id)) return; R.tips = { id, text, ...o, t: 0 }; }
 function tipsKlar(){ if(!R.tips) return; S.tips[R.tips.id] = 1; const f = R.tips.efter; R.tips = null; spara(); if(f) f(); }
 function tipsKoll(){
-  if(!S.guide.klar || R.tips || R.modal || R.place) return;
+  if(!S.guide.klar || R.tips || R.modal || R.place || R.bu) return;
   // första gången någon väntar på en maskin: vem, vad bubblan betyder och vägen till Bygg (m6)
   if(!S.tips.vantar){ const f = R.folk.find(f => f.ts === 'vantar' && f.onskan && f.vant > 1);
     if(f){ const typ = f.onskan, sak = Object.keys(SAKER).find(k => SAKER[k].typ === typ && SAKER[k].niva <= niva() && !SAKER[k].larare), kat = sak && SAKER[sak].kat;
@@ -1547,6 +1604,7 @@ function ritaTips(){
 }
 
 function tryck(x, y){
+  if(R.bu) return;   // utbyggnaden pågår (a3): rutan kommer strax
   // i guiden: bara målet, «Nästa» och «Hoppa över» tar emot tryck
   if(guideAktiv()){
     const st = GUIDE[S.guide.steg], id = malId(st);
