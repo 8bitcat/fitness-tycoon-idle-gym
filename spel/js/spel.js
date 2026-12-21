@@ -633,9 +633,16 @@ function sakBild(s){
   const f = R.folk.find(f => f.sak === s && f.ts === 'tranar'); if(!f) return 0;
   return s.id === 'rodd' ? [0, 1, 2, 1][Math.floor(f.fi) % 4] : s.id === 'sack' ? Math.floor(R.t * 5) % 4 : Math.floor(R.t * 10) % 4;   // rodden i takt med roddaren
 }
+// a8: en sak som ställs ut faller 8 bildpunkter, slår i golvet (damm), studsar 2 bildpunkter och står still efter 0,32 s
+function landY(t){ if(t == null) return 0; if(t < 0.14){ const a = t / 0.14; return -16 * (1 - a * a); } if(t < 0.3) return -4 * Math.sin(Math.PI * (t - 0.14) / 0.16); return 0; }
+function landTick(dt){
+  for(const s of S.saker){ if(s._land == null) continue; const fore = s._land; s._land += dt;
+    if(fore < 0.14 && s._land >= 0.14){ const d = SAKER[s.id]; damm((s.x + d.w / 2) * TS, (s.y + d.h) * TS - 4, 6 + d.w * 4, { bredd: d.w * TS + 8, fart: 50, stor: 1 }); }
+    if(s._land > 0.32) delete s._land; }
+}
 function ritaSak(s){
   const d = SAKER[s.id], sp = G.sak(s.id, d.w, d.h, s.n || 1, s.trasig ? 1 : 0, sakBild(s));
-  const x = sx(s.x) - sp.ox * 2, y = sy(s.y) - sp.oy * 2;
+  const x = sx(s.x) - sp.ox * 2, y = sy(s.y) - sp.oy * 2 + r2(landY(s._land));
   if(R.place && R.place.flytt === s) g.globalAlpha = 0.35;
   rit(sp.c, x, y);
   g.globalAlpha = 1;
@@ -1342,16 +1349,16 @@ function valjBygg(id){
 function placera(){
   const P = R.place; if(!P) return;
   if(!kanStalla(P.id, P.x, P.y, P.flytt)){ ljud('oj'); return; }   // varför står i placeringspanelen
-  if(P.flytt){ P.flytt.x = P.x; P.flytt.y = P.y; }
+  if(P.flytt){ P.flytt.x = P.x; P.flytt.y = P.y; P.flytt._land = 0; }
   else {
     const d = SAKER[P.id];
     if(P.id === 'staty' && S.gratisStaty > 0) S.gratisStaty--;
     else if(d.dia){ if(S.dia < d.dia) return; S.dia -= d.dia; }
     else { const pris = P.id === 'reception' ? 0 : prisFor(P.id, antal(P.id)); if(S.mynt < pris) return; S.mynt -= pris; }
-    S.saker.push({ u: S.nid++, id: P.id, x: P.x, y: P.y, n: 1 });
+    S.saker.push({ u: S.nid++, id: P.id, x: P.x, y: P.y, n: 1, _land: 0 });   // a8: den landar (_land sparas inte)
     PL.h('byggt', { plats: P.id });
   }
-  ljud('bygg'); R.fyrverk.push({ t: 0, x: P.x, y: P.y, liten: 1 });
+  ljud('bygg');
   R.place = null; OCC = occ();
   if(!S.guide.klar && S.guide.steg === 2) guideNasta();
   spara();
@@ -1572,7 +1579,7 @@ function uppdatera(dt){
   for(const f of R.folk) folkTick(f, dt);
   R.folk = R.folk.filter(f => f.ts !== 'borta');
   for(const p of R.pers) persTick(p, dt);
-  buTick(dt); dammTick(dt); glidTick(dt);
+  buTick(dt); dammTick(dt); glidTick(dt); landTick(dt);
   for(const o of R.spoken) o.t += dt; R.spoken = R.spoken.filter(o => o.t < 0.5);
   R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
   R.tick += dt;
