@@ -264,6 +264,21 @@ function serviceKlar(f){
   f.sak = null; f.plats = -1; f.dold = false;
   lamna(f, true);
 }
+// Köplatser (a2, efter u8:s kö i tre i bredd): en medlem per fri golvruta, så att det alltid är en ruta mellan dem.
+// Rutorna tas i ordning efter gångavståndet från disken (närmast först, sedan mitten före sidorna), så kön blir tre i bredd
+// framför disken och böjer sig runt maskinerna i stället för att ställa sig på dem. Dörrens ruta hålls fri.
+let koCache = null;
+function koPlats(fr, i){
+  const nyckel = fr.x + ',' + fr.y + ',' + S.lokal;
+  if(!koCache || koCache.occ !== OCC || koCache.nyckel !== nyckel){
+    const D = bfs(fr.x, fr.y), di = dorrIn(), lista = [];
+    for(const [k, d] of D){ const [x, y] = k.split(',').map(Number); if(x === di.x && y === di.y) continue; lista.push({ x: x + 0.5, y: y + 0.5, d, m: Math.abs(x - fr.x) }); }
+    lista.sort((a, b) => a.d - b.d || a.m - b.m || a.y - b.y || a.x - b.x);
+    if(!lista.length) lista.push({ x: fr.x + 0.5, y: fr.y + 0.5 });
+    koCache = { occ: OCC, nyckel, lista };
+  }
+  const L_ = koCache.lista; return L_[Math.min(i, L_.length - 1)];
+}
 function rorelse(f, dt, fart = 2.3){
   if(!f.vag.length) return true;
   const p = f.vag[0], dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy), st = fart * dt;
@@ -294,9 +309,11 @@ function folkTick(f, dt){
       // köplats: framför disken, de som kom senare bakom
       const ko = R.folk.filter(x => x.ts === 'ko');
       const i = ko.indexOf(f), rec = S.saker.find(s => s.id === 'reception');
-      if(rec){ const fr = recFram(rec), rad = Math.floor(i / 3), plats = [0, -0.85, 0.85][i % 3], rader = Math.ceil(ko.length / 3);
-        const luft = Math.max(0.7, IY + IR() - 0.4 - (fr.y + 0.5)), dy = rader > 1 ? Math.min(0.8, luft / (rader - 1)) : 0.8;   // kön sprids ut i stället för en stapel (u8)
-        const tx = fr.x + 0.5 + plats, ty = fr.y + 0.5 + rad * dy; f.x += (tx - f.x) * Math.min(1, dt * 4); f.y += (ty - f.y) * Math.min(1, dt * 4); }
+      // köplatsen går de till med gångbenen, i stället för att glida dit (a2)
+      if(rec){ const p = koPlats(recFram(rec), i), dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy);
+        f.koGar = d > 0.04;
+        if(f.koGar){ const st = Math.min(d, 2.0 * dt); if(Math.abs(dx) > Math.abs(dy)) f.dir = dx > 0 ? 3 : 2; else f.dir = dy > 0 ? 0 : 1; f.x += dx / d * st; f.y += dy / d * st; }
+        else { f.x = p.x; f.y = p.y; f.dir = 1; } }
       if(R.pers.some(p => p.roll === 'rec' && p.ts === 'disk') && i === 0 && f.t > 1.1){ blippaIn(f); break; }
       // utan receptionist blippar medlemmen in sig själv efter en stund (spelarens tryck går fortare)
       if(i === 0 && S.guide.klar && f.t > 6){ blippaIn(f); break; }
@@ -614,7 +631,7 @@ function ritaFolk(f){
   if(f.jubel > 0) pose = 'jubel';
   else if(f.ledsenT > 0) pose = 'ledsen';
   else if(f.ts === 'tranar'){ const pl = platser(f.sak)[f.plats]; pose = pl[2]; sp = pose === 'rodd' || pose === 'cykel' || pose === 'boxa' || pose === 'hyrox' ? false : false; }
-  else if(f.vag.length){ pose = f.dir === 1 ? 'gaUpp' : f.dir >= 2 ? 'gaSida' : 'ga'; sp = f.dir === 2; }
+  else if(f.vag.length || (f.ts === 'ko' && f.koGar)){ pose = f.dir === 1 ? 'gaUpp' : f.dir >= 2 ? 'gaSida' : 'ga'; sp = f.dir === 2; }
   else if(f.ts === 'ko' || f.ts === 'blipp' || f.ts === 'service') { pose = 'sta'; }
   if(pose === 'dold') return;
   const c = G.figur(lookFor(f), st, pose, Math.floor(f.fi), sp, 0, f.m.g);

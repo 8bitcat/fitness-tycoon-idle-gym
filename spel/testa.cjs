@@ -218,9 +218,9 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     // kön: sju medlemmar framför disken står utspridda
     await p.evaluate(() => { const s = window.SPEL.S(), rec = s.saker.find(x => x.id === 'reception'); window.SPEL.R().folk.length = 0;
       for(let i = 0; i < 7; i++){ const f = window.SPEL.spawna(); f.ts = 'ko'; f.t = 0; f.vag = []; f.x = rec.x + 1.5; f.y = rec.y + 2.5; }
-      window.SPEL.zoom(1); window.SPEL.kamera((rec.x + 1.5) * 32 - 195, (rec.y + 2) * 32 - 422); window.SPEL.spola(0.9); window.SPEL.fart(0); });
-    const kort = await p.evaluate(() => { const ko = window.SPEL.R().folk.filter(f => f.ts === 'ko'); let m = 9; for(let i = 0; i < ko.length; i++) for(let j = i + 1; j < ko.length; j++) m = Math.min(m, Math.hypot(ko[i].x - ko[j].x, ko[i].y - ko[j].y)); return { n: ko.length, m }; });
-    await bild('ko'); await p.evaluate(() => window.SPEL.fart(1)); console.log(`kön: ${kort.n} i kö, närmast ${kort.m.toFixed(2)} rutor`); if(kort.n >= 2 && kort.m < 0.7) fel.push('kön står för tätt: ' + kort.m.toFixed(2)); }
+      window.SPEL.zoom(1); window.SPEL.kamera((rec.x + 1.5) * 32 - 195, (rec.y + 2) * 32 - 422); window.SPEL.spola(3); window.SPEL.fart(0); });
+    const kort = await p.evaluate(() => { const ko = window.SPEL.R().folk.filter(f => f.ts === 'ko');const ts = window.SPEL.R().folk.map(f => f.ts).join(","), rp = window.SPEL.R().pers.map(x => x.roll + ":" + x.ts).join(","); let m = 9; for(let i = 0; i < ko.length; i++) for(let j = i + 1; j < ko.length; j++) m = Math.min(m, Math.hypot(ko[i].x - ko[j].x, ko[i].y - ko[j].y)); return { n: ko.length, m, ts, rp }; });
+    await bild('ko'); await p.evaluate(() => window.SPEL.fart(1)); console.log(`kön: ${kort.n} i kö, närmast ${kort.m.toFixed(2)} rutor`, kort.n < 7 ? kort.ts + " | " + kort.rp : ""); if(kort.n >= 2 && kort.m < 0.95) fel.push('kön står för tätt: ' + kort.m.toFixed(2)); }
 
   // skylten för nästa gym följer zoomen och ligger aldrig på golvet: gym 1 → 2, 4 → 5 och 8 → 9, i alla zoomnivåer (fix)
   { if((await S()).modal) await stang();
