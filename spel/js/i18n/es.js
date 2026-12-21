@@ -264,7 +264,6 @@ export default {
   "do hybrid training": "hacer Hybrid",
   "join a spin class": "ir a clase de spin",
   "VIP Club": "Club VIP",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a free personal trainer.": "Todo: la Tarjeta Oro, 500 diamantes, dos mancuernas doradas y un entrenador personal gratis.",
   "Everything": "Todo",
   "Gold Card": "Tarjeta Oro",
   "Double income forever, and the till holds twice as long while you are away.": "Ingresos dobles para siempre, y la caja aguanta el doble mientras no estás.",
@@ -324,5 +323,6 @@ export default {
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "El sudor en el suelo baja la valoración. Toca para secarlo o contrata a un limpiador.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Valoración {0}: la decoración, un limpiador y un suelo seco la suben. Los charcos y los socios que se van decepcionados la bajan. Más valoración trae más socios.",
   "check-ins": "entradas",
-  "Closed": "Cerrado"
+  "Closed": "Cerrado",
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Todo: la Tarjeta Oro, 500 diamantes, dos mancuernas doradas y un entrenador personal incluido."
 };

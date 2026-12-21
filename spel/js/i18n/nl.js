@@ -264,7 +264,6 @@ export default {
   "do hybrid training": "Hybrid doen",
   "join a spin class": "een spinles volgen",
   "VIP Club": "VIP-club",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a free personal trainer.": "Alles: de Gouden pas, 500 diamanten, twee gouden dumbbells en een gratis personal trainer.",
   "Everything": "Alles",
   "Gold Card": "Gouden pas",
   "Double income forever, and the till holds twice as long while you are away.": "Dubbele inkomsten voor altijd, en de kassa houdt twee keer zo lang vast terwijl je weg bent.",
@@ -324,5 +323,6 @@ export default {
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Zweet op de vloer verlaagt de beoordeling. Tik om het op te dweilen, of neem een schoonmaker aan.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Beoordeling {0}: decor, een schoonmaker en een droge vloer verhogen hem. Plassen en leden die teleurgesteld vertrekken verlagen hem. Een hogere beoordeling brengt meer leden.",
   "check-ins": "check-ins",
-  "Closed": "Gesloten"
+  "Closed": "Gesloten",
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Alles: de Gouden pas, 500 diamanten, twee gouden dumbbells en een personal trainer inbegrepen."
 };

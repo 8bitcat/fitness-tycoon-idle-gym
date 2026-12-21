@@ -264,7 +264,6 @@ export default {
   "do hybrid training": "kjøre Hybrid",
   "join a spin class": "ta en spintime",
   "VIP Club": "VIP-klubben",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a free personal trainer.": "Alt: Gullkortet, 500 diamanter, to gullhantler og en gratis personlig trener.",
   "Everything": "Alt",
   "Gold Card": "Gullkort",
   "Double income forever, and the till holds twice as long while you are away.": "Dobbel inntekt for alltid, og kassen rommer dobbelt så lenge mens du er borte.",
@@ -324,5 +323,6 @@ export default {
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Svette på gulvet senker vurderingen. Trykk for å tørke opp, eller ansett en renholder.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Vurdering {0}: dekor, en renholder og et tørt gulv hever den. Dammer og medlemmer som går skuffet, senker den. Høyere vurdering gir flere medlemmer.",
   "check-ins": "innsjekkinger",
-  "Closed": "Stengt"
+  "Closed": "Stengt",
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Alt: Gullkortet, 500 diamanter, to gullhantler og en personlig trener inkludert."
 };

@@ -264,7 +264,6 @@ export default {
   "do hybrid training": "Hybrid",
   "join a spin class": "spin dersine katılmak",
   "VIP Club": "VIP Kulüp",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a free personal trainer.": "Hepsi: Altın Kart, 500 elmas, iki altın dambıl ve bedava kişisel antrenör.",
   "Everything": "Hepsi",
   "Gold Card": "Altın Kart",
   "Double income forever, and the till holds twice as long while you are away.": "Sonsuza dek çift gelir; sen yokken kasa iki kat uzun süre dolar.",
@@ -324,5 +323,6 @@ export default {
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Yerdeki ter puanı düşürür. Silmek için dokun ya da bir temizlikçi işe al.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Puan {0}: dekor, bir temizlikçi ve kuru zemin puanı yükseltir. Su birikintileri ve hayal kırıklığıyla ayrılan üyeler düşürür. Yüksek puan daha çok üye getirir.",
   "check-ins": "giriş",
-  "Closed": "Kapalı"
+  "Closed": "Kapalı",
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Hepsi: Altın Kart, 500 elmas, iki altın dambıl ve kişisel antrenör dahil."
 };

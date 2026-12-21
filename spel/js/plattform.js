@@ -20,7 +20,7 @@ export const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ok */ } };
 // Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.fitnesstycoonidlegym.<nyckel>).
 // once = engångsköp (går att återställa), annars förbrukningsköp. usd = reservpris innan App Store svarat.
 export const PRODUKTER = {
-  vip: { usd: '$19.99', kr: 199, once: true, ikon: 'vip', namn: ['VIP Club', 'VIP-klubben'], text: ['Everything: the Gold Card, 500 diamonds, two golden dumbbells and a free personal trainer.', 'Allt: Guldkortet, 500 diamanter, två guldhantlar och en personlig tränare på köpet.'], marke: ['Everything', 'Allt'] },
+  vip: { usd: '$19.99', kr: 199, once: true, ikon: 'vip', namn: ['VIP Club', 'VIP-klubben'], text: ['Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.', 'Allt: Guldkortet, 500 diamanter, två guldhantlar och en personlig tränare ingår.'], marke: ['Everything', 'Allt'] },
   guldkort: { usd: '$4.99', kr: 49, once: true, ikon: 'kassa', namn: ['Gold Card', 'Guldkortet'], text: ['Double income forever, and the till holds twice as long while you are away.', 'Dubbla intäkter för alltid, och kassan rymmer dubbelt så länge när du är borta.'], marke: ['Most popular', 'Populärast'] },
   startpaket: { usd: '$1.99', kr: 19, once: true, ikon: 'startpaket', namn: ['Starter Pack', 'Nybörjarpaketet'], text: ['5,000 coins, 50 diamonds and a golden dumbbell for the gym.', '5 000 mynt, 50 diamanter och en guldhantel till gymmet.'], marke: ['Starter', 'Start'] },
   shake: { usd: '$0.99', kr: 10, ikon: 'diamant', dia: 40, namn: ['Protein Shake', 'Proteinshake'], text: ['40 diamonds.', '40 diamanter.'] },

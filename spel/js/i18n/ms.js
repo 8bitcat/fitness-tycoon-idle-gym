@@ -264,7 +264,6 @@ export default {
   "do hybrid training": "buat Hybrid",
   "join a spin class": "sertai kelas spin",
   "VIP Club": "Kelab VIP",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a free personal trainer.": "Semuanya: Kad Emas, 500 berlian, dua dumbbell emas dan jurulatih peribadi percuma.",
   "Everything": "Semuanya",
   "Gold Card": "Kad Emas",
   "Double income forever, and the till holds twice as long while you are away.": "Pendapatan berganda selamanya, dan laci wang memuatkan dua kali lebih lama semasa kamu tiada.",
@@ -324,5 +323,6 @@ export default {
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Peluh di lantai menurunkan penilaian. Ketik untuk mengelapnya, atau ambil pembersih.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Penilaian {0}: hiasan, pembersih dan lantai kering menaikkannya. Lopak dan ahli yang pergi kecewa menurunkannya. Penilaian lebih tinggi membawa lebih ramai ahli.",
   "check-ins": "daftar masuk",
-  "Closed": "Tutup"
+  "Closed": "Tutup",
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Semuanya: Kad Emas, 500 berlian, dua dumbbell emas dan jurulatih peribadi disertakan."
 };

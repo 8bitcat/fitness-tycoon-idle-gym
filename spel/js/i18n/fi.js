@@ -264,7 +264,6 @@ export default {
   "do hybrid training": "tehdä Hybridia",
   "join a spin class": "osallistua spin-tunnille",
   "VIP Club": "VIP-kerho",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a free personal trainer.": "Kaikki: Kultakortti, 500 timanttia, kaksi kultaista käsipainoa ja ilmainen henkilökohtainen valmentaja.",
   "Everything": "Kaikki",
   "Gold Card": "Kultakortti",
   "Double income forever, and the till holds twice as long while you are away.": "Tuplatulot ikuisesti, ja kassaan mahtuu kaksi kertaa pidempi aika poissa ollessasi.",
@@ -324,5 +323,6 @@ export default {
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Hiki lattialla laskee arvosanaa. Napauta pyyhkiäksesi tai palkkaa siivooja.",
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Arvosana {0}: sisustus, siivooja ja kuiva lattia nostavat sitä. Lätäköt ja pettyneinä lähtevät jäsenet laskevat sitä. Parempi arvosana tuo lisää jäseniä.",
   "check-ins": "sisäänkirjausta",
-  "Closed": "Suljettu"
+  "Closed": "Suljettu",
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Kaikki: Kultakortti, 500 timanttia, kaksi kultaista käsipainoa ja henkilökohtainen valmentaja mukana."
 };
