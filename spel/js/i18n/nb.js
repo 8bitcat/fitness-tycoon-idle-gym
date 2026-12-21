@@ -322,5 +322,6 @@ export default {
   "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Hvert 3. mål hever treningssenterets nivå. Nivå {0} låser opp: {1}.",
   "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} vil {1} – sett ut en til! Boblen viser hva et medlem venter på.",
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Svette på gulvet senker vurderingen. Trykk for å tørke opp, eller ansett en renholder.",
-  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Vurdering {0}: dekor, en renholder og et tørt gulv hever den. Dammer og medlemmer som går skuffet, senker den. Høyere vurdering gir flere medlemmer."
+  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Vurdering {0}: dekor, en renholder og et tørt gulv hever den. Dammer og medlemmer som går skuffet, senker den. Høyere vurdering gir flere medlemmer.",
+  "check-ins": "innsjekkinger"
 };

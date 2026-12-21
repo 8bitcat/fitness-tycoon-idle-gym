@@ -169,6 +169,13 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(!pilar) fel.push('ingen pil över en maskin när målet är att uppgradera och mynten inte räcker');
     await p.evaluate((f) => { const s = window.SPEL.S(); s.mal = f.mal; s.mynt = f.mynt; }, fore); }
 
+  // dagens utmaning i toppen: vad den gäller («4/8 Bänkpress») och en bock när den är klar (m12)
+  { if((await S()).modal) await stang();
+    await p.evaluate(() => { const s = window.SPEL.S(); s.utm = { dag: s.utm.dag, typ: 'bank', n: 8, har: 4, klar: false, tagen: false }; });
+    await p.waitForTimeout(150); await bild('utmaning-4av8');
+    await p.evaluate(() => { const u = window.SPEL.S().utm; u.har = 8; }); await p.waitForTimeout(1300); await bild('utmaning-klar');
+    if(!(await p.evaluate(() => window.SPEL.S().utm.klar))) fel.push('utmaningen blev inte klar'); }
+
   // medan du var borta: ×2 med hela orden och Guldkortet med det riktiga beloppet efter 2 timmar (u9)
   { if((await S()).modal) await stang();
     const ruta = (sek) => p.evaluate((sek) => { const s = window.SPEL.S(); s.ips = 3; delete s.kop.guldkort; delete s.kop.vip; const M = window.SPEL.offline(sek); return M && { mynt: M.mynt, guld: M.guld, tak: M.tak }; }, sek);

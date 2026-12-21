@@ -322,5 +322,6 @@ export default {
   "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Her 3 hedefte salonun seviyesi artar. Seviye {0} şunları açar: {1}.",
   "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} {1} istiyor – bir tane daha koy! Baloncuk, üyenin neyi beklediğini gösterir.",
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Yerdeki ter puanı düşürür. Silmek için dokun ya da bir temizlikçi işe al.",
-  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Puan {0}: dekor, bir temizlikçi ve kuru zemin puanı yükseltir. Su birikintileri ve hayal kırıklığıyla ayrılan üyeler düşürür. Yüksek puan daha çok üye getirir."
+  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Puan {0}: dekor, bir temizlikçi ve kuru zemin puanı yükseltir. Su birikintileri ve hayal kırıklığıyla ayrılan üyeler düşürür. Yüksek puan daha çok üye getirir.",
+  "check-ins": "giriş"
 };

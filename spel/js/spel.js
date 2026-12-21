@@ -754,9 +754,11 @@ function ritaHud(){
   // dagens utmaning som en lapp bredvid gymstegen; trycket öppnar Mål
   if(S.utm){ const u = S.utm, ux = 10 + gw + 6, uw = W - 10 - ux, hamta = u.klar && !u.tagen;
     lapp(ux, gy, uw, gh, { nal: '#7a4ca8', farg: ['#f4e6fa', '#e4ccf2', '#a888c8'] });
-    rit(G.ikon(u.tagen ? 'bock' : u.typ === 'in' ? 'kassa' : TYPIKON[u.typ] || 'stjarna'), ux + 2, gy + 1);
+    rit(G.ikon(u.klar ? 'bock' : u.typ === 'in' ? 'kassa' : TYPIKON[u.typ] || 'stjarna'), ux + 2, gy + 1);   // bocken så fort den är klar (m12)
     txt(L(['Today\'s challenge', 'Dagens utmaning']), ux + 36, gy + 11, { size: 11, bold: 1, farg: '#7a4ca8', max: uw - 40 });
-    txt(hamta ? L(['Done! Collect', 'Klar! Hämta']) : `${Math.min(u.har, u.n)}/${u.n}`, ux + 36, gy + 24, { size: 12, bold: 1, max: uw - 40 });
+    // vad utmaningen gäller: «4/8 Bänkpress» (m12)
+    const vad = u.typ === 'in' ? L(['check-ins', 'inblippningar']) : (k => k ? L(SAKER[k].namn) : '')(Object.keys(SAKER).find(k => SAKER[k].typ === u.typ));
+    txt(hamta ? L(['Done! Collect', 'Klar! Hämta']) : `${Math.min(u.har, u.n)}/${u.n} ${vad}`, ux + 36, gy + 24, { size: 12, bold: 1, max: uw - 40, farg: u.tagen ? '#386c2e' : undefined });
     if(hamta){ g.fillStyle = '#2a1c1e'; g.fillRect(r2(ux + uw - 12), r2(gy - 4), 14, 14); g.fillStyle = '#e8604c'; g.fillRect(r2(ux + uw - 10), r2(gy - 2), 10, 10); g.fillStyle = '#ff9a84'; g.fillRect(r2(ux + uw - 10), r2(gy - 2), 4, 2); }
     yta('utmHud', ux, gy, uw, gh, () => oppna('mal')); }
   // zoomknappar (u8) till höger under toppen, när gymmet är större än skärmen eller zoomen är ändrad

@@ -322,5 +322,6 @@ export default {
   "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Cada 3 metas sube el nivel del gimnasio. El nivel {0} desbloquea: {1}.",
   "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} quiere {1}: pon otro más. La burbuja muestra lo que espera un socio.",
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "El sudor en el suelo baja la valoración. Toca para secarlo o contrata a un limpiador.",
-  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Valoración {0}: la decoración, un limpiador y un suelo seco la suben. Los charcos y los socios que se van decepcionados la bajan. Más valoración trae más socios."
+  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Valoración {0}: la decoración, un limpiador y un suelo seco la suben. Los charcos y los socios que se van decepcionados la bajan. Más valoración trae más socios.",
+  "check-ins": "entradas"
 };

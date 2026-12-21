@@ -322,5 +322,6 @@ export default {
   "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Elke 3 doelen gaat het gymniveau omhoog. Level {0} speelt vrij: {1}.",
   "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} wil {1} – zet er nog een neer! De ballon toont waar een lid op wacht.",
   "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Zweet op de vloer verlaagt de beoordeling. Tik om het op te dweilen, of neem een schoonmaker aan.",
-  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Beoordeling {0}: decor, een schoonmaker en een droge vloer verhogen hem. Plassen en leden die teleurgesteld vertrekken verlagen hem. Een hogere beoordeling brengt meer leden."
+  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Beoordeling {0}: decor, een schoonmaker en een droge vloer verhogen hem. Plassen en leden die teleurgesteld vertrekken verlagen hem. Een hogere beoordeling brengt meer leden.",
+  "check-ins": "check-ins"
 };
