@@ -95,7 +95,6 @@ export default {
   "While you were away": "Mens du var væk",
   "The till was full! It holds {0} hours.": "Kassen var fuld! Den rummer {0} timer.",
   "Your members kept training.": "Dine medlemmer blev ved med at træne.",
-  "Gold Card: twice as big till": "Guldkort: dobbelt så stor kasse",
   "Want a nudge?": "Påmindelser?",
   "I can tell you when the till is full, when your daily gift is waiting and when a friend is training.": "Jeg kan sige til, når kassen er fuld, når din daglige gave venter, og når en ven træner.",
   "Yes": "Ja",
@@ -316,5 +315,8 @@ export default {
   "Only now · {0} left": "Kun nu · {0} tilbage",
   "Bars": "Stænger",
   "1 goal to go": "1 mål tilbage",
-  "{0} goals to go": "{0} mål tilbage"
+  "{0} goals to go": "{0} mål tilbage",
+  "With the Gold Card: +{0}": "Med Guldkortet: +{0}",
+  "2× income and {0} hours in the till": "2× indtægt og {0} timers kasse",
+  "Collect ×2 for {0}": "Hent ×2 for {0}"
 };

@@ -95,7 +95,6 @@ export default {
   "While you were away": "Kun olit poissa",
   "The till was full! It holds {0} hours.": "Kassa oli täynnä! Siihen mahtuu {0} tunnin tulot.",
   "Your members kept training.": "Jäsenesi jatkoivat treenaamista.",
-  "Gold Card: twice as big till": "Kultakortti: kaksi kertaa isompi kassa",
   "Want a nudge?": "Muistutus?",
   "I can tell you when the till is full, when your daily gift is waiting and when a friend is training.": "Voin kertoa, kun kassa on täynnä, kun päivän lahja odottaa ja kun kaveri treenaa.",
   "Yes": "Kyllä",
@@ -316,5 +315,8 @@ export default {
   "Only now · {0} left": "Vain nyt · {0} jäljellä",
   "Bars": "Tangot",
   "1 goal to go": "1 tavoite jäljellä",
-  "{0} goals to go": "{0} tavoitetta jäljellä"
+  "{0} goals to go": "{0} tavoitetta jäljellä",
+  "With the Gold Card: +{0}": "Kultakortilla: +{0}",
+  "2× income and {0} hours in the till": "2× tulot ja {0} tunnin kassa",
+  "Collect ×2 for {0}": "Nouda ×2 hintaan {0}"
 };

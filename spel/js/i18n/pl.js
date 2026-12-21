@@ -29,7 +29,7 @@ export default {
   "Gym {0} of {1}: {2}": "Siłownia {0} z {1}: {2}",
   "{0}×{1} squares instead of {2}×{3}. Room for more machines and members.": "Pola {0}×{1} zamiast {2}×{3}. Miejsce na więcej maszyn i członków.",
   "Full team": "Pełny zespół",
-  "Safe: {0} h": "Bezpiecznie: {0} h",
+  "Safe: {0} h": "Sejf: {0} h",
   "The gym earns money while you are away, up to this limit.": "Siłownia zarabia, gdy cię nie ma – do tego limitu.",
   "Max": "Maks.",
   "Use diamonds": "Użyj diamentów",
@@ -95,7 +95,6 @@ export default {
   "While you were away": "Gdy cię nie było",
   "The till was full! It holds {0} hours.": "Kasa była pełna! Mieści: {0} godz.",
   "Your members kept training.": "Twoi członkowie trenowali dalej.",
-  "Gold Card: twice as big till": "Złota Karta: dwa razy większa kasa",
   "Want a nudge?": "Przypomnieć ci?",
   "I can tell you when the till is full, when your daily gift is waiting and when a friend is training.": "Mogę dać znać, gdy kasa jest pełna, czeka prezent dnia albo znajomy trenuje.",
   "Yes": "Tak",
@@ -316,5 +315,8 @@ export default {
   "Only now · {0} left": "Tylko teraz · zostało {0}",
   "Bars": "Drążki",
   "1 goal to go": "został 1 cel",
-  "{0} goals to go": "zostały {0} cele"
+  "{0} goals to go": "zostały {0} cele",
+  "With the Gold Card: +{0}": "Ze Złotą Kartą: +{0}",
+  "2× income and {0} hours in the till": "2× przychód i {0} godz. w kasie",
+  "Collect ×2 for {0}": "Odbierz ×2 za {0}"
 };

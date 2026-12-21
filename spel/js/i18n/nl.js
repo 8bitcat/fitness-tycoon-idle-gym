@@ -95,7 +95,6 @@ export default {
   "While you were away": "Terwijl je weg was",
   "The till was full! It holds {0} hours.": "De kassa zat vol! Hij houdt {0} uur vast.",
   "Your members kept training.": "Je leden bleven trainen.",
-  "Gold Card: twice as big till": "Gouden pas: dubbel zo grote kassa",
   "Want a nudge?": "Een herinnering?",
   "I can tell you when the till is full, when your daily gift is waiting and when a friend is training.": "Ik laat het je weten als de kassa vol is, als je dagelijkse cadeau klaarligt en als een vriend aan het trainen is.",
   "Yes": "Ja",
@@ -316,5 +315,8 @@ export default {
   "Only now · {0} left": "Alleen nu · nog {0}",
   "Bars": "Stangen",
   "1 goal to go": "nog 1 doel",
-  "{0} goals to go": "nog {0} doelen"
+  "{0} goals to go": "nog {0} doelen",
+  "With the Gold Card: +{0}": "Met de Gouden pas: +{0}",
+  "2× income and {0} hours in the till": "2× inkomsten en {0} uur kassa",
+  "Collect ×2 for {0}": "Pak ×2 voor {0}"
 };

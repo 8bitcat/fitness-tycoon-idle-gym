@@ -29,7 +29,7 @@ export default {
   "Gym {0} of {1}: {2}": "Salon {0} / {1}: {2}",
   "{0}×{1} squares instead of {2}×{3}. Room for more machines and members.": "{2}×{3} yerine {0}×{1} kare. Daha çok makine ve üye için yer.",
   "Full team": "Tam ekip",
-  "Safe: {0} h": "Güvenli: {0} sa",
+  "Safe: {0} h": "Kasa: {0} sa",
   "The gym earns money while you are away, up to this limit.": "Sen yokken salon, bu sınıra kadar para kazanır.",
   "Max": "Maks.",
   "Use diamonds": "Elmas kullan",
@@ -95,7 +95,6 @@ export default {
   "While you were away": "Sen yokken",
   "The till was full! It holds {0} hours.": "Kasa doluydu! {0} saat alır.",
   "Your members kept training.": "Üyelerin antrenmana devam etti.",
-  "Gold Card: twice as big till": "Altın Kart: iki kat büyük kasa",
   "Want a nudge?": "Hatırlatalım mı?",
   "I can tell you when the till is full, when your daily gift is waiting and when a friend is training.": "Kasa dolunca, günlük hediyen hazır olunca ve bir arkadaşın antrenman yapınca haber verebilirim.",
   "Yes": "Evet",
@@ -316,5 +315,8 @@ export default {
   "Only now · {0} left": "Şimdi! · {0} kaldı",
   "Bars": "Barlar",
   "1 goal to go": "1 hedef kaldı",
-  "{0} goals to go": "{0} hedef kaldı"
+  "{0} goals to go": "{0} hedef kaldı",
+  "With the Gold Card: +{0}": "Altın Kart ile: +{0}",
+  "2× income and {0} hours in the till": "2× gelir ve {0} saatlik kasa",
+  "Collect ×2 for {0}": "{0} karşılığında ×2 al"
 };

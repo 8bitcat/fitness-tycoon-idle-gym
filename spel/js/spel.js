@@ -1177,16 +1177,25 @@ const MODAL = {
     knapp('belonOk', x + w / 2 - 90, y + h - 80, 180, 50, L(['Great!', 'Härligt!']), () => { R.modal = null; ljud('gava'); efterBelon(M); }, { farg: 'gron' });
   },
   offline(M){
-    const x = 24, w = W - 48, h = 330, y = r2((H - h) / 2);
+    // Guldkortet med det riktiga beloppet varje gång spelaren varit borta minst 2 timmar (u9)
+    const guld = M.guld && !kopt('guldkort');
+    const x = 24, w = W - 48, h = guld ? 410 : 350, y = r2((H - h) / 2), bw = w - 72;
     g.fillStyle = 'rgba(42,28,30,.6)'; g.fillRect(0, 0, W, H); yta('modal-bakom', 0, 0, W, H, () => {});
     kork(x, y, w, h); lapp(x + 20, y + 22, w - 40, h - 44, { nal: '#3fa7a0' });
     txt(L(['While you were away', 'Medan du var borta']), x + w / 2, y + 52, { size: 18, bold: 1, align: 'center', max: w - 60 });
     rit(G.ikon('kassa'), x + w / 2 - 16, y + 70);
     txt('+' + fmt(M.mynt), x + w / 2, y + 128, { size: 24, bold: 1, align: 'center' });
     stycke(M.tak ? L(['The till was full! It holds {0} hours.', 'Kassan blev full! Den rymmer {0} timmar.'], kassaTim()) : L(['Your members kept training.', 'Medlemmarna fortsatte träna.']), x + 44, y + 160, w - 88, { size: 13 });
-    knapp('offHamta', x + 36, y + h - 84, r2(w / 2 - 44), 50, L(['Collect', 'Hämta']), () => { ge(M.mynt); R.modal = null; ljud('kassa'); }, { farg: 'gron', size: 15 });
-    knapp('offDubbel', x + r2(w / 2) + 8, y + h - 84, r2(w / 2 - 44), 50, 'x2 · 10', () => { if(S.dia < 10) return oppnaDiaBrist(); S.dia -= 10; ge(M.mynt * 2); R.modal = null; ljud('kassa'); R.fyrverk.push({ t: 0 }); }, { farg: 'turk', size: 15, ik: 'diamant' });
-    if(M.tak && !kopt('guldkort')) knapp('offGuld', x + 36, y + h - 130, w - 72, 38, L(['Gold Card: twice as big till', 'Guldkortet: dubbelt så stor kassa']), () => { ge(M.mynt); oppna('butik'); }, { farg: 'gul', size: 13, platt: 1 });
+    let ky = y + 196;
+    if(guld){ knapp('offGuld', x + 36, ky, bw, 56, '', () => { ge(M.mynt); oppna('butik'); }, { farg: 'gul', platt: 1 });
+      const lyft = R.trycker === 'offGuld' ? 2 : 0;
+      rit(G.ikon(PL.PRODUKTER.guldkort.ikon), x + 44, ky + 10 + lyft);
+      txt(L(['With the Gold Card: +{0}', 'Med Guldkortet: +{0}'], fmt(M.guld)), x + 84, ky + 19 + lyft, { size: 15, bold: 1, farg: '#fff8ec', kant: FARG.gul[2], max: bw - 56 });
+      txt(L(['2× income and {0} hours in the till', '2× intäkt och {0} timmars kassa'], kassaTim() * 2), x + 84, ky + 37 + lyft, { size: 12, bold: 1, farg: '#6e4a10', max: bw - 56 });
+      ky += 66; }
+    // ×2 med hela orden, inte «x2 · 10» som lästes som x8
+    knapp('offDubbel', x + 36, ky, bw, 48, L(['Collect ×2 for {0}', 'Hämta ×2 för {0}'], 10), () => { if(S.dia < 10) return oppnaDiaBrist(); S.dia -= 10; ge(M.mynt * 2); R.modal = null; ljud('kassa'); R.fyrverk.push({ t: 0 }); }, { farg: 'turk', size: 15, ik: 'diamant' });
+    knapp('offHamta', x + 36, ky + 56, bw, 48, L(['Collect', 'Hämta']), () => { ge(M.mynt); R.modal = null; ljud('kassa'); }, { farg: 'gron', size: 15 });
   },
   notisfraga(M){
     const x = 24, w = W - 48, h = 300, y = r2((H - h) / 2);
@@ -1478,12 +1487,7 @@ async function start(){
   centrera();
   personalPa();
   OCC = occ();
-  // offlineintäkten
-  const borta = (Date.now() - (S.sist || Date.now())) / 1000;
-  if(S.guide.klar && borta > 120 && S.ips > 0){
-    const tak = kassaTim() * 3600, sek = Math.min(borta, tak), m = Math.round(S.ips * sek * 0.5);
-    if(m > 0) R.modal = { typ: 'offline', mynt: m, tak: borta > tak };
-  }
+  offlineRuta((Date.now() - (S.sist || Date.now())) / 1000);
   PL.startaStats(befintlig);
   PL.startaButik(() => {});
   PL.startaNotiser({ lage: () => { const tak = kassaTim() * 3600e3; return { kassaFull: S.ips > 0 ? Date.now() + tak : null, kassaSumma: fmt(S.ips * kassaTim() * 3600 * 0.5), gym: S.gymNamn, ko: Math.min(9, 3 + niva()) }; },
@@ -1493,13 +1497,20 @@ async function start(){
   document.addEventListener('visibilitychange', () => { if(document.hidden) spara(); });
   requestAnimationFrame(slinga);
 }
+// offlineintäkten, och vad den hade varit med Guldkortet (dubbel intäkt och dubbelt så stor kassa) efter minst 2 timmar
+function offlineRuta(borta){
+  if(!S.guide.klar || borta <= 120 || !(S.ips > 0)) return;
+  const tak = kassaTim() * 3600, m = Math.round(S.ips * Math.min(borta, tak) * 0.5);
+  const guld = !kopt('guldkort') && borta >= 2 * 3600 ? Math.round(S.ips * 2 * Math.min(borta, tak * 2) * 0.5) : 0;
+  if(m > 0) R.modal = { typ: 'offline', mynt: m, tak: borta > tak, guld };
+}
 async function hamtaVanner(){ try { R.vlista = await PL.vanner.lista(); } catch { /* utan nät */ } }
 
 // testkrokar (Playwright): tryckytor, läget och snabbspolning
 window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), S: () => S, R: () => R, T: R,
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla,
-  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna };
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }

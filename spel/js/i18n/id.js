@@ -29,7 +29,7 @@ export default {
   "Gym {0} of {1}: {2}": "Gym {0} dari {1}: {2}",
   "{0}×{1} squares instead of {2}×{3}. Room for more machines and members.": "Petak {0}×{1}, bukan {2}×{3}. Lebih banyak ruang untuk alat dan anggota.",
   "Full team": "Tim penuh",
-  "Safe: {0} h": "Aman: {0} jam",
+  "Safe: {0} h": "Brankas: {0} jam",
   "The gym earns money while you are away, up to this limit.": "Gym tetap menghasilkan uang saat kamu pergi, sampai batas ini.",
   "Max": "Maks",
   "Use diamonds": "Pakai berlian",
@@ -95,7 +95,6 @@ export default {
   "While you were away": "Saat kamu pergi",
   "The till was full! It holds {0} hours.": "Kasnya penuh! Muat {0} jam.",
   "Your members kept training.": "Anggotamu terus berlatih.",
-  "Gold Card: twice as big till": "Kartu Emas: kas dua kali lebih besar",
   "Want a nudge?": "Mau diingatkan?",
   "I can tell you when the till is full, when your daily gift is waiting and when a friend is training.": "Aku bisa memberi tahu saat kas penuh, saat hadiah harianmu menunggu, dan saat teman sedang berlatih.",
   "Yes": "Ya",
@@ -316,5 +315,8 @@ export default {
   "Only now · {0} left": "Cuma kini · sisa {0}",
   "Bars": "Palang",
   "1 goal to go": "1 target lagi",
-  "{0} goals to go": "{0} target lagi"
+  "{0} goals to go": "{0} target lagi",
+  "With the Gold Card: +{0}": "Dengan Kartu Emas: +{0}",
+  "2× income and {0} hours in the till": "2× pendapatan dan kas {0} jam",
+  "Collect ×2 for {0}": "Ambil ×2 seharga {0}"
 };

@@ -95,7 +95,6 @@ export default {
   "While you were away": "Pendant ton absence",
   "The till was full! It holds {0} hours.": "La caisse était pleine ! Elle tient {0} heures.",
   "Your members kept training.": "Tes membres ont continué de s'entraîner.",
-  "Gold Card: twice as big till": "Carte Or : caisse deux fois plus grande",
   "Want a nudge?": "Un petit rappel ?",
   "I can tell you when the till is full, when your daily gift is waiting and when a friend is training.": "Je peux te prévenir quand la caisse est pleine, quand ton cadeau du jour t'attend et quand un ami s'entraîne.",
   "Yes": "Oui",
@@ -316,5 +315,8 @@ export default {
   "Only now · {0} left": "Maintenant · encore {0}",
   "Bars": "Barres",
   "1 goal to go": "encore 1 objectif",
-  "{0} goals to go": "encore {0} objectifs"
+  "{0} goals to go": "encore {0} objectifs",
+  "With the Gold Card: +{0}": "Avec la Carte Or : +{0}",
+  "2× income and {0} hours in the till": "2× revenus et {0} heures de caisse",
+  "Collect ×2 for {0}": "Récupérer ×2 pour {0}"
 };

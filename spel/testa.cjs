@@ -138,6 +138,20 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(efter.modal !== 'belon') fel.push('belöningen kom inte efter placeringen: ' + efter.modal);
     await bild('placering-belon'); await stang(); }
 
+  // medan du var borta: ×2 med hela orden och Guldkortet med det riktiga beloppet efter 2 timmar (u9)
+  { if((await S()).modal) await stang();
+    const ruta = (sek) => p.evaluate((sek) => { const s = window.SPEL.S(); s.ips = 3; delete s.kop.guldkort; delete s.kop.vip; const M = window.SPEL.offline(sek); return M && { mynt: M.mynt, guld: M.guld, tak: M.tak }; }, sek);
+    const kort = await ruta(3600); await p.waitForTimeout(100); const k1 = (await kn()).map(k => k.id); await bild('offline-1tim');
+    if(!kort || kort.guld || k1.includes('offGuld')) fel.push('Guldkortet visades efter 1 timme: ' + JSON.stringify(kort));
+    await tryck(/^offHamta$/);
+    const lang = await ruta(3 * 3600); await p.waitForTimeout(100); await bild('offline-3tim'); const k3 = await kn();
+    console.log('borta 3 tim:', JSON.stringify(lang));
+    if(!lang || lang.guld !== Math.round(3 * 2 * 3 * 3600 * 0.5)) fel.push('fel Guldkort-belopp efter 3 timmar: ' + JSON.stringify(lang));
+    for(const id of ['offGuld', 'offDubbel', 'offHamta']) if(!k3.some(k => k.id === id)) fel.push('borta-rutan saknar ' + id);
+    const a = k3.find(k => k.id === 'offGuld'), b = k3.find(k => k.id === 'offDubbel'), c = k3.find(k => k.id === 'offHamta');
+    if(a && b && c && (a.y + a.h > b.y || b.y + b.h > c.y)) fel.push('knapparna i borta-rutan ligger över varandra');
+    await tryck(/^offHamta$/); }
+
   // stora gym: zoom med två fingrar, skylten under toppen, tryck som fungerar i zoom och en utspridd kö (u8)
   { if((await S()).modal) await stang();
     const zoom = () => p.evaluate(() => window.SPEL.R().zoom);
