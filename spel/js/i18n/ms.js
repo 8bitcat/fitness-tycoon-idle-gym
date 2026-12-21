@@ -320,5 +320,7 @@ export default {
   "2× income and {0} hours in the till": "2× pendapatan dan laci wang {0} jam",
   "Collect ×2 for {0}": "Ambil ×2 dengan {0}",
   "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Setiap 3 matlamat menaikkan tahap gim. Tahap {0} membuka: {1}.",
-  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} mahu {1} – letak satu lagi! Gelembung menunjukkan apa yang ditunggu ahli."
+  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} mahu {1} – letak satu lagi! Gelembung menunjukkan apa yang ditunggu ahli.",
+  "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Peluh di lantai menurunkan penilaian. Ketik untuk mengelapnya, atau ambil pembersih.",
+  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Penilaian {0}: hiasan, pembersih dan lantai kering menaikkannya. Lopak dan ahli yang pergi kecewa menurunkannya. Penilaian lebih tinggi membawa lebih ramai ahli."
 };

@@ -320,5 +320,7 @@ export default {
   "2× income and {0} hours in the till": "2× renda e {0} horas de caixa",
   "Collect ×2 for {0}": "Coletar ×2 por {0}",
   "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "A cada 3 metas o nível da academia sobe. O nível {0} desbloqueia: {1}.",
-  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} quer {1}: coloque mais um! O balão mostra o que um aluno está esperando."
+  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} quer {1}: coloque mais um! O balão mostra o que um aluno está esperando.",
+  "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Suor no chão baixa a avaliação. Toque para secar ou contrate um faxineiro.",
+  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Avaliação {0}: decoração, um faxineiro e chão seco a aumentam. Poças e alunos que saem decepcionados a diminuem. Avaliação maior traz mais alunos."
 };

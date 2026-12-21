@@ -320,5 +320,7 @@ export default {
   "2× income and {0} hours in the till": "2× indtægt og {0} timers kasse",
   "Collect ×2 for {0}": "Hent ×2 for {0}",
   "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Hvert 3. mål hæver fitnesscentrets niveau. Niveau {0} låser op for: {1}.",
-  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} vil {1} – stil en til op! Boblen viser, hvad et medlem venter på."
+  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} vil {1} – stil en til op! Boblen viser, hvad et medlem venter på.",
+  "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Sved på gulvet sænker bedømmelsen. Tryk for at tørre op, eller ansæt en rengører.",
+  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Bedømmelse {0}: dekor, en rengører og et tørt gulv hæver den. Pytter og medlemmer, der går skuffede, sænker den. Højere bedømmelse giver flere medlemmer."
 };

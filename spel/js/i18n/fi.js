@@ -320,5 +320,7 @@ export default {
   "2× income and {0} hours in the till": "2× tulot ja {0} tunnin kassa",
   "Collect ×2 for {0}": "Nouda ×2 hintaan {0}",
   "Every 3 goals raise the gym level. Level {0} unlocked: {1}.": "Joka 3. tavoite nostaa salin tasoa. Taso {0} avaa: {1}.",
-  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} haluaa {1} – laita esille toinen! Puhekupla näyttää, mitä jäsen odottaa."
+  "{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.": "{0} haluaa {1} – laita esille toinen! Puhekupla näyttää, mitä jäsen odottaa.",
+  "Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.": "Hiki lattialla laskee arvosanaa. Napauta pyyhkiäksesi tai palkkaa siivooja.",
+  "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Arvosana {0}: sisustus, siivooja ja kuiva lattia nostavat sitä. Lätäköt ja pettyneinä lähtevät jäsenet laskevat sitä. Parempi arvosana tuo lisää jäseniä."
 };

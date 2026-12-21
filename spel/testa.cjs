@@ -148,11 +148,18 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
 
   // första gången någon väntar: namnet, vad bubblan betyder och pil mot Bygg; Bygg öppnar rätt flik (m6)
   { if((await S()).modal) await stang();
-    await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); delete s.tips.vantar; R.tips = null; const f = window.SPEL.spawna(); f.vag = []; f.x = 6.5; f.y = 7.5; f.ts = 'vantar'; f.onskan = 'bank'; f.vant = 2; f.t = 0; f.m.n = 'Nora'; window.SPEL.fart(0); window.SPEL.tipsKoll(); });
+    await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); delete s.tips.vantar; R.tips = null; R.folk = R.folk.filter(x => x.ts !== 'vantar'); const f = window.SPEL.spawna(); f.vag = []; f.x = 6.5; f.y = 7.5; f.ts = 'vantar'; f.onskan = 'bank'; f.vant = 2; f.t = 0; f.m.n = 'Nora'; window.SPEL.fart(0); window.SPEL.tipsKoll(); });
     await p.waitForTimeout(150); const t = await tips(); await bild('tips-vantar'); console.log('tips väntar:', t && t.text);
     if(!t || t.id !== 'vantar' || !/Nora/.test(t.text)) fel.push('ingen lapp när Nora väntar: ' + JSON.stringify(t));
     else { await tryck(/^bygg$/); const fl = await p.evaluate(() => window.SPEL.R().flik); if((await S()).modal !== 'bygg' || fl !== 'vikter') fel.push(`Bygg från tipset: ${(await S()).modal} / flik ${fl}`); if(await tips()) fel.push('väntelappen försvann inte'); await stang(); }
     await p.evaluate(() => window.SPEL.fart(1)); }
+
+  // första pölen: lapp med pil, ett tryck på pölen torkar och tar bort lappen; Mål förklarar betyget (m9)
+  { if((await S()).modal) await stang();
+    await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); delete s.tips.pol; s.tips.vantar = 1; R.tips = null; s.pol.length = 0; s.pol.push({ x: 9, y: 9 }); window.SPEL.fart(0); window.SPEL.tipsKoll(); });
+    await p.waitForTimeout(150); const t = await tips(); await bild('tips-pol'); console.log('tips pöl:', t && t.text);
+    if(!t || t.id !== 'pol') fel.push('ingen lapp vid första pölen'); else { await tryck(/^pol$/); if(await tips()) fel.push('pöllappen försvann inte'); if(await p.evaluate(() => window.SPEL.S().pol.length)) fel.push('pölen torkades inte'); }
+    await p.evaluate(() => window.SPEL.fart(1)); await tryck(/^mal$/); await bild('mal-betyg'); await stang(); }
 
   // medan du var borta: ×2 med hela orden och Guldkortet med det riktiga beloppet efter 2 timmar (u9)
   { if((await S()).modal) await stang();

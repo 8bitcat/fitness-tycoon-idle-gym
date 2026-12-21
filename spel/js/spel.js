@@ -1044,6 +1044,10 @@ const MODAL = {
       : m.typ === 'starka' ? ['Members get stronger with every session. A personal trainer doubles the progress.', 'Medlemmarna blir starkare för varje pass. En personlig tränare dubblar framstegen.']
       : m.typ === 'tjana' ? ['Upgrade machines and build more stations to earn faster.', 'Uppgradera maskiner och bygg fler stationer för att tjäna snabbare.'] : null;
     if(tips){ lapp(r.x, y, r.w, 62, { nal: '#a874d0' }); stycke(L(tips), r.x + 14, y + 20, r.w - 28, { size: 12, lh: 15 }); y += 74; }
+    else {   // betyget förklarat (m9): vad som höjer och sänker det, och vad det ger
+      const t = L(['Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.', 'Betyget {0}: dekor, en städare och torrt golv höjer det. Pölar och medlemmar som går besvikna sänker det. Högre betyg ger fler medlemmar.'], R.betyg.toFixed(1));
+      const bh = 22 + rader(t, r.w - 60, 12).length * 15;
+      lapp(r.x, y, r.w, bh, { nal: '#f6d050' }); rit(G.ikon('stjarna'), r.x + 8, y + bh / 2 - 16); stycke(t, r.x + 46, y + 19, r.w - 60, { size: 12, lh: 15 }); y += bh + 12; }
     // nivån
     const kvar = 3 - (S.mal % 3);
     lapp(r.x, y, r.w, 74, { nal: '#e8643c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
@@ -1464,11 +1468,14 @@ function tipsKoll(){
       visaTips('vantar', L(['{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.', '{0} vill {1} – ställ ut en till! Bubblan visar vad medlemmen väntar på.'], f.m.n, L(TYPNAMN[typ])),
         { mal: 'bygg', ik: TYPIKON[typ] || 'hantel', varld: () => R.folk.includes(f) && f.ts === 'vantar' ? { x: f.x, y: f.y - (G.FAY * 2 + 30) / TS } : null,
           efter: () => { if(kat && R.modal && R.modal.typ === 'bygg') R.flik = kat; } }); return; } }
+  // första pölen: vad den gör och vad man gör åt den (m9)
+  if(!S.tips.pol && S.pol.length){ visaTips('pol', L(['Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.', 'Svett på golvet sänker betyget. Tryck för att torka, eller anställ en städare.']),
+    { ik: 'svett', ytor: ['pol'], varld: () => S.pol[0] ? { x: S.pol[0].x + 0.5, y: S.pol[0].y + 0.3 } : null }); return; }
 }
 function ritaTips(){
   const T = R.tips; if(!T || R.modal || guideAktiv()) return;
   T.t += 1 / 60;
-  const ky = H - SB - 66, bh = 34 + rader(T.text, W - 110, 13).length * 17, by = r2(ky - 80 - bh);
+  const ky = H - SB - 66, bh = 34 + rader(T.text, W - 128, 13).length * 17, by = r2(ky - 80 - bh);
   // pilen och ramen: en knapp (T.mal) eller en plats på golvet (T.varld)
   const p = Math.sin(R.t * 6) > 0 ? 2 : 0;
   const mal = T.mal ? R.kn.find(k => k.id === T.mal) : null;
@@ -1477,7 +1484,7 @@ function ritaTips(){
   if(T.varld){ const v = T.varld(); if(v) ritNed(G.ikon('pil'), r2(zsx(v.x) - 16), r2(zsy(v.y) - 40 - p * 2)); }
   lapp(12, by, W - 24, bh, { nal: '#e8604c' });
   rit(G.ikon(T.ik || 'info'), 22, by + 12);
-  stycke(T.text, 64, by + 22, W - 110, { size: 13, lh: 17 });
+  stycke(T.text, 64, by + 22, W - 128, { size: 13, lh: 17 });   // slutar före ✕
   knapp('tipsStang', W - 56, by + 6, 40, 40, '', tipsKlar, { farg: 'rod', ik: 'kryss', platt: 1 });
 }
 
