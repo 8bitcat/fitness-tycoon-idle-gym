@@ -658,9 +658,16 @@ function knapp(id, x, y, w, h, text, fn, o = {}){
   if(text) txt(text, tx, cy, { size: o.size || 15, bold: 1, farg: '#fff8ec', kant: f[2], align: 'center', max: w - (o.ik ? 50 : 10) });
   if(o.prick){ g.fillStyle = '#2a1c1e'; g.fillRect(x + w - 12, y - 4, 14, 14); g.fillStyle = '#e8604c'; g.fillRect(x + w - 10, y - 2, 10, 10); g.fillStyle = '#ff9a84'; g.fillRect(x + w - 10, y - 2, 4, 2); }
   if(o.av){ g.fillStyle = 'rgba(110,100,88,.55)'; g.fillRect(x + 4, y, w - 8, 2); g.fillRect(x + 2, y + 2, w - 4, 2); g.fillRect(x, y + 4, w, h - 8); g.fillRect(x + 2, y + h - 4, w - 4, 2); g.fillRect(x + 4, y + h - 2, w - 8, 2); }
-  if(fn) R.kn.push({ id, x, y, w, h, f: o.av ? (o.avFn || null) : fn });
+  if(fn) regKn({ id, x, y, w, h, f: o.av ? (o.avFn || null) : fn });
 }
-function yta(id, x, y, w, h, fn){ R.kn.push({ id, x, y, w, h, f: fn }); }
+function yta(id, x, y, w, h, fn){ regKn({ id, x, y, w, h, f: fn }); }
+// i en rullad lista gäller tryckytan bara inom det synliga (annars låg en halvt dold köpknapp ovanpå ✕)
+function regKn(k){
+  const c = R.klippRuta;
+  if(c){ const x0 = Math.max(k.x, c.x), y0 = Math.max(k.y, c.y), x1 = Math.min(k.x + k.w, c.x + c.w), y1 = Math.min(k.y + k.h, c.y + c.h);
+    if(x1 <= x0 || y1 <= y0) return; k.x = x0; k.y = y0; k.w = x1 - x0; k.h = y1 - y0; }
+  R.kn.push(k);
+}
 function stapel(x, y, w, h, andel, farg = '#86c04a'){
   x = r2(x); y = r2(y); w = r2(w);
   const fw = r2((w - 4) * Math.max(0, Math.min(1, andel)));
@@ -772,12 +779,15 @@ function modalRam(titel, o = {}){
   if(o.stang !== false) knapp('stang', x + w - 46, y - 10, 40, 40, '', stang, { farg: 'rod', ik: 'kryss', platt: 1 });
   return { x: x + 14, y: y + 30, w: w - 28, h: h - 44 };
 }
-function klippStart(r){ g.save(); g.beginPath(); g.rect(r.x - 4, r.y, r.w + 8, r.h); g.clip(); }
-function klippSlut(r, innehall){ g.restore(); R.scrollMax = Math.max(0, innehall - r.h); R.scrollRuta = r; if(R.scrollMax > 0){ const andel = r.h / innehall, sh = Math.max(30, r.h * andel), syy = r.y + (r.h - sh) * (R.scroll / R.scrollMax); g.fillStyle = 'rgba(86,50,30,.6)'; g.fillRect(r.x + r.w + 2, r2(syy), 4, r2(sh)); } }
+function klippStart(r){ g.save(); g.beginPath(); g.rect(r.x - 4, r.y, r.w + 8, r.h); g.clip(); R.klippRuta = { x: r.x - 4, y: r.y, w: r.w + 8, h: r.h }; }
+function klippSlut(r, innehall){ g.restore(); R.klippRuta = null; R.scrollMax = Math.max(0, innehall - r.h); R.scrollRuta = r; if(R.scrollMax > 0){ const andel = r.h / innehall, sh = Math.max(30, r.h * andel), syy = r.y + (r.h - sh) * (R.scroll / R.scrollMax); g.fillStyle = 'rgba(86,50,30,.6)'; g.fillRect(r.x + r.w + 2, r2(syy), 4, r2(sh)); } }
 function synligKnapp(r, y, h){ return y + h > r.y && y < r.y + r.h; }
 function ritaModal(){
   const M = R.modal; if(!M) return;
   const F = MODAL[M.typ]; if(F) F(M);
+  R.klippRuta = null;
+  // ✕ tar alltid emot trycket först: den registreras sist (traff() letar bakifrån)
+  const i = R.kn.findIndex(k => k.id === 'stang'); if(i >= 0) R.kn.push(R.kn.splice(i, 1)[0]);
 }
 const MODAL = {
   gymstege(M){
@@ -906,7 +916,12 @@ const MODAL = {
     };
     if(startpaketAktivt()){ const kvar = 72 * 3600e3 - (Date.now() - S.startpaket.visad), tim = Math.floor(kvar / 3600e3), min = Math.floor(kvar / 60e3) % 60;
       const p = PL.PRODUKTER.startpaket; rad('kop-startpaket', 104, L(p.namn) + ' · ' + `${tim}:${String(min).padStart(2, '0')}`, L(p.text), 'startpaket', PL.prisText('startpaket'), () => kopa('startpaket', 'erbjudande'), { farg: ['#fff0a0', '#f6d050', '#c8962c'], nal: '#c23e3a', marke: L(['Only now', 'Bara nu']), kfarg: 'rod' }); }
-    for(const k of ['vip', 'guldkort', 'shake', 'burkS', 'burkM', 'burkL']){
+    // Guldkortet först: det hjälper mest vid väggen. Sedan VIP, och vad diamanterna räcker till vid burkarna.
+    for(const k of ['guldkort', 'vip', 'dia', 'shake', 'burkS', 'burkM', 'burkL']){
+      if(k === 'dia'){ const t = L(['Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.', 'Diamanter räcker till: Turbo x2 för {0}, en myntpåse för {1} och en guldhantel för {2}.'], 20, 25, SAKER.staty.dia);
+        const h = 20 + rader(t, r.w - 72, 12).length * 15;
+        if(synligKnapp(r, y, h)){ lapp(r.x + 2, y, r.w - 4, h - 6, { nal: false, farg: ['#e4f6fa', '#c8e8f0', '#7ab8c8'] }); rit(G.ikon('diamant'), r.x + 10, y + (h - 6) / 2 - 16); stycke(t, r.x + 50, y + 15, r.w - 72, { size: 12, lh: 15, bold: 1, farg: '#1e5a58' }); }
+        y += h + 4; continue; }
       const p = PL.PRODUKTER[k], agt = p.once && S.kop[k];
       rad('kop-' + k, k === 'vip' ? 114 : 96, L(p.namn), L(p.text), p.ikon, agt ? '✓' : PL.prisText(k), () => { if(!agt) kopa(k, 'butik'); }, { marke: p.marke ? L(p.marke) : '', kfarg: agt ? 'gra' : k === 'vip' ? 'gul' : 'orange', farg: k === 'vip' ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
     }
@@ -1330,7 +1345,7 @@ function uppdatera(dt){
 function nyDagKoll(){ if(S.dag.senast !== idag()) nyDag(); }
 function rita(dt){
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
-  R.kn = [];
+  R.kn = []; R.klippRuta = null;
   ritaVarld();
   varldsYtor();
   ritaPop(dt);

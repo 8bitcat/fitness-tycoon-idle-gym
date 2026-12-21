@@ -312,5 +312,6 @@ export default {
   "{0}: {1} per session (+{2})": "{0}: {1} per økt (+{2})",
   "Sell it for {0} coins?": "Selge den for {0} mynter?",
   "Yes, sell": "Ja, selg",
-  "No": "Nei"
+  "No": "Nei",
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Diamanter rekker til: Turbo x2 for {0}, en myntpose for {1} og en gullhantel for {2}."
 };

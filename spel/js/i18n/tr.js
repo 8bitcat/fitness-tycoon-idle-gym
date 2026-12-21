@@ -312,5 +312,6 @@ export default {
   "{0}: {1} per session (+{2})": "{0}: seans başına {1} (+{2})",
   "Sell it for {0} coins?": "{0} altına satılsın mı?",
   "Yes, sell": "Evet, sat",
-  "No": "Hayır"
+  "No": "Hayır",
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Elmaslarla: {0} karşılığında Turbo x2, {1} karşılığında para kesesi ve {2} karşılığında altın dambıl."
 };

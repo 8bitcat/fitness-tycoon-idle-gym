@@ -82,6 +82,27 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   for(let i = 0; i < 15; i++){ await p.evaluate(() => window.SPEL.spola(40)); if((await S()).modal) await stang(); } await bild('spolat-14min');
   console.log('läge 14 min', JSON.stringify(await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { mynt: Math.floor(s.mynt), mal: s.mal, folk: R.folk.length, betyg: R.betyg, ips: s.ips, inTotal: s.inTotal }; })));
 
+  // butiken: ✕ ligger aldrig bakom en köpknapp, inte heller när listan är rullad (u5)
+  { if((await S()).modal) await stang();
+    await p.evaluate(() => window.SPEL.oppna('butik')); await p.waitForTimeout(150);
+    const max = await p.evaluate(() => window.SPEL.R().scrollMax); let fela = 0, provat = 0, kritisk = null;
+    for(let v = 0; v <= max; v += 6){
+      await p.evaluate((v) => { window.SPEL.R().scroll = v; }, v); await p.waitForTimeout(40);
+      const lista = await kn(), x = lista.find(k => k.id === 'stang'); if(!x) { fela++; continue; }
+      const cx = x.x + x.w / 2, cy = x.y + x.h / 2, overst = [...lista].reverse().find(k => cx >= k.x && cy >= k.y && cx < k.x + k.w && cy < k.y + k.h);
+      const dold = lista.find(k => /^kop-|^turbo$|^myntpaket$/.test(k.id) && k.y <= x.y + x.h + 2 && k.x < x.x + x.w && k.x + k.w > x.x);   // en knapp halvt uppe under ✕
+      if(overst.id !== 'stang') fela++; if(dold && !kritisk) kritisk = v;
+      const ep = await p.evaluate(([cx, cy]) => document.elementFromPoint(cx, cy)?.id, [cx, cy]); if(ep !== 'spel') fela++;
+      provat++; }
+    // tryck på ✕ där en knapp ligger under: rutan stängs och inget köp startar
+    const fore = await p.evaluate(() => JSON.stringify([window.SPEL.S().kop, window.SPEL.S().dia]));
+    await p.evaluate((v) => { window.SPEL.R().scroll = v; }, kritisk ?? Math.round(max / 2)); await p.waitForTimeout(60); await bild('butik-rullad');
+    await tryck(/^stang$/, 600); const efter = await p.evaluate(() => JSON.stringify([window.SPEL.S().kop, window.SPEL.S().dia]));
+    console.log(`butikens ✕: ${provat} lägen, ${fela} fel, knapp under ✕ vid rullning ${kritisk ?? 'aldrig'}, efter tryck: ${(await S()).modal || 'stängd'}`);
+    if(fela) fel.push(`✕ låg bakom något i ${fela} rullningslägen`);
+    if((await S()).modal === 'butik' || fore !== efter) fel.push('trycket på ✕ stängde inte butiken eller startade ett köp');
+    await p.evaluate(() => window.SPEL.oppna('butik')); await bild('butik-topp'); await stang(); }
+
   // maskinrutan: vad uppgraderingen ger, en fråga innan något säljs (u4)
   { if((await S()).modal) await stang();
     const fore = (await S()).saker; await p.evaluate(() => window.SPEL.R().cam && window.SPEL.centrera()); await p.waitForTimeout(200); await bild('pil-uppgradera');

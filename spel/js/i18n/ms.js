@@ -312,5 +312,6 @@ export default {
   "{0}: {1} per session (+{2})": "{0}: {1} setiap sesi (+{2})",
   "Sell it for {0} coins?": "Jual dengan {0} syiling?",
   "Yes, sell": "Ya, jual",
-  "No": "Tidak"
+  "No": "Tidak",
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Berlian boleh beli: Turbo x2 dengan {0}, beg syiling dengan {1} dan dumbel emas dengan {2}."
 };

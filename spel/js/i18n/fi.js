@@ -312,5 +312,6 @@ export default {
   "{0}: {1} per session (+{2})": "{0}: {1} per treeni (+{2})",
   "Sell it for {0} coins?": "Myydäänkö {0} kolikolla?",
   "Yes, sell": "Kyllä, myy",
-  "No": "Ei"
+  "No": "Ei",
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Timanteilla saa: Turbo x2 hintaan {0}, kolikkopussin hintaan {1} ja kultaisen käsipainon hintaan {2}."
 };

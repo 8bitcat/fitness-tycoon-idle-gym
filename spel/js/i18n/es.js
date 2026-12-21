@@ -312,5 +312,6 @@ export default {
   "{0}: {1} per session (+{2})": "{0}: {1} por sesión (+{2})",
   "Sell it for {0} coins?": "¿Venderlo por {0} monedas?",
   "Yes, sell": "Sí, vender",
-  "No": "No"
+  "No": "No",
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Los diamantes sirven para: Turbo x2 por {0}, una bolsa de monedas por {1} y una mancuerna dorada por {2}."
 };
