@@ -1,0 +1,9 @@
+.vscode/
+node_modules/
+dist/
+build/
+www/
+*.log
+.tmp-*
+ios/App/build/
+.secrets/
