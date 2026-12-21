@@ -296,5 +296,13 @@ export default {
   "Your members miss you! The treadmills are waiting at {0}.": "Jäsenesi kaipaavat sinua! Juoksumatot odottavat salilla {0}.",
   "A week without the gym? Your members got a bit weaker. Come back to {0}!": "Viikko ilman salia? Jäsenesi ovat heikentyneet hieman. Palaa saliin {0}!",
   "On": "Päällä",
-  "Off": "Pois"
+  "Off": "Pois",
+  "1 more goal to level {0}": "Vielä 1 tavoite tasolle {0}",
+  "unlocks {0}": "avaa {0}",
+  "Today's challenge": "Päivän haaste",
+  "Done! Collect": "Valmis! Nouda",
+  "Album": "Albumi",
+  "Add a friend's code": "Lisää kaverin koodi",
+  "Enter your friend's six-digit code": "Kirjoita kaverisi kuusinumeroinen koodi",
+  "City's strongest – today": "Kaupungin vahvimmat – tänään"
 };

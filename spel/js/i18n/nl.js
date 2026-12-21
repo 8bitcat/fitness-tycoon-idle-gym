@@ -296,5 +296,13 @@ export default {
   "Your members miss you! The treadmills are waiting at {0}.": "Je leden missen je! De loopbanden wachten bij {0}.",
   "A week without the gym? Your members got a bit weaker. Come back to {0}!": "Een week zonder gym? Je leden zijn iets zwakker geworden. Kom terug naar {0}!",
   "On": "Aan",
-  "Off": "Uit"
+  "Off": "Uit",
+  "1 more goal to level {0}": "Nog 1 doel tot level {0}",
+  "unlocks {0}": "opent {0}",
+  "Today's challenge": "Uitdaging van vandaag",
+  "Done! Collect": "Klaar! Pak",
+  "Album": "Album",
+  "Add a friend's code": "Code van een vriend toevoegen",
+  "Enter your friend's six-digit code": "Voer de zescijferige code van je vriend in",
+  "City's strongest – today": "Sterksten van de stad – vandaag"
 };

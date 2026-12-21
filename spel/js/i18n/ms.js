@@ -296,5 +296,13 @@ export default {
   "Your members miss you! The treadmills are waiting at {0}.": "Ahli kamu rindukan kamu! Treadmill menunggu di {0}.",
   "A week without the gym? Your members got a bit weaker. Come back to {0}!": "Seminggu tanpa gim? Ahli kamu jadi agak lemah. Kembali ke {0}!",
   "On": "Hidup",
-  "Off": "Mati"
+  "Off": "Mati",
+  "1 more goal to level {0}": "1 sasaran lagi ke tahap {0}",
+  "unlocks {0}": "membuka {0}",
+  "Today's challenge": "Cabaran hari ini",
+  "Done! Collect": "Siap! Ambil",
+  "Album": "Album",
+  "Add a friend's code": "Tambah kod kawan",
+  "Enter your friend's six-digit code": "Masukkan kod enam digit kawan anda",
+  "City's strongest – today": "Terkuat di bandar – hari ini"
 };

@@ -296,5 +296,13 @@ export default {
   "Your members miss you! The treadmills are waiting at {0}.": "{0}: ¡tus socios te echan de menos! Las cintas de correr te esperan.",
   "A week without the gym? Your members got a bit weaker. Come back to {0}!": "¿Una semana sin gimnasio? Tus socios se han debilitado un poco. ¡Vuelve a {0}!",
   "On": "Sí",
-  "Off": "No"
+  "Off": "No",
+  "1 more goal to level {0}": "1 meta más para el nivel {0}",
+  "unlocks {0}": "desbloquea {0}",
+  "Today's challenge": "Reto del día",
+  "Done! Collect": "¡Hecho! Recoger",
+  "Album": "Álbum",
+  "Add a friend's code": "Añadir código de amigo",
+  "Enter your friend's six-digit code": "Escribe el código de seis cifras de tu amigo",
+  "City's strongest – today": "Los más fuertes de la ciudad – hoy"
 };

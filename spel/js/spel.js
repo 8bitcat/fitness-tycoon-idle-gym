@@ -399,6 +399,8 @@ function malFramsteg(m){
   return [malKlart(m) ? 1 : 0, 1];
 }
 const malNamn = (m) => L(m.namn, m.arg ? fmt(m.arg) : '');
+// det som öppnas på nästa gymnivå: saker först, sedan personal
+const nastaNiva = () => Object.keys(SAKER).filter(k => SAKER[k].niva === niva() + 1).map(k => L(SAKER[k].namn)).concat(Object.keys(PERSONAL).filter(k => PERSONAL[k].niva === niva() + 1).map(k => L(PERSONAL[k].namn)));
 function kollaMal(){
   if(R.modal || !S.guide.klar) return;
   const m = malNr(S.mal);
@@ -453,12 +455,12 @@ const startpaketAktivt = () => !S.kop.startpaket && S.startpaket.visad && Date.n
 // ---------- kameran ----------
 const VW = LOT_C * TS, VH = LOT_R * TS;
 function klampKamera(){
-  const top = -(ST + 92), bot = VH - H + (SB + 76);
+  const top = -(ST + 112), bot = VH - H + (SB + 76);
   R.cam.x = Math.max(Math.min(0, (VW - W) / 2), Math.min(Math.max(0, VW - W), R.cam.x));
   R.cam.y = Math.max(top, Math.min(bot, R.cam.y));
   R.cam.x = Math.round(R.cam.x / 2) * 2; R.cam.y = Math.round(R.cam.y / 2) * 2;
 }
-function centrera(){ R.cam.x = (IX + IC() / 2) * TS - W / 2; R.cam.y = (IY - 1 + IR() / 2) * TS - (H - ST - SB) / 2 - ST + 20; klampKamera(); }
+function centrera(){ R.cam.x = (IX + IC() / 2) * TS - W / 2; R.cam.y = (IY - 1 + IR() / 2) * TS - (H - ST - SB) / 2 - ST + 2; klampKamera(); }
 const sx = (x) => Math.round(x * TS - R.cam.x), sy = (y) => Math.round(y * TS - R.cam.y);
 
 // ---------- ritning: världen ----------
@@ -575,7 +577,8 @@ function txt(s, x, y, o = {}){
   const size = o.size || 14; g.font = `${o.bold ? 700 : 400} ${size}px ${FONT}`; g.textAlign = o.align || 'left'; g.textBaseline = 'middle';
   s = String(s);
   if(o.max && g.measureText(s).width > o.max){ while(s.length > 1 && g.measureText(s + '…').width > o.max) s = s.slice(0, -1); s += '…'; }
-  if(o.kant){ g.fillStyle = o.kant; for(const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.fillText(s, Math.round(x + dx), Math.round(y + dy)); }
+  // kanten ligger 1 punkt ut (2 punkter fyllde i hålen i 2, 5 och 8 så att siffrorna flöt ihop)
+  if(o.kant){ g.fillStyle = o.kant; for(const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.fillText(s, Math.round(x + dx), Math.round(y + dy)); }
   g.fillStyle = o.farg || '#52301e'; g.fillText(s, Math.round(x), Math.round(y));
 }
 function rader(s, max, size, bold){ g.font = `${bold ? 700 : 400} ${size}px ${FONT}`; const ut = []; let r = ''; for(const w of String(s).split(' ')){ const t = r ? r + ' ' + w : w; if(g.measureText(t).width > max && r){ ut.push(r); r = w; } else r = t; } if(r) ut.push(r); return ut; }
@@ -680,34 +683,47 @@ function ritaHud(){
   x += w3 + 6;
   knapp('gava', x, y, h, h, '', () => oppna('gava'), { farg: 'gul', ik: 'gava', prick: !S.dag.tagen || (S.utm && S.utm.klar && !S.utm.tagen), platt: 1 });
   knapp('meny', x + h + 6, y, h, h, '', () => oppna('meny'), { farg: 'tra', ik: 'meny', platt: 1 });
-  // målet
-  const my = y + h + 10, mh = 44, m = malNr(S.mal), [a, b] = malFramsteg(m);
+  // målet: namn och framsteg, stapeln och vad nästa gymnivå ger
+  const my = y + h + 10, mh = 60, m = malNr(S.mal), [a, b] = malFramsteg(m);
   lapp(10, my, W - 20, mh, { nal: '#3fa7a0' });
-  g.fillStyle = '#3fa7a0'; g.fillRect(r2(18), r2(my + 8), 30, 28); g.fillStyle = '#2a7a78'; g.fillRect(18, r2(my + 32), 30, 4);
-  txt(niva(), 33, my + 21, { size: 16, bold: 1, farg: '#fff8ec', align: 'center' });
-  txt(L(['GOAL', 'MÅL']) + ': ' + malNamn(m), 56, my + 15, { size: 13, bold: 1, max: W - 150 });
-  stapel(56, my + 26, W - 160, 10, a / b, '#3fa7a0');
+  const rakna = ['in', 'har', 'anst', 'starka', 'tjana'].includes(m.typ) && b > 1 ? ` · ${fmt(a)}/${fmt(b)}` : '';
+  txt(L(['GOAL', 'MÅL']) + ': ' + malNamn(m) + rakna, 22, my + 15, { size: 13, bold: 1, max: W - 130 });
+  stapel(22, my + 26, W - 128, 10, a / b, '#3fa7a0');
   const bel = m.dia ? '+' + m.dia : '+' + fmt(m.mynt);
   rit(G.ikon(m.dia ? 'diamant' : 'mynt'), W - 98, my + 6); txt(bel, W - 62, my + 22, { size: 13, bold: 1 });
+  { const kvar = 3 - (S.mal % 3), n = niva(), opp = nastaNiva().slice(0, 2);
+    const t = L(['Level {0}', 'Nivå {0}'], n) + ' · ' + (kvar === 1 ? L(['1 more goal to level {0}', '1 mål till nivå {0}'], n + 1) : L(['{0} more goals to level {1}', '{0} mål till nivå {1}'], kvar, n + 1))
+      + (opp.length ? ' · ' + L(['unlocks {0}', 'öppnar {0}'], opp.join(', ')) : '');
+    txt(t, 22, my + 47, { size: 12, farg: '#7c4a2a', max: W - 50 }); }
   yta('mal', 10, my, W - 20, mh, () => oppna('mal'));
   // gymstegen: vilket av de tio gymmen spelaren är i
-  { const gy = my + mh + 6, gw = 186, gh = 30;
-    tralapp(10, gy, gw, gh);
-    txt(L(['Gym {0}/{1}', 'Gym {0}/{1}'], S.lokal + 1, LOKALER.length), 20, gy + gh / 2 - 1, { size: 13, bold: 1, farg: '#fff8ec', kant: '#56321e' });
-    for(let i = 0; i < LOKALER.length; i++){ const px = 96 + i * 9, py = gy + 11;
+  const gy = my + mh + 6, gw = 186, gh = 34;
+  { tralapp(10, gy, gw, gh);
+    txt(L(['Gym {0}/{1}', 'Gym {0}/{1}'], S.lokal + 1, LOKALER.length), 20, gy + gh / 2 - 2, { size: 13, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+    for(let i = 0; i < LOKALER.length; i++){ const px = 96 + i * 9, py = gy + 12;
       g.fillStyle = '#2a1c1e'; g.fillRect(px - 1, py - 1, 8, 10);
       g.fillStyle = i < S.lokal ? '#86c04a' : i === S.lokal ? '#f6d050' : '#7a4e3a'; g.fillRect(px, py, 6, 8);
       if(i === S.lokal + 1 && LOKALER[i].niva <= niva() && S.mynt >= LOKALER[i].pris && Math.sin(R.t * 6) > 0){ g.fillStyle = '#fff8ec'; g.fillRect(px, py, 6, 2); } }
     yta('gymstege', 10, gy, gw, gh, () => oppna('gymstege')); }
-  // dagens utmaning som en liten lapp (om den finns)
+  // dagens utmaning som en lapp bredvid gymstegen; trycket öppnar Mål
+  if(S.utm){ const u = S.utm, ux = 10 + gw + 6, uw = W - 10 - ux, hamta = u.klar && !u.tagen;
+    lapp(ux, gy, uw, gh, { nal: '#7a4ca8', farg: ['#f4e6fa', '#e4ccf2', '#a888c8'] });
+    rit(G.ikon(u.tagen ? 'bock' : u.typ === 'in' ? 'kassa' : TYPIKON[u.typ] || 'stjarna'), ux + 2, gy + 1);
+    txt(L(['Today\'s challenge', 'Dagens utmaning']), ux + 36, gy + 11, { size: 11, bold: 1, farg: '#7a4ca8', max: uw - 40 });
+    txt(hamta ? L(['Done! Collect', 'Klar! Hämta']) : `${Math.min(u.har, u.n)}/${u.n}`, ux + 36, gy + 24, { size: 12, bold: 1, max: uw - 40 });
+    if(hamta){ g.fillStyle = '#2a1c1e'; g.fillRect(r2(ux + uw - 12), r2(gy - 4), 14, 14); g.fillStyle = '#e8604c'; g.fillRect(r2(ux + uw - 10), r2(gy - 2), 10, 10); g.fillStyle = '#ff9a84'; g.fillRect(r2(ux + uw - 10), r2(gy - 2), 4, 2); }
+    yta('utmHud', ux, gy, uw, gh, () => oppna('mal')); }
   // nedre knappraden
   const ky = H - SB - 66, kh = 56, kw = r2((W - 16 - 16) / 3);
   knapp('bygg', 8, ky, kw, kh, L(['Build', 'Bygg']), () => oppna('bygg'), { farg: 'gron', ik: 'bygg', prick: Object.keys(S.nyttMarke).some(k => SAKER[k]) });
   knapp('personal', 16 + kw, ky, kw, kh, L(['Staff', 'Personal']), () => oppna('personal'), { farg: 'turk', ik: 'personal', prick: Object.keys(S.nyttMarke).some(k => PERSONAL[k]) });
   knapp('butik', 24 + kw * 2, ky, kw, kh, L(['Shop', 'Butik']), () => { PL.h && window.stats8?.butik?.('start'); oppna('butik'); }, { farg: 'orange', ik: 'butik', prick: startpaketAktivt() });
-  // små knappar till vänster ovanför
-  knapp('kompisar', 8, ky - 50, 42, 42, '', () => oppna('kompisar'), { farg: 'lila', ik: 'kompis', platt: 1 });
-  knapp('album', 56, ky - 50, 42, 42, '', () => oppna('album'), { farg: 'tra', ik: 'album', platt: 1 });
+  // små knappar till vänster ovanför, 44 punkter höga och med namnet under
+  for(const [i, id, namn, farg, ik] of [[0, 'kompisar', L(['Friends', 'Kompisar']), 'lila', 'kompis'], [1, 'album', L(['Album', 'Album']), 'tra', 'album']]){
+    const bx = 8 + i * 64;
+    knapp(id, bx, ky - 68, 56, 44, '', () => oppna(id), { farg, ik, platt: 1 });
+    txt(namn, bx + 28, ky - 13, { size: 11, bold: 1, farg: '#fff8ec', kant: '#2a1c1e', align: 'center', max: 62 });
+    yta(id + '-namn', bx, ky - 22, 56, 18, () => oppna(id)); }
   if(S.turbo > Date.now()){ const k = Math.ceil((S.turbo - Date.now()) / 60e3); lapp(W - 112, ky - 46, 104, 34, { nal: '#f6d050' }); rit(G.ikon('blixt'), W - 108, ky - 45); txt(L(['x2 · {0} min', 'x2 · {0} min'], k), W - 72, ky - 29, { size: 13, bold: 1 }); }
   else if(startpaketAktivt()){ knapp('startpaketHud', W - 120, ky - 50, 112, 42, L(['Offer', 'Erbjudande']), () => oppna('butik'), { farg: 'gul', size: 13, ik: 'startpaket', platt: 1 }); }
 }
@@ -943,14 +959,14 @@ const MODAL = {
     lapp(r.x, y, r.w, 74, { nal: '#e8643c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
     txt(L(['Gym level {0}', 'Gymnivå {0}'], niva()), r.x + 14, y + 20, { size: 15, bold: 1 });
     stapel(r.x + 14, y + 34, r.w - 28, 12, (S.mal % 3) / 3, '#e8643c');
-    const nasta = Object.keys(SAKER).filter(k => SAKER[k].niva === niva() + 1).map(k => L(SAKER[k].namn)).concat(Object.keys(PERSONAL).filter(k => PERSONAL[k].niva === niva() + 1).map(k => L(PERSONAL[k].namn)));
-    txt(L(['{0} more goals to level {1}', '{0} mål till nivå {1}'], kvar, niva() + 1) + (nasta.length ? ': ' + nasta.join(', ') : ''), r.x + 14, y + 60, { size: 12, max: r.w - 28 });
+    const nasta = nastaNiva();
+    txt((kvar === 1 ? L(['1 more goal to level {0}', '1 mål till nivå {0}'], niva() + 1) : L(['{0} more goals to level {1}', '{0} mål till nivå {1}'], kvar, niva() + 1)) + (nasta.length ? ': ' + nasta.join(', ') : ''), r.x + 14, y + 60, { size: 12, max: r.w - 28 });
     y += 88;
     // dagens utmaning
     if(S.utm){ const u = S.utm, klar = u.har >= u.n;
       if(klar && !u.klar){ u.klar = true; }
       lapp(r.x, y, r.w, 96, { nal: '#7a4ca8' });
-      txt(L(["Today's challenge", 'Dagens utmaning']), r.x + 14, y + 18, { size: 14, bold: 1, farg: '#7a4ca8' });
+      txt(L(['Today\'s challenge', 'Dagens utmaning']), r.x + 14, y + 18, { size: 14, bold: 1, farg: '#7a4ca8' });
       txt(u.typ === 'in' ? L(['Check in {0} members', 'Blippa in {0} medlemmar'], u.n) : L(['Let {0} members {1}', 'Låt {0} medlemmar {1}'], u.n, L(TYPNAMN[u.typ])), r.x + 14, y + 40, { size: 14, max: r.w - 28 });
       stapel(r.x + 14, y + 56, r.w - 150, 12, Math.min(1, u.har / u.n), '#a874d0');
       txt(`${Math.min(u.har, u.n)}/${u.n}`, r.x + r.w - 128, y + 62, { size: 13, bold: 1 });
@@ -995,7 +1011,7 @@ const MODAL = {
     if(!S.dag.tagen) knapp('hamtaGava', r.x + r.w / 2 - 100, y, 200, 54, L(['Collect', 'Hämta']), hamtaGava, { farg: 'gron', ik: 'gava' });
     else txt(L(['Come back tomorrow for the next gift!', 'Kom tillbaka i morgon för nästa gåva!']), r.x + r.w / 2, y + 20, { size: 14, align: 'center', farg: '#fff8ec', kant: '#56321e' });
     y += 70;
-    if(S.utm){ knapp('tillUtm', r.x, y, r.w, 46, L(["Today's challenge", 'Dagens utmaning']) + ` ${Math.min(S.utm.har, S.utm.n)}/${S.utm.n}`, () => oppna('mal'), { farg: 'lila', ik: 'stjarna', size: 14, prick: S.utm.klar && !S.utm.tagen }); }
+    if(S.utm){ knapp('tillUtm', r.x, y, r.w, 46, L(['Today\'s challenge', 'Dagens utmaning']) + ` ${Math.min(S.utm.har, S.utm.n)}/${S.utm.n}`, () => oppna('mal'), { farg: 'lila', ik: 'stjarna', size: 14, prick: S.utm.klar && !S.utm.tagen }); }
   },
   meny(M){
     const r = modalRam(L(['Menu', 'Meny']));
@@ -1040,12 +1056,12 @@ const MODAL = {
     txt(kod ? kod.replace(/(\d{3})(\d{3})/, '$1 $2') : '…', r.x + 14, y + 46, { size: 22, bold: 1, farg: '#52307c' });
     knapp('bjudIn', r.x + r.w - 128, y + 14, 118, 42, L(['Invite', 'Bjud in']), () => PL.dela(), { farg: 'lila', size: 14 });
     y += 84;
-    knapp('laggTill', r.x, y, r.w, 44, L(["Add a friend's code", 'Lägg till en kompis kod']), async () => {
-      const k = window.prompt(L(["Enter your friend's six-digit code", 'Skriv kompisens sexsiffriga kod']) || '');
+    knapp('laggTill', r.x, y, r.w, 44, L(['Add a friend\'s code', 'Lägg till en kompis kod']), async () => {
+      const k = window.prompt(L(['Enter your friend\'s six-digit code', 'Skriv kompisens sexsiffriga kod']) || '');
       const kk = PL.vanner.kodUrLank(k || ''); if(!kk) return;
       const res = await PL.vanner.laggTill(kk); toast(res?.ok ? L(['Friend added!', 'Kompisen är tillagd!']) : L(['Could not add the code.', 'Koden gick inte att lägga till.'])); R.vlista = null; hamtaVanner(); }, { farg: 'gron', size: 14 });
     y += 56;
-    txt(L(["City's strongest – today", 'Stadens starkaste – i dag']), r.x + 4, y + 8, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+    txt(L(['City\'s strongest – today', 'Stadens starkaste – i dag']), r.x + 4, y + 8, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
     y += 22;
     const lista = [{ namn: L(['You', 'Du']) + ' (' + S.smek + ')', idag: S.idagDag === idag() ? S.idagIn : 0, inne: true, jag: 1 }].concat((R.vlista?.vanner || PL.vanner.cachad()?.vanner || []).map(v => ({ namn: v.namn, idag: v.idag?.stjarnor || 0, inne: v.inne })));
     lista.sort((a, b) => b.idag - a.idag);
@@ -1196,7 +1212,7 @@ function ritaGuide(){
     const p = Math.sin(R.t * 6) > 0 ? 2 : 0; g.strokeStyle = '#f6d050'; g.lineWidth = 4; g.strokeRect(mal.x - 4 - p, mal.y - 4 - p, mal.w + 8 + p * 2, mal.h + 8 + p * 2);
     const ovan = mal.y > H / 2; (ovan ? ritNed : rit)(G.ikon('pil'), r2(mal.x + mal.w / 2 - 16), ovan ? mal.y - 40 - p * 2 : mal.y + mal.h + 6 + p * 2); }
   // pratlapp med tränaren
-  const bh = Math.max(128, 84 + rader(guideText(st), W - 120, 14).length * 18), by = mal && mal.y < H * 0.55 ? H - SB - 132 - bh : ST + 110;   // rutan växer med texten
+  const bh = Math.max(128, 84 + rader(guideText(st), W - 120, 14).length * 18), by = mal && mal.y < H * 0.55 ? H - SB - 132 - bh : ST + 130;   // rutan växer med texten (under målets lapp)
   lapp(12, by, W - 24, bh, { nal: '#e8604c' });
   rit(G.figur({ hud: 2, har: 2, frisyr: 4, troja: 4, byxa: 0, linne: 0, flicka: 1, sko: 1 }, 1, 'coach', Math.floor(R.t * 5), false, 'pt'), 18, by + 30);
   stycke(guideText(st), 86, by + 26, W - 120, { size: 14, lh: 18 });
@@ -1327,7 +1343,7 @@ function flyttaSpoke(x, y){
 // ---------- start ----------
 async function start(){
   storlek();
-  try { await Promise.race([document.fonts.load('16px "Pix"'), new Promise(r => setTimeout(r, 1500))]); } catch { /* ok */ }
+  try { await Promise.race([Promise.all([document.fonts.load('16px "Pix"'), document.fonts.load('700 16px "Pix"')]), new Promise(r => setTimeout(r, 1500))]); } catch { /* ok */ }
   S.sessioner++;
   nyDag();
   centrera();

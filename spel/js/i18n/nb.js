@@ -296,5 +296,13 @@ export default {
   "Your members miss you! The treadmills are waiting at {0}.": "Medlemmene savner deg! Tredemøllene venter hos {0}.",
   "A week without the gym? Your members got a bit weaker. Come back to {0}!": "En uke uten gym? Medlemmene dine har blitt litt svakere. Kom tilbake til {0}!",
   "On": "På",
-  "Off": "Av"
+  "Off": "Av",
+  "1 more goal to level {0}": "1 mål til nivå {0}",
+  "unlocks {0}": "åpner {0}",
+  "Today's challenge": "Dagens utfordring",
+  "Done! Collect": "Ferdig! Hent",
+  "Album": "Album",
+  "Add a friend's code": "Legg til en venns kode",
+  "Enter your friend's six-digit code": "Skriv inn vennens sekssifrede kode",
+  "City's strongest – today": "Byens sterkeste – i dag"
 };

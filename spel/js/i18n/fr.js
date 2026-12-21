@@ -296,5 +296,13 @@ export default {
   "Your members miss you! The treadmills are waiting at {0}.": "{0} : tes membres te manquent ! Les tapis de course t'attendent.",
   "A week without the gym? Your members got a bit weaker. Come back to {0}!": "Une semaine sans salle ? Tes membres ont un peu perdu en force. Reviens : {0} !",
   "On": "On",
-  "Off": "Désactivé"
+  "Off": "Désactivé",
+  "1 more goal to level {0}": "Encore 1 objectif avant le niveau {0}",
+  "unlocks {0}": "débloque {0}",
+  "Today's challenge": "Défi du jour",
+  "Done! Collect": "Fini ! Récupérer",
+  "Album": "Album",
+  "Add a friend's code": "Ajouter le code d'un ami",
+  "Enter your friend's six-digit code": "Saisis le code à six chiffres de ton ami",
+  "City's strongest – today": "Les plus forts de la ville – aujourd'hui"
 };

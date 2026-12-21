@@ -296,5 +296,13 @@ export default {
   "Your members miss you! The treadmills are waiting at {0}.": "{0}: üyelerin seni özledi! Koşu bantları bekliyor.",
   "A week without the gym? Your members got a bit weaker. Come back to {0}!": "{0}: bir hafta salonsuz mu? Üyelerin biraz zayıfladı. Geri dön!",
   "On": "Açık",
-  "Off": "Kapalı"
+  "Off": "Kapalı",
+  "1 more goal to level {0}": "{0}. seviyeye 1 hedef kaldı",
+  "unlocks {0}": "açılır: {0}",
+  "Today's challenge": "Günün görevi",
+  "Done! Collect": "Bitti! Al",
+  "Album": "Albüm",
+  "Add a friend's code": "Arkadaş kodu ekle",
+  "Enter your friend's six-digit code": "Arkadaşının altı haneli kodunu gir",
+  "City's strongest – today": "Şehrin en güçlüleri – bugün"
 };
