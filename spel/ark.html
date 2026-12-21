@@ -11,7 +11,7 @@ for(let y = 0; y < 6; y++) for(let x = 0; x < 8; x++) dr(G.golvRuta(y < 3 ? 0 : 
 for(let x = 0; x < 4; x++) dr(G.vaggRuta(x % 2 ? 0 : 1, x), 280 + x * 32, 10);
 for(let x = 0; x < 4; x++) dr(G.vaggRuta(2 + (x % 2), x), 280 + x * 32, 80);
 dr(G.trad(1), 420, 10); dr(G.cykelstall(), 480, 30);
-const SAKER = [['reception',3,2],['blipp',1,1],['lopband',1,2],['bank',1,2],['hantel',2,1],['rodd',2,1],['cykel',1,1],['knaboj',2,2],['kabel',2,1],['sack',1,1],['pullup',2,1],['rigg',3,2],['yoga',3,3],['pump',4,3],['hyrox',4,2],['snack',1,1],['klader',2,1],['omkl',3,2],['bastu',2,2],['vaxt',1,1],['staty',1,1],['vatten',1,1],['hogtalare',1,1],['spegel',1,1]];
+const SAKER = [['reception',3,2],['blipp',1,1],['lopband',1,2],['bank',1,2],['hantel',2,2],['rodd',2,1],['cykel',1,1],['knaboj',2,2],['kabel',2,2],['sack',2,1],['pullup',2,1],['rigg',3,2],['yoga',3,3],['spin',4,3],['pump',4,3],['hyrox',4,2],['snack',1,1],['klader',2,1],['omkl',3,2],['bastu',2,2],['vaxt',1,1],['staty',1,1],['vatten',1,1],['hogtalare',1,1],['spegel',1,1]];
 let x = 10, y = 230, rad = 0;
 for(const [id, w, h] of SAKER){ for(let n = 1; n <= (['lopband','bank','hantel','rodd','cykel','knaboj','kabel','sack','pullup','rigg'].includes(id) ? 3 : 1); n++){
   const s = G.sak(id, w, h, n, 0); const W = s.c.width * S;
@@ -23,10 +23,11 @@ y += rad + 20; x = 10;
 const looks = [ { hud:0,har:0,frisyr:1,troja:0,byxa:0,linne:0,flicka:1,sko:1 }, { hud:3,har:2,frisyr:3,troja:1,byxa:1,linne:1,flicka:0,sko:0 }, { hud:1,har:3,frisyr:2,troja:2,byxa:2,linne:0,flicka:1,sko:2 }, { hud:4,har:6,frisyr:4,troja:5,byxa:0,linne:1,flicka:0,sko:1 } ];
 const poser = ['sta','ga','gaUpp','gaSida','spring','bank','curl','rodd','cykel','knaboj','kabel','boxa','pullup','yoga','pump','hyrox','hopp','sitta','jubel','ledsen','moppa','disk','coach'];
 for(const steg of [0,1,2]){ x = 10; for(const p of poser){ dr(G.figur(looks[steg % 4], steg, p, p === 'yoga' ? 4 : 1, false), x, y); x += 64 * 0 + 50; } y += 72; }
-x = 10; for(const r of ['pt','rec','stad','yoga','grupp']){ dr(G.figur(looks[0], 1, r === 'stad' ? 'moppa' : r === 'pt' ? 'coach' : 'sta', 1, false, r), x, y); x += 50; }
-for(const st of [0,1,2]) for(let f = 0; f < 4; f++){ dr(G.figur(looks[1], st, 'bank', f), x, y); x += 50; }
+x = 10; for(const r of ['pt','rec','stad','yoga','spin','pump','hyrox']){ dr(G.figur(looks[0], 1, r === 'stad' ? 'moppa' : r === 'pt' || r === 'hyrox' ? 'coach' : 'sta', 1, false, r), x, y); x += 50; }
+dr(G.figur(looks[2], 1, 'sta', 1, false, 0, 1), x, y); x += 50;
+for(const st of [0,2]) for(let f = 0; f < 4; f++){ dr(G.figur(looks[1], st, 'bank', f), x, y); x += 50; }
 y += 80; x = 10;
-for(const n of ['mynt','diamant','stjarna','bygg','personal','butik','gava','meny','hantel','lopband','hjarta','svett','las','pil','bock','kryss','kompis','album','blixt','klocka','musik','ljud','notis','sprak','fler','guide','kassa','flytta','salj','upp','yoga','bastu','tshirt','snack','proteinburk','pt','vip','startpaket']){ dr(G.ikon(n), x, y); x += 38; if(x > 1150){ x = 10; y += 38; } }
-dr(G.bubbla('lopband'), x, y);
+for(const n of ['mynt','diamant','stjarna','bygg','personal','butik','gava','meny','hantel','lopband','hjarta','svett','las','pil','bock','kryss','kompis','album','blixt','klocka','musik','ljud','notis','sprak','fler','guide','kassa','flytta','salj','upp','yoga','bastu','tshirt','snack','proteinburk','pt','vip','startpaket','smuts','betyg','aterstall','info','stjarnaGra']){ dr(G.ikon(n), x, y); x += 38; if(x > 1150){ x = 10; y += 38; } }
+for(const b of ['lopband','hantel','hjarta','upp','yoga','blixt','kryss','kassa','stjarna']){ dr(G.bubbla(b), x, y); x += 36; }
 window.KLAR = true;
 </script></body></html>

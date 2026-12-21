@@ -833,6 +833,7 @@ const POSER = {
   ledsen: () => ({ dir: 0, ledsen: 1, hy: 2, sh: [0, -15] }),
   moppa: (f, B) => { const s = [-1, 0, 1, 0][f % 4]; return { dir: 0, eL: [B.aL - 1, -12], hL: [-8 + (s < 0 ? -1 : 0), -10], eR: [B.aR, -12 + (s > 0 ? 1 : 0)], hR: [B.aR - 1, -9 + (s > 0 ? 1 : 0)], mopp: s }; },
   disk: (f, B) => ({ dir: 0, blunda: f % 4 === 3, eL: [B.aL, -12], hL: [B.aL + 2, f % 4 === 1 ? -11 : -10], eR: [B.aR, -12], hR: [B.aR - 2, f % 4 === 2 ? -11 : -10] }),
+  lyft: (f, B) => ({ ...POSER.pump(2, B), kamp: 0, svett: 0, glad: 1, hip: [0, -7], sh: [0, -14], stang: { y: -27, bak: 1 } }),      // appikonens pose: glad, skivstången över huvudet
   coach: (f, B) => { const s = f % 8 < 4; return s ? { dir: 0, glad: 1, eL: [B.aL - 2, -18], hL: [B.aL - 1 + (f % 2), -23], eR: [B.aR, -12], hR: [B.aR - 2, -11], platta: 1 }
     : { dir: 0, pipa: 1, eL: [B.aL, -12], hL: [-3, -16], eR: [B.aR, -12], hR: [B.aR - 2, -11], platta: 1 }; },
 };
@@ -951,6 +952,24 @@ export function figur(look, steg, pose, f, spegla, roll = 0, gymtroja = 0){
   const fr = ((f | 0) % (POSFRAMES[pose] || 4) + (POSFRAMES[pose] || 4)) % (POSFRAMES[pose] || 4);
   const key = `f${look.hud}${look.har}${look.frisyr}${look.troja}${look.byxa}${look.linne}${look.flicka}${look.sko}.${steg}.${pose}.${fr}.${spegla ? 1 : 0}.${roll}.${gymtroja ? 1 : 0}`;
   return cache(key, () => canv(figPix(look, steg, pose, fr, !!spegla, roll, gymtroja, false)));
+}
+
+// ---------- appikonen (64×64, hela rutan fylld) ----------
+// Ritas som 32×32 bildpunkter och dubblas, så att figuren och bakgrunden har samma pixelstorlek.
+// En stark medlem (steg 3) lyfter skivstången framför en tegelvägg med gymmets turkosa och orange.
+export function appikon(){
+  return cache('appikon', () => {
+    const B = Pix(32, 32), FOG = 0x5a2a26;
+    for(let y = 0; y < 32; y++) for(let x = 0; x < 32; x++){ const r = Math.floor(y / 3), o = (r % 2) * 4, k = hash(Math.floor((x + o) / 7), r, 3);
+      B.px(x, y, y % 3 === 2 || (x + o) % 7 === 6 ? FOG : k < 0.25 ? TEGEL[1] : k > 0.8 ? TEGEL[3] : TEGEL[2]); }
+    B.ellips(16, 14, 11, 11, FOG); B.ellips(16, 14, 10, 10, 0xfff0c0);
+    B.rect(0, 26, 32, 1, ORANGE[2]); B.rect(0, 27, 32, 5, TURK[2]); B.rect(0, 27, 32, 1, TURK[1]); B.rect(0, 31, 32, 1, TURK[3]);
+    const F = figPix({ hud: 1, har: 1, frisyr: 0, troja: 0, byxa: 0, linne: 1, flicka: 0, sko: 1 }, 2, 'lyft', 0, false, 0, 0, false);
+    for(let y = 0; y <= 28; y++) for(let x = 0; x < FW; x++){ const c = F.get(x, y); if(c >= 0) B.px(x + 1, y + 3, c); }
+    const P = Pix(64, 64);
+    for(let y = 0; y < 32; y++) for(let x = 0; x < 32; x++) P.rect(x * 2, y * 2, 2, 2, B.get(x, y));
+    return canv(P);
+  });
 }
 
 // ---------- ikoner (16×16) och små effekter ----------
