@@ -103,6 +103,15 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if((await S()).modal === 'butik' || fore !== efter) fel.push('trycket på ✕ stängde inte butiken eller startade ett köp');
     await p.evaluate(() => window.SPEL.oppna('butik')); await bild('butik-topp'); await stang(); }
 
+  // erbjudandet: hela namnet och nedräkningen, i butiken och på knappen (u6)
+  { if((await S()).modal) await stang();
+    await p.evaluate(() => { window.SPEL.S().startpaket.visad = Date.now() - 60e3; window.SPEL.S().turbo = 0; }); await p.waitForTimeout(150); await bild('erbjudande-knapp');
+    const k = (await kn()).find(k => k.id === 'startpaketHud'); console.log('erbjudandeknappen:', k ? `${k.w}×${k.h}` : 'saknas');
+    if(!k || k.w < 200) fel.push('erbjudandeknappen saknas eller är för smal');
+    await tryck(/^startpaketHud$/); await bild('erbjudande-butik');
+    if(!(await kn()).some(k => k.id === 'kop-startpaket')) fel.push('erbjudandet syns inte i butiken');
+    await stang(); await p.evaluate(() => { window.SPEL.S().startpaket.visad = 1; }); }
+
   // maskinrutan: vad uppgraderingen ger, en fråga innan något säljs (u4)
   { if((await S()).modal) await stang();
     const fore = (await S()).saker; await p.evaluate(() => window.SPEL.R().cam && window.SPEL.centrera()); await p.waitForTimeout(200); await bild('pil-uppgradera');

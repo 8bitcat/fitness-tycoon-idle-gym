@@ -32,7 +32,6 @@ export default {
   "Safe: {0} h": "Selamat: {0} j",
   "The gym earns money while you are away, up to this limit.": "Gim terus menjana wang semasa kamu tiada, sehingga had ini.",
   "Max": "Maks",
-  "Only now": "Kini sahaja",
   "Use diamonds": "Guna berlian",
   "Turbo x2": "Turbo x2",
   "Double income and more members for 15 minutes.": "Pendapatan berganda dan lebih ramai ahli selama 15 minit.",
@@ -313,5 +312,6 @@ export default {
   "Sell it for {0} coins?": "Jual dengan {0} syiling?",
   "Yes, sell": "Ya, jual",
   "No": "Tidak",
-  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Berlian boleh beli: Turbo x2 dengan {0}, beg syiling dengan {1} dan dumbel emas dengan {2}."
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Berlian boleh beli: Turbo x2 dengan {0}, beg syiling dengan {1} dan dumbel emas dengan {2}.",
+  "Only now · {0} left": "Kini sahaja · tinggal {0}"
 };

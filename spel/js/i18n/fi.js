@@ -32,7 +32,6 @@ export default {
   "Safe: {0} h": "Kassa: {0} h",
   "The gym earns money while you are away, up to this limit.": "Sali tienaa rahaa poissa ollessasi tähän rajaan asti.",
   "Max": "Max",
-  "Only now": "Vain nyt",
   "Use diamonds": "Käytä timantteja",
   "Turbo x2": "Turbo x2",
   "Double income and more members for 15 minutes.": "Tuplatulot ja enemmän jäseniä 15 minuutiksi.",
@@ -313,5 +312,6 @@ export default {
   "Sell it for {0} coins?": "Myydäänkö {0} kolikolla?",
   "Yes, sell": "Kyllä, myy",
   "No": "Ei",
-  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Timanteilla saa: Turbo x2 hintaan {0}, kolikkopussin hintaan {1} ja kultaisen käsipainon hintaan {2}."
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Timanteilla saa: Turbo x2 hintaan {0}, kolikkopussin hintaan {1} ja kultaisen käsipainon hintaan {2}.",
+  "Only now · {0} left": "Vain nyt · {0} jäljellä"
 };

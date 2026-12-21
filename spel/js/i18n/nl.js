@@ -32,7 +32,6 @@ export default {
   "Safe: {0} h": "Kluis: {0} u",
   "The gym earns money while you are away, up to this limit.": "De gym verdient geld terwijl je weg bent, tot aan deze limiet.",
   "Max": "Max",
-  "Only now": "Alleen nu",
   "Use diamonds": "Gebruik diamanten",
   "Turbo x2": "Turbo x2",
   "Double income and more members for 15 minutes.": "Dubbele inkomsten en meer leden gedurende 15 minuten.",
@@ -313,5 +312,6 @@ export default {
   "Sell it for {0} coins?": "Verkopen voor {0} munten?",
   "Yes, sell": "Ja, verkoop",
   "No": "Nee",
-  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Diamanten zijn goed voor: Turbo x2 voor {0}, een muntzak voor {1} en een gouden halter voor {2}."
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Diamanten zijn goed voor: Turbo x2 voor {0}, een muntzak voor {1} en een gouden halter voor {2}.",
+  "Only now · {0} left": "Alleen nu · nog {0}"
 };

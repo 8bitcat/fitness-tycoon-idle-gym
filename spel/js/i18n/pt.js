@@ -32,7 +32,6 @@ export default {
   "Safe: {0} h": "Cofre: {0} h",
   "The gym earns money while you are away, up to this limit.": "A academia ganha dinheiro enquanto você está fora, até este limite.",
   "Max": "Máx.",
-  "Only now": "Só agora",
   "Use diamonds": "Usar diamantes",
   "Turbo x2": "Turbo x2",
   "Double income and more members for 15 minutes.": "Renda em dobro e mais alunos por 15 minutos.",
@@ -313,5 +312,6 @@ export default {
   "Sell it for {0} coins?": "Vender por {0} moedas?",
   "Yes, sell": "Sim, vender",
   "No": "Não",
-  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Os diamantes servem para: Turbo x2 por {0}, um saco de moedas por {1} e um haltere dourado por {2}."
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Os diamantes servem para: Turbo x2 por {0}, um saco de moedas por {1} e um haltere dourado por {2}.",
+  "Only now · {0} left": "Só agora · faltam {0}"
 };

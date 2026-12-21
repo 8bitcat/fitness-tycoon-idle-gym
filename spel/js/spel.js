@@ -456,6 +456,8 @@ async function kopa(k, plats){
   else if(r === 'agt') toast(L(['You already own it.', 'Du äger det redan.']));
 }
 const startpaketAktivt = () => !S.kop.startpaket && S.startpaket.visad && Date.now() - S.startpaket.visad < 72 * 3600e3;
+// tiden som är kvar på erbjudandet, t.ex. «71:59» (timmar:minuter)
+const erbjudandeTid = () => { const kvar = Math.max(0, 72 * 3600e3 - (Date.now() - S.startpaket.visad)); return `${Math.floor(kvar / 3600e3)}:${String(Math.floor(kvar / 60e3) % 60).padStart(2, '0')}`; };
 
 // ---------- kameran ----------
 const VW = LOT_C * TS, VH = LOT_R * TS;
@@ -745,7 +747,7 @@ function ritaHud(){
     txt(namn, bx + 28, ky - 13, { size: 11, bold: 1, farg: '#fff8ec', kant: '#2a1c1e', align: 'center', max: 62 });
     yta(id + '-namn', bx, ky - 22, 56, 18, () => oppna(id)); }
   if(S.turbo > Date.now()){ const k = Math.ceil((S.turbo - Date.now()) / 60e3); lapp(W - 112, ky - 46, 104, 34, { nal: '#f6d050' }); rit(G.ikon('blixt'), W - 108, ky - 45); txt(L(['x2 · {0} min', 'x2 · {0} min'], k), W - 72, ky - 29, { size: 13, bold: 1 }); }
-  else if(startpaketAktivt()){ knapp('startpaketHud', W - 120, ky - 50, 112, 42, L(['Offer', 'Erbjudande']), () => oppna('butik'), { farg: 'gul', size: 13, ik: 'startpaket', platt: 1 }); }
+  else if(startpaketAktivt()){ knapp('startpaketHud', 136, ky - 68, W - 144, 44, L(['Offer', 'Erbjudande']) + ' · ' + erbjudandeTid(), () => oppna('butik'), { farg: 'gul', size: 13, ik: 'startpaket', platt: 1 }); }   // hela ordet och tiden som är kvar
 }
 // golvet ovanpå: tryckytor för medlemmar i kö, pölar och saker
 function varldsYtor(){
@@ -903,19 +905,22 @@ const MODAL = {
     klippStart(r);
     let y = r.y + 6 - R.scroll;
     const rad = (id, h, titel, text, ik, knappText, fn, o = {}) => {
-      h = Math.max(h, 54 + rader(text, r.w - 196, 12).length * 15);   // kortet växer med texten (långa språk)
+      const ty = o.under ? 18 : 0;   // en rad under titeln (nedräkningen)
+      h = Math.max(h, 54 + ty + rader(text, r.w - 196, 12).length * 15);   // kortet växer med texten (långa språk)
       if(synligKnapp(r, y, h)){
         lapp(r.x + 2, y, r.w - 4, h - 8, { nal: o.nal || '#e8643c', farg: o.farg });
         g.fillStyle = 'rgba(232,212,180,.8)'; g.fillRect(r.x + 10, y + 10, 52, 52); rit(G.ikon(ik), r.x + 20, y + 20);
-        txt(titel, r.x + 72, y + 20, { size: 15, bold: 1, max: r.w - 200 });
-        stycke(text, r.x + 72, y + 40, r.w - 196, { size: 12, lh: 15 });
+        const tmax = r.w - 194, ts = textBredd(titel, 15, true) <= tmax ? 15 : 13;   // hela titeln: mindre hellre än avklippt
+        txt(titel, r.x + 72, y + 20, { size: ts, bold: 1, max: tmax });
+        if(o.under) txt(o.under, r.x + 72, y + 38, { size: 12, bold: 1, farg: '#a02c28', max: r.w - 194 });
+        stycke(text, r.x + 72, y + 40 + ty, r.w - 196, { size: 12, lh: 15 });
         if(o.marke){ const mw = textBredd(o.marke, 11, true) + 12; g.fillStyle = '#c23e3a'; g.fillRect(r2(r.x + r.w - mw - 12), y + 4, r2(mw), 16); txt(o.marke, r.x + r.w - 12 - mw / 2, y + 12, { size: 11, bold: 1, farg: '#fff8ec', align: 'center' }); }
         if(knappText) knapp(id, r.x + r.w - 116, y + h / 2 - 22, 106, 40, knappText, fn, { farg: o.kfarg || 'orange', size: 14, av: o.av, avFn: o.avFn, ik: o.kik });
       }
       y += h;
     };
-    if(startpaketAktivt()){ const kvar = 72 * 3600e3 - (Date.now() - S.startpaket.visad), tim = Math.floor(kvar / 3600e3), min = Math.floor(kvar / 60e3) % 60;
-      const p = PL.PRODUKTER.startpaket; rad('kop-startpaket', 104, L(p.namn) + ' · ' + `${tim}:${String(min).padStart(2, '0')}`, L(p.text), 'startpaket', PL.prisText('startpaket'), () => kopa('startpaket', 'erbjudande'), { farg: ['#fff0a0', '#f6d050', '#c8962c'], nal: '#c23e3a', marke: L(['Only now', 'Bara nu']), kfarg: 'rod' }); }
+    if(startpaketAktivt()){   // hela namnet, och nedräkningen på en egen rad under det
+      const p = PL.PRODUKTER.startpaket; rad('kop-startpaket', 104, L(p.namn), L(p.text), 'startpaket', PL.prisText('startpaket'), () => kopa('startpaket', 'erbjudande'), { farg: ['#fff0a0', '#f6d050', '#c8962c'], nal: '#c23e3a', kfarg: 'rod', under: L(['Only now · {0} left', 'Bara nu · {0} kvar'], erbjudandeTid()) }); }
     // Guldkortet först: det hjälper mest vid väggen. Sedan VIP, och vad diamanterna räcker till vid burkarna.
     for(const k of ['guldkort', 'vip', 'dia', 'shake', 'burkS', 'burkM', 'burkL']){
       if(k === 'dia'){ const t = L(['Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.', 'Diamanter räcker till: Turbo x2 för {0}, en myntpåse för {1} och en guldhantel för {2}.'], 20, 25, SAKER.staty.dia);

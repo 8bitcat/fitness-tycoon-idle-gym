@@ -32,7 +32,6 @@ export default {
   "Safe: {0} h": "Güvenli: {0} sa",
   "The gym earns money while you are away, up to this limit.": "Sen yokken salon, bu sınıra kadar para kazanır.",
   "Max": "Maks.",
-  "Only now": "Şimdi!",
   "Use diamonds": "Elmas kullan",
   "Turbo x2": "Turbo x2",
   "Double income and more members for 15 minutes.": "15 dakika boyunca çift gelir ve daha çok üye.",
@@ -313,5 +312,6 @@ export default {
   "Sell it for {0} coins?": "{0} altına satılsın mı?",
   "Yes, sell": "Evet, sat",
   "No": "Hayır",
-  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Elmaslarla: {0} karşılığında Turbo x2, {1} karşılığında para kesesi ve {2} karşılığında altın dambıl."
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Elmaslarla: {0} karşılığında Turbo x2, {1} karşılığında para kesesi ve {2} karşılığında altın dambıl.",
+  "Only now · {0} left": "Şimdi! · {0} kaldı"
 };

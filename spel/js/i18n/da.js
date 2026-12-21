@@ -32,7 +32,6 @@ export default {
   "Safe: {0} h": "Pengeskab: {0} t",
   "The gym earns money while you are away, up to this limit.": "Gymmet tjener penge, mens du er væk, op til denne grænse.",
   "Max": "Maks",
-  "Only now": "Kun nu",
   "Use diamonds": "Brug diamanter",
   "Turbo x2": "Turbo x2",
   "Double income and more members for 15 minutes.": "Dobbelt indtjening og flere medlemmer i 15 minutter.",
@@ -313,5 +312,6 @@ export default {
   "Sell it for {0} coins?": "Sælge den for {0} mønter?",
   "Yes, sell": "Ja, sælg",
   "No": "Nej",
-  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Diamanter rækker til: Turbo x2 for {0}, en møntpose for {1} og en guldhåndvægt for {2}."
+  "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Diamanter rækker til: Turbo x2 for {0}, en møntpose for {1} og en guldhåndvægt for {2}.",
+  "Only now · {0} left": "Kun nu · {0} tilbage"
 };
