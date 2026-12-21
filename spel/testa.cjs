@@ -82,6 +82,16 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   for(let i = 0; i < 15; i++){ await p.evaluate(() => window.SPEL.spola(40)); if((await S()).modal) await stang(); } await bild('spolat-14min');
   console.log('läge 14 min', JSON.stringify(await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { mynt: Math.floor(s.mynt), mal: s.mal, folk: R.folk.length, betyg: R.betyg, ips: s.ips, inTotal: s.inTotal }; })));
 
+  // ett mål som blir klart under placeringen: belöningen väntar tills saken står (u3)
+  { if((await S()).modal) await stang();
+    await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(), pl = window.SPEL.forstaPlats('vaxt'); s.mynt += 1000; R.place = { id: 'vaxt', x: pl.x, y: pl.y }; s.mal = 1; s.inTotal = 999; });
+    await p.evaluate(() => window.SPEL.spola(3)); await bild('placering-mal-klart');
+    const under = await S(); if(under.modal) fel.push('belöningsrutan öppnades mitt i placeringen: ' + under.modal);
+    await tryck(/^placera-ok$/); await p.evaluate(() => window.SPEL.spola(2)); const efter = await S();
+    console.log('mål under placering:', under.modal || 'väntar ✓', '→ efter:', efter.modal);
+    if(efter.modal !== 'belon') fel.push('belöningen kom inte efter placeringen: ' + efter.modal);
+    await bild('placering-belon'); await stang(); }
+
   console.log(fel.length ? 'FEL:\n' + [...new Set(fel)].join('\n') : 'inga fel');
   await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
 });

@@ -407,7 +407,7 @@ const malNamn = (m) => L(m.namn, m.arg ? fmt(m.arg) : '');
 // det som öppnas på nästa gymnivå: saker först, sedan personal
 const nastaNiva = () => Object.keys(SAKER).filter(k => SAKER[k].niva === niva() + 1).map(k => L(SAKER[k].namn)).concat(Object.keys(PERSONAL).filter(k => PERSONAL[k].niva === niva() + 1).map(k => L(PERSONAL[k].namn)));
 function kollaMal(){
-  if(R.modal || !S.guide.klar) return;
+  if(R.modal || R.place || !S.guide.klar) return;   // belöningen väntar tills placeringen är klar
   const m = malNr(S.mal);
   if(!malKlart(m)) return;
   const fore = niva();
@@ -487,6 +487,10 @@ function ritaVarld(){
   const bx = IX * TS - R.cam.x, by = IY * TS - R.cam.y, bw = IC() * TS, bh = IR() * TS;
   for(let i = 0; i < IC(); i++) rit(G.vaggRuta(L0.vagg, i), bx + i * TS, by - 64);
   for(let j = 0; j < IR(); j++) for(let i = 0; i < IC(); i++) rit(G.golvRuta(L0.golv, IX + i, IY + j), bx + i * TS, by + j * TS);
+  // rutnät på golvet under placeringen, så att man ser rutorna
+  if(R.place){ g.fillStyle = 'rgba(42,28,30,.22)';
+    for(let i = 1; i < IC(); i++) g.fillRect(bx + i * TS - 1, by, 2, bh);
+    for(let j = 1; j < IR(); j++) g.fillRect(bx, by + j * TS - 1, bw, 2); }
   // vägghörnens ovansida
   const vt = G.vaggTopp(L0.vagg);
   for(let j = -2; j < IR() + 1; j++){ for(let k = 0; k < 2; k++){ rit(vt, bx - 16, by + j * TS + k * 16); rit(vt, bx + bw, by + j * TS + k * 16); } }
@@ -746,7 +750,8 @@ function varldsYtor(){
 // ---------- modalerna ----------
 function oppna(typ, data = {}){
   R.modal = { typ, ...data }; R.scroll = 0; ljud('klick');
-  if(typ === 'bygg'){ if(!S.guide.klar && S.guide.steg === 0) { R.flik = 'service'; guideNasta(); } }
+  if(typ === 'bygg'){ if(!S.guide.klar && S.guide.steg === 0) { R.flik = 'service'; guideNasta(); }
+    else { const m = malNr(S.mal); if(S.guide.klar && m.typ === 'har' && SAKER[m.id] && !malKlart(m) && SAKER[m.id].niva <= niva()) R.flik = SAKER[m.id].kat; } }   // fliken där målets sak finns
   if(typ === 'butik'){ PL.h('butik_oppnad'); }
   if(typ === 'mal' && !S.guide.klar && S.guide.steg === 5) guideKlar(true);
 }
@@ -1117,9 +1122,9 @@ const MODAL = {
 function oppnaDiaBrist(){ toast(L(['Not enough diamonds.', 'Inte tillräckligt med diamanter.'])); oppna('butik'); }
 function efterBelon(M){
   // notisfrågan efter första framgången (aldrig vid start)
-  if(!S.notisFragad && S.guide.klar && PL.kanFraga()){ S.notisFragad = true; setTimeout(() => { if(!R.modal) oppna('notisfraga'); }, 600); }
+  if(!S.notisFragad && S.guide.klar && PL.kanFraga()){ S.notisFragad = true; setTimeout(() => { if(!R.modal && !R.place) oppna('notisfraga'); }, 600); }
   // nybörjarpaketet: en gång, från session 3, efter att lokalen byggts ut första gången
-  if(!S.startpaket.visad && !S.kop.startpaket && S.sessioner >= 3 && S.lokal >= 1){ S.startpaket.visad = Date.now(); PL.h('erbjudande_visat', { plats: 'startpaket' }); setTimeout(() => { if(!R.modal) oppna('butik'); }, 900); }
+  if(!S.startpaket.visad && !S.kop.startpaket && S.sessioner >= 3 && S.lokal >= 1){ S.startpaket.visad = Date.now(); PL.h('erbjudande_visat', { plats: 'startpaket' }); setTimeout(() => { if(!R.modal && !R.place) oppna('butik'); }, 900); }
 }
 function hamtaGava(){
   const k = DAGKORT[S.dag.kort % 7], bonus = 1 + Math.min(1, (S.dag.svit - 1) * 0.1);
@@ -1233,7 +1238,11 @@ function ritaPlacering(){
   if(!R.place) return;
   const P = R.place, d = SAKER[P.id], y = placeringY();
   lapp(10, y, W - 20, 126, { nal: '#3fa7a0' });
-  txt(L(d.namn), 24, y + 20, { size: 15, bold: 1, max: W - 60 });
+  // ett mål som blev klart under placeringen väntar här tills saken står
+  let namnMax = W - 60;
+  if(S.guide.klar && malKlart(malNr(S.mal))){ const t = L(['Goal reached!', 'Målet klart!']), mw = r2(textBredd(t, 12, true) + 20);
+    lapp(W - 22 - mw, y + 8, mw, 24, { nal: false, farg: ['#fff0a0', '#f6d050', '#c8962c'] }); txt(t, W - 22 - mw / 2, y + 19, { size: 12, bold: 1, align: 'center' }); namnMax = W - 60 - mw - 8; }
+  txt(L(d.namn), 24, y + 20, { size: 15, bold: 1, max: namnMax });
   const varfor = varforInte(P.id, P.x, P.y, P.flytt);
   // fel plats förklaras här, på två rader om det behövs (inte i en avklippt rad längst ner)
   const tw = guideAktiv() ? W - 216 : W - 56;   // guidens pil pekar ner på Ställ här från höger
