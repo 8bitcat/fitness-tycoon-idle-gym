@@ -626,8 +626,15 @@ function skylt(cx, y, text){
   g.fillStyle = '#3fa7a0'; g.fillRect(x, y, w, 2); g.fillStyle = '#e8643c'; g.fillRect(x, y + 16, w, 2);
   txt(text, x + w / 2, y + 10, { size: 13, bold: 1, farg: '#fff0a0', align: 'center' });
 }
+// maskiner som rör sig när någon tränar på dem (a6): löpbandet rullar, cykelhjulen snurrar, rodden glider och säcken gungar
+const RORLIG = { lopband: 1, cykel: 1, rodd: 1, sack: 1, spin: 1 };
+function sakBild(s){
+  if(!RORLIG[s.id] || s.trasig) return 0;
+  const f = R.folk.find(f => f.sak === s && f.ts === 'tranar'); if(!f) return 0;
+  return s.id === 'rodd' ? [0, 1, 2, 1][Math.floor(f.fi) % 4] : s.id === 'sack' ? Math.floor(R.t * 5) % 4 : Math.floor(R.t * 10) % 4;   // rodden i takt med roddaren
+}
 function ritaSak(s){
-  const d = SAKER[s.id], sp = G.sak(s.id, d.w, d.h, s.n || 1, s.trasig ? 1 : 0);
+  const d = SAKER[s.id], sp = G.sak(s.id, d.w, d.h, s.n || 1, s.trasig ? 1 : 0, sakBild(s));
   const x = sx(s.x) - sp.ox * 2, y = sy(s.y) - sp.oy * 2;
   if(R.place && R.place.flytt === s) g.globalAlpha = 0.35;
   rit(sp.c, x, y);

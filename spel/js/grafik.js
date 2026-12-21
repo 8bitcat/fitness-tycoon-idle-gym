@@ -219,11 +219,12 @@ export function cykelstall(){
 // ---------- utrustningen ----------
 // sak(id, w, h, niva, flagga) → { c, ox, oy } där ox/oy är hur långt bilden sticker ut till vänster/uppåt från rutfotens
 // övre vänstra hörn (i bildpunkter). w/h i rutor kommer från katalogen i data.js. niva 1–3 (sliten, standard, guld).
-export function sak(id, w, h, niva = 1, flagga = 0){
-  return cache(`s${id}.${w}.${h}.${niva}.${flagga}`, () => {
+// fr (a6): bildrutan 0–3 för maskiner som rör sig när någon tränar (löpbandet, cyklarna, rodden, säcken). 0 = stilla.
+export function sak(id, w, h, niva = 1, flagga = 0, fr = 0){
+  return cache(`s${id}.${w}.${h}.${niva}.${flagga}.${fr}`, () => {
     const up = 44, M = 4, bw = w * T + M * 2, bh = h * T + up + M * 2;
     const P = Pix(bw, bh), n = Math.max(1, Math.min(3, niva | 0 || 1));
-    (RITA[id] || RITA.lada)(P, M, up + M, w * T, h * T, tema(n), flagga);
+    (RITA[id] || RITA.lada)(P, M, up + M, w * T, h * T, tema(n), flagga, fr & 3);
     P.kontur(); laggSkugga(P);
     // beskär till det ritade, så att butikens och kortens bilder centreras rätt
     let x0 = bw, y0 = bh, x1 = -1, y1 = -1;
@@ -245,10 +246,12 @@ function hantelS(P, x, y, r, stor){                       // liten hantel sedd f
   const hh = stor ? 5 : 4, y0 = y + 3 - hh; vikt(P, x, y0, 2, hh, r); vikt(P, x + 5, y0, 2, hh, r); P.rect(x + 2, y0 + (hh >> 1) - 1 + (stor ? 1 : 0), 3, 1, STAL[1]); P.rect(x + 2, y0 + (hh >> 1) + (stor ? 1 : 0), 3, 1, STAL[3]);
 }
 // spinningcykeln, ritad runt åkarens fotpunkt (ax, ay): sadeln 11 över golvet, styret 16
-function ritaCykel(P, ax, ay, f, t){
+const EKER = [[0, -3], [2, -2], [3, 0], [2, 2]];               // svänghjulets eker i fyra lägen (a6)
+function ritaCykel(P, ax, ay, f, t, fr = 0){
   P.rect(ax - 7, ay - 2, 4, 2, SVART[2]); P.rect(ax + 6, ay - 2, 4, 2, SVART[2]); P.px(ax - 7, ay - 2, SVART[0]); P.px(ax + 6, ay - 2, SVART[0]);
   balk(P, ax - 6, ay - 4, 15, 2, [f[1], f[2]]);
   skiva(P, ax + 5, ay - 8, 4, [SVART[0], SVART[1], SVART[3]]); skiva(P, ax + 5, ay - 8, 2, [f[0], f[1], f[2]]); P.px(ax + 5, ay - 8, STAL[0]);
+  { const [ex, ey] = EKER[fr & 3]; P.px(ax + 5 + ex, ay - 8 + ey, STAL[0]); P.px(ax + 5 - ex, ay - 8 - ey, STAL[2]); }   // ekern snurrar
   P.rect(ax - 4, ay - 8, 2, 4, f[1]); P.rect(ax - 3, ay - 8, 1, 4, f[2]);
   P.linje(ax - 2, ay - 5, ax + 1, ay - 6, f[1]);
   P.rect(ax - 6, ay - 10, 6, 2, SVART[1]); P.rect(ax - 6, ay - 10, 5, 1, SVART[0]); P.px(ax - 1, ay - 9, SVART[2]);
@@ -284,7 +287,7 @@ const RITA = {
     for(const px of [1, 11]){ kloss(P, x + px, y - 6, 4, 2, 17, [STAL[0], STAL[1], STAL[2], STAL[3]]); P.rect(x + px, y - 3, 4, 3, TURK[2]); P.rect(x + px, y - 3, 1, 3, TURK[1]); P.px(x + px + 1, y - 2, px === 1 ? 0x86c04a : KRAM); P.rect(x + px, y + 12, 4, 1, STAL[4]); }
     balk(P, x + 5, y + 1, 6, 2, [ORANGE[1], ORANGE[2]]); P.px(x + 7, y + 1, KRAM); P.px(x + 8, y + 2, ORANGE[3]);
   },
-  lopband(P, x, y, w, h, t, trasig){
+  lopband(P, x, y, w, h, t, trasig, fr = 0){
     const f = t.f, sv = [SVART[0], SVART[1], SVART[3]];
     sk(P, x + 2, y + 28, 15, 5);
     // stolpar och konsol längst bort, sedan däcket mot kameran
@@ -292,7 +295,7 @@ const RITA = {
     kloss(P, x + 1, y + 1, 14, 3, 2, SVART); P.rect(x + 3, y + 2, 10, 1, f[1]);
     P.rect(x + 1, y + 6, 14, 23, f[1]); P.rect(x + 1, y + 6, 1, 23, f[0]); P.rect(x + 14, y + 6, 1, 23, f[2]); P.rect(x + 2, y + 6, 1, 23, f[1]);
     P.rect(x + 3, y + 6, 10, 22, SVART[2]); P.rect(x + 3, y + 6, 1, 22, SVART[1]); P.rect(x + 12, y + 6, 1, 22, SVART[3]);
-    for(let i = 2; i < 22; i += 4) P.rect(x + 4, y + 6 + i, 8, 1, SVART[1]);
+    for(let i = 2 - (trasig ? 0 : fr); i < 22; i += 4) if(i >= 0){ P.rect(x + 4, y + 6 + i, 8, 1, SVART[1]); if(!trasig){ P.px(x + 3, y + 6 + i, SVART[0]); P.px(x + 12, y + 6 + i, SVART[1]); } }   // bandet rullar mot löparen; kanterna syns bredvid benen (a6)
     P.rect(x + 3, y + 27, 10, 1, STAL[2]); P.rect(x + 3, y + 6, 10, 1, STAL[3]);
     P.rect(x + 1, y + 29, 14, 3, f[2]); P.rect(x + 1, y + 29, 14, 1, f[1]); P.rect(x + 1, y + 31, 14, 1, f[3]); P.rect(x + 2, y + 31, 2, 1, SVART[3]); P.rect(x + 12, y + 31, 2, 1, SVART[3]);
     rost(P, t, [[x + 1, y + 12], [x + 2, y + 13], [x + 14, y + 20], [x + 13, y + 22], [x + 5, y + 30], [x + 1, y + 25]]);
@@ -345,23 +348,24 @@ const RITA = {
     }
     rost(P, t, [[x + 1, y - 4], [x + 2, y + 3], [x + 30, y - 8], [x + 29, y + 6]]); glans(P, t, [[x + 1, y - 10], [x + 1, y - 9], [x + 29, y - 10]]);
   },
-  rodd(P, x, y, w, h, t){
+  rodd(P, x, y, w, h, t, _, fr = 0){
     const f = t.f;
     sk(P, x + 2, y + 12, 30, 4);
     P.rect(x + 1, y + 12, 3, 2, SVART[2]); P.rect(x + 21, y + 13, 10, 1, SVART[2]);
     balk(P, x + 2, y + 10, 22, 2, [STAL[1], STAL[3]]); P.rect(x + 2, y + 10, 22, 1, STAL[0]);
     // sits (i viloläget), fotplatta, svänghjul och skärm
-    P.rect(x + 11, y + 8, 5, 2, t.dyna[1]); P.rect(x + 11, y + 8, 5, 1, t.dyna[0]);
+    { const sx = x + 11 + [0, -2, -4, -2][fr]; P.rect(sx, y + 8, 5, 2, t.dyna[1]); P.rect(sx, y + 8, 5, 1, t.dyna[0]); }   // sitsen glider med roddaren (a6)
     P.linje(x + 21, y + 10, x + 23, y + 5, SVART[1]); P.linje(x + 22, y + 10, x + 24, y + 5, SVART[2]); P.px(x + 22, y + 7, f[1]);
-    skiva(P, x + 27, y + 6, 5, [f[0], f[1], f[2]]); skiva(P, x + 27, y + 6, 3, [STAL[1], STAL[2], STAL[4]]); P.px(x + 27, y + 6, SVART[2]); P.px(x + 25, y + 6, STAL[4]); P.px(x + 29, y + 6, STAL[4]); P.px(x + 27, y + 4, STAL[4]); P.px(x + 27, y + 8, STAL[4]);
+    skiva(P, x + 27, y + 6, 5, [f[0], f[1], f[2]]); skiva(P, x + 27, y + 6, 3, [STAL[1], STAL[2], STAL[4]]); P.px(x + 27, y + 6, SVART[2]);
+    for(const [ex, ey] of fr & 1 ? [[-1, -1], [1, 1], [1, -1], [-1, 1]].map(([a, b]) => [a * 2, b * 2]) : [[-2, 0], [2, 0], [0, -2], [0, 2]]) P.px(x + 27 + ex, y + 6 + ey, STAL[4]);   // svänghjulet snurrar (a6)
     P.rect(x + 24, y + 11, 7, 2, f[2]); P.rect(x + 24, y + 11, 7, 1, f[1]);
     P.linje(x + 25, y + 1, x + 23, y - 4, STAL[2]); box(P, x + 20, y - 8, 6, 5, [SVART[0], SVART[1], SVART[3]]); P.rect(x + 21, y - 7, 4, 3, t.skarm[1]); P.rect(x + 21, y - 7, 4, 1, t.skarm[0]);
     P.rect(x + 22, y + 2, 1, 3, STAL[3]); P.px(x + 23, y + 3, STAL[2]);
     rost(P, t, [[x + 24, y + 9], [x + 30, y + 8], [x + 8, y + 11]]); glans(P, t, [[x + 24, y + 3], [x + 25, y + 2]]);
   },
-  cykel(P, x, y, w, h, t){
+  cykel(P, x, y, w, h, t, _, fr = 0){
     sk(P, x + 1, y + 12, 16, 4);
-    ritaCykel(P, x + 7, y + 16, t.f, t);
+    ritaCykel(P, x + 7, y + 16, t.f, t, fr);
     rost(P, t, [[x + 4, y + 11], [x + 13, y + 7]]); glans(P, t, [[x + 9, y + 6], [x + 3, y + 11]]);
   },
   knaboj(P, x, y, w, h, t){
@@ -400,15 +404,18 @@ const RITA = {
       P.rect(px + s, y + 10, 1, 3, STAL[3]); P.rect(px + s - 1, y + 13, 3, 1, SVART[1]); P.px(px + s - 1, y + 14, f[1]); P.px(px + s + 1, y + 14, f[1]); P.px(px + s, y + 15, f[2]); }
     rost(P, t, [[x + 1, y - 10], [x + 2, y + 2], [x + 30, y - 18], [x + 27, y + 5], [x + 5, y - 26]]); glans(P, t, [[x + 1, y - 22], [x + 1, y - 21], [x + 26, y - 22], [x + 3, y - 27]]);
   },
-  sack(P, x, y, w, h, t){
+  sack(P, x0, y, w, h, t, _, fr = 0){
     const f = t.f, gm = [GUMMI[0], GUMMI[1], GUMMI[2]];
+    let x = x0;   // ställningen står still; säcken och nedre kedjan gungar en bildpunkt åt sidorna (a6)
     const s = t.n >= 3 ? [0x6a5c60, 0x4a3e44, 0x34282e, 0x241a20] : t.n === 2 ? PAL.rod : [0xc89468, 0xa87448, 0x865634, 0x603c24];
     matta(P, x + 1, y + 3, w - 2, 12, gm);
     sk(P, x + 16, y + 11, 16, 4);
     // ställning: tung fot, stolpe till höger och arm ut över säcken
     kloss(P, x + 17, y + 9, 14, 2, 3, SVART); stolpe(P, x + 27, y - 28, 3, 38, f);
     balk(P, x + 19, y - 29, 11, 3, f); P.linje(x + 26, y - 22, x + 23, y - 26, f[2]); P.linje(x + 26, y - 21, x + 22, y - 26, f[1]);
-    P.rect(x + 22, y - 26, 1, 2, STAL[2]); P.rect(x + 22, y - 24, 1, 2, STAL[3]); P.rect(x + 22, y - 22, 1, 2, STAL[1]);
+    const sw = [0, 1, 0, -1][fr];
+    P.rect(x + 22, y - 26, 1, 2, STAL[2]); P.rect(x + 22, y - 24, 1, 2, STAL[3]); P.rect(x + 22 + sw, y - 22, 1, 2, STAL[1]);
+    x = x0 + sw;
     // säcken
     P.rect(x + 18, y - 19, 9, 24, s[1]); P.rect(x + 19, y - 20, 7, 1, s[1]); P.rect(x + 19, y + 5, 7, 1, s[2]);
     P.rect(x + 18, y - 19, 2, 24, s[0]); P.rect(x + 19, y - 20, 2, 1, s[0]); P.rect(x + 25, y - 19, 2, 24, s[2]); P.rect(x + 26, y - 18, 1, 22, s[3]);
@@ -417,6 +424,7 @@ const RITA = {
     if(t.n === 1){ P.rect(x + 20, y - 9, 5, 2, VITT[2]); P.rect(x + 20, y - 9, 4, 1, VITT[1]); P.px(x + 23, y - 5, s[3]); P.px(x + 22, y - 4, s[3]); }
     else { P.rect(x + 20, y - 10, 5, 5, t.n === 3 ? GULD[1] : KRAM); P.rect(x + 21, y - 9, 3, 3, t.n === 3 ? GULD[2] : PAL.rod[2]); P.px(x + 20, y - 10, t.n === 3 ? GULD[0] : KRAM); }
     if(t.n === 3){ P.rect(x + 18, y - 15, 9, 1, GULD[1]); P.rect(x + 18, y, 9, 1, GULD[1]); }
+    x = x0;
     rost(P, t, [[x + 27, y - 12], [x + 28, y - 2], [x + 22, y - 28]]); glans(P, t, [[x + 27, y - 26], [x + 27, y - 25], [x + 20, y - 29]]);
   },
   pullup(P, x, y, w, h, t){
@@ -493,7 +501,7 @@ const RITA = {
     box(P, x + 50, y - 9, 11, 20, [SVART[0], SVART[1], SVART[3]]); skiva(P, x + 55, y - 3, 3, [SVART[1], SVART[2], SVART[3]]); P.px(x + 55, y - 3, ORANGE[2]); P.px(x + 54, y - 4, ORANGE[0]); skiva(P, x + 55, y + 5, 2, [SVART[1], SVART[2], SVART[3]]); P.px(x + 55, y + 5, ORANGE[2]); P.px(x + 59, y - 8, 0x86c04a);
     sk(P, x + 50, y + 9, 13, 3);
   },
-  spin(P, x, y, w, h, t){
+  spin(P, x, y, w, h, t, _, fr = 0){
     const g = [0x74647c, 0x584a62, 0x44384e, 0x30263a];
     // mörkt gummigolv med ljuslist runt om och färgade ljusfläckar
     P.rect(x, y, w, h, g[3]); P.rect(x + 1, y + 1, w - 2, h - 2, g[1]); P.rect(x + 1, y + 1, w - 2, 1, g[0]); P.rect(x + 1, y + h - 2, w - 2, 1, g[2]);
@@ -508,8 +516,8 @@ const RITA = {
     // instruktörens podium uppe till höger
     kloss(P, x + 46, y + 7, 17, 9, 2, [STAL[2], STAL[3], STAL[4], SVART[3]]); P.rect(x + 46, y + 16, 17, 1, ORANGE[2]);
     // cyklarna står där platserna i data.js ligger
-    ritaCykel(P, x + 56, y + 14, ORANGE, t);
-    for(const [ax, ay] of [[10, 30], [26, 30], [42, 30], [18, 46], [34, 46]]){ sk(P, x + ax - 6, y + ay - 3, 16, 3); ritaCykel(P, x + ax, y + ay, t.n === 1 ? TURK : t.f, t); }
+    ritaCykel(P, x + 56, y + 14, ORANGE, t, fr);
+    for(const [ax, ay] of [[10, 30], [26, 30], [42, 30], [18, 46], [34, 46]]){ sk(P, x + ax - 6, y + ay - 3, 16, 3); ritaCykel(P, x + ax, y + ay, t.n === 1 ? TURK : t.f, t, fr + ax); }
   },
   hyrox(P, x, y, w, h, t){
     const g = [0x7ccca4, 0x52ac86, 0x3c8c6e, 0x2c6c56], f = t.f;
