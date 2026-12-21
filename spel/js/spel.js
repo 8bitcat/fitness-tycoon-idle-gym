@@ -119,7 +119,7 @@ function forstaPlats(id){
 
 // ---------- ekonomi ----------
 function ge(m = 0, d = 0, var_){
-  S.mynt += m; S.dia += d; if(m > 0){ S.tjanat += m; R.ipsAcc += m; }
+  S.mynt += m; S.dia += d; if(m > 0 && var_ === 'drift'){ S.tjanat += m; R.ipsAcc += m; }   // bara gymmets egna intäkter räknas som intäkt per sekund
 }
 function popText(x, y, text, farg = '#f6d050', ik){ R.pop.push({ x, y, text, farg, ik, t: 0 }); }
 function trivsel(){ let t = 0; for(const s of S.saker) t += SAKER[s.id].trivsel || 0; if(S.personal.stad) t += 2; return t; }
@@ -226,7 +226,7 @@ function blippaIn(f){
   if(f.ts !== 'ko' && f.ts !== 'blipp') return;
   const avg = 4 + niva() * 2 + S.lokal * 3;
   const m = Math.round(avg * inkMult());
-  ge(m); popText(f.x, f.y - 1.4, '+' + fmt(m)); ljud('blipp'); ljud('mynt');
+  ge(m, 0, 'drift'); popText(f.x, f.y - 1.4, '+' + fmt(m)); ljud('blipp'); ljud('mynt');
   S.inTotal++; f.m.b++; dagRakna();
   if(S.utm && S.utm.typ === 'in' && !S.utm.klar){ S.utm.har++; }
   f.ts = 'inne';
@@ -238,7 +238,7 @@ function passKlart(f){
   const s = f.sak, d = SAKER[s.id];
   const pt = f.ptBonus ? 1.5 : 1;
   const m = Math.max(1, Math.round(d.ink * NIVA_INK[s.n] * pt * inkMult()));
-  ge(m); popText(f.x, f.y - 1.5, '+' + fmt(m)); ljud('mynt');
+  ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); ljud('mynt');
   const fore = steg(f.m);
   f.m.xp += f.ptBonus ? 2 : 1;
   if(steg(f.m) > fore){ f.jubel = 1.4; popText(f.x, f.y - 2.1, L(STEGNAMN[steg(f.m)]) + '!', '#a8ece0', 'stjarna'); ljud('fanfar'); S.glad++;
@@ -253,7 +253,7 @@ function passKlart(f){
 }
 function serviceKlar(f){
   const s = f.sak, d = SAKER[s.id];
-  if(d.salj){ const m = Math.round(d.salj * (1 + niva() * 0.25) * inkMult()); ge(m); popText(f.x, f.y - 1.5, '+' + fmt(m)); ljud('kassa'); }
+  if(d.salj){ const m = Math.round(d.salj * (1 + niva() * 0.25) * inkMult()); ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); ljud('kassa'); }
   if(s.id === 'klader') f.m.g = 1;
   if(s.id === 'omkl'){ popText(f.x, f.y - 1.6, '', '#fff', 'hjarta'); }
   f.sak = null; f.plats = -1; f.dold = false;
@@ -463,6 +463,7 @@ function centrera(){ R.cam.x = (IX + IC() / 2) * TS - W / 2; R.cam.y = (IY - 1 +
 const sx = (x) => Math.round(x * TS - R.cam.x), sy = (y) => Math.round(y * TS - R.cam.y);
 
 // ---------- ritning: världen ----------
+function ritNed(c, x, y, sk = 2){ g.save(); g.translate(Math.round(x), Math.round(y) + c.height * sk); g.scale(1, -1); g.drawImage(c, 0, 0, c.width * sk, c.height * sk); g.restore(); }   // pilen pekar nedåt
 function rit(c, x, y, sk = 2){ g.drawImage(c, Math.round(x), Math.round(y), c.width * sk, c.height * sk); }
 function ritaVarld(){
   const L0 = lok();
@@ -529,7 +530,7 @@ function ritaSak(s){
   rit(sp.c, x, y);
   g.globalAlpha = 1;
   if(s.trasig){ const b = Math.sin(R.t * 4) > 0 ? 2 : 0; rit(G.bubbla('kryss'), sx(s.x) + 2, sy(s.y) - 56 - b); }
-  if(s.id === 'reception' && !S.personal.rec && R.folk.some(f => f.ts === 'ko')){ const b = Math.sin(R.t * 5) > 0 ? 2 : 0; rit(G.ikon('pil'), sx(s.x + 1.5) - 16, sy(s.y) - 40 - b); }
+  if(s.id === 'reception' && !S.personal.rec && R.folk.some(f => f.ts === 'ko')){ const b = Math.sin(R.t * 5) > 0 ? 2 : 0; ritNed(G.ikon('pil'), sx(s.x + 1.5) - 16, sy(s.y) - 40 - b); }
 }
 function lookFor(f){ return f.m.l; }
 function ritaFolk(f){
@@ -545,8 +546,8 @@ function ritaFolk(f){
   const x = sx(f.x) - G.FAX * 2, y = sy(f.y) - G.FAY * 2 + 4;
   rit(c, x, y);
   // bubbla med önskan / kö
-  if(f.ts === 'vantar' && f.onskan) rit(G.bubbla(TYPIKON[f.onskan] || 'stjarna'), sx(f.x) - 14, y - 4);
-  if(f.ts === 'ko' && !S.personal.rec && R.folk.filter(x => x.ts === 'ko')[0] === f){ const b = Math.sin(R.t * 6) > 0 ? 2 : 0; rit(G.bubbla('kassa'), sx(f.x) - 14, y - 6 - b); }
+  if(f.ts === 'vantar' && f.onskan) rit(G.bubbla(TYPIKON[f.onskan] || 'stjarna'), sx(f.x) - 14, y - 32);
+  if(f.ts === 'ko' && !S.personal.rec && R.folk.filter(x => x.ts === 'ko')[0] === f){ const b = Math.sin(R.t * 6) > 0 ? 2 : 0; rit(G.bubbla('kassa'), sx(f.x) - 14, y - 34 - b); }
   if(f.ts === 'tranar' && f.ptBonus){ rit(G.ikon('hjarta'), sx(f.x) + 8, y + 2); }
 }
 function ritaPers(p){
@@ -906,6 +907,11 @@ const MODAL = {
     rit(G.ikon('mynt'), r.x + r.w - 82, y + 60); txt(fmt(m.mynt), r.x + r.w - 46, y + 74, { size: 13, bold: 1 });
     if(m.dia){ rit(G.ikon('diamant'), r.x + r.w - 150, y + 82); txt('+' + m.dia, r.x + r.w - 116, y + 96, { size: 13, bold: 1 }); }
     y += 118;
+    // tips för mål som inte går att köpa sig till direkt
+    const tips = m.typ === 'betyg' ? ['Plants, water coolers, mirrors, speakers, a locker room, a cleaner and a dry floor raise the rating.', 'Växter, vattenautomater, speglar, högtalare, omklädningsrum, en städare och torrt golv höjer betyget.']
+      : m.typ === 'starka' ? ['Members get stronger with every session. A personal trainer doubles the progress.', 'Medlemmarna blir starkare för varje pass. En personlig tränare dubblar framstegen.']
+      : m.typ === 'tjana' ? ['Upgrade machines and build more stations to earn faster.', 'Uppgradera maskiner och bygg fler stationer för att tjäna snabbare.'] : null;
+    if(tips){ lapp(r.x, y, r.w, 62, { nal: '#a874d0' }); stycke(L(tips), r.x + 14, y + 20, r.w - 28, { size: 12, lh: 15 }); y += 74; }
     // nivån
     const kvar = 3 - (S.mal % 3);
     lapp(r.x, y, r.w, 74, { nal: '#e8643c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
@@ -1161,7 +1167,7 @@ function ritaGuide(){
   g.fillStyle = 'rgba(42,28,30,.5)';
   if(mal){ g.fillRect(0, 0, W, mal.y - 4); g.fillRect(0, mal.y + mal.h + 4, W, H); g.fillRect(0, mal.y - 4, mal.x - 4, mal.h + 8); g.fillRect(mal.x + mal.w + 4, mal.y - 4, W, mal.h + 8);
     const p = Math.sin(R.t * 6) > 0 ? 2 : 0; g.strokeStyle = '#f6d050'; g.lineWidth = 4; g.strokeRect(mal.x - 4 - p, mal.y - 4 - p, mal.w + 8 + p * 2, mal.h + 8 + p * 2);
-    const ovan = mal.y > H / 2; rit(G.ikon('pil'), r2(mal.x + mal.w / 2 - 16), ovan ? mal.y - 40 - p * 2 : mal.y + mal.h + 6 + p * 2); }
+    const ovan = mal.y > H / 2; (ovan ? ritNed : rit)(G.ikon('pil'), r2(mal.x + mal.w / 2 - 16), ovan ? mal.y - 40 - p * 2 : mal.y + mal.h + 6 + p * 2); }
   else if(!st.vanta) g.fillRect(0, 0, W, H);
   // pratlapp med tränaren
   const by = mal && mal.y < H * 0.55 ? H - SB - 260 : ST + 110, bh = 128;
@@ -1214,7 +1220,7 @@ function uppdatera(dt){
   const recFinns = antal('reception') > 0;
   const stationer = S.saker.filter(s => SAKER[s.id].typ && !s.trasig).reduce((a, s) => a + platser(s).length, 0);
   const inneNu = R.folk.filter(f => f.ts !== 'ut' && f.ts !== 'borta').length;
-  const tak = 2 + Math.ceil(stationer * 1.5);
+  const tak = 1 + Math.ceil(stationer * 1.2);
   if(recFinns && S.guide.steg >= 4){
     R.spawn -= dt;
     const guideVantar = !S.guide.klar && S.guide.steg <= 5;
@@ -1323,5 +1329,38 @@ async function hamtaVanner(){ try { R.vlista = await PL.vanner.lista(); } catch 
 // testkrokar (Playwright): tryckytor, läget och snabbspolning
 window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), S: () => S, R: () => R, T: R,
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
-  kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera };
+  kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla };
+// provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
+function bot(o = {}){
+  if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }
+  if(o.tryck){ const f = R.folk.find(f => f.ts === 'ko'); if(f) blippaIn(f); }
+  const kop = (id) => { const d = SAKER[id]; if(!d || d.niva > niva()) return false; const pris = id === 'reception' ? 0 : d.dia ? d.dia : prisFor(id, antal(id)); if(d.dia ? S.dia < pris : S.mynt < pris) return false; if(d.max && antal(id) >= d.max) return false;
+    const p = forstaPlats(id); if(!p) return false; R.place = { id, x: p.x, y: p.y }; placera(); return !R.place; };
+  const m = malNr(S.mal);
+  if(!malKlart(m)){
+    if(m.typ === 'laga'){ for(const s of S.saker) if(s.trasig && S.mynt >= 40){ S.mynt -= 40; s.trasig = 0; } }
+    else if(m.typ === 'har'){ if(!kop(m.id) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id)){ const s = S.saker.filter(s => s.id !== 'reception' && !YTOR.includes(s.id) && (antal(s.id) > 1 || !SAKER[s.id].ink)).sort((a, b) => (SAKER[a.id].ink || 0) * a.n - (SAKER[b.id].ink || 0) * b.n)[0]; if(s) saljSak(s); } }
+    else if(m.typ === 'anst'){ if(PERSONAL[m.id].niva <= niva()) anstall(m.id); }
+    else if(m.typ === 'lokal'){ byggUt(); R.modal = null; }
+    else if(m.typ === 'betyg'){ if(PERSONAL.stad.niva <= niva() && !(S.personal.stad)) anstall('stad'); S.pol.length = 0;
+      const dek = Object.keys(SAKER).filter(id => SAKER[id].trivsel && !SAKER[id].dia && SAKER[id].niva <= niva() && !(SAKER[id].max && antal(id) >= SAKER[id].max)).sort((a, b) => prisFor(a, antal(a)) / SAKER[a].trivsel - prisFor(b, antal(b)) / SAKER[b].trivsel);
+      for(const id of dek) if(kop(id)) break; }
+    else if(m.typ === 'uppg'){ const s = S.saker.filter(s => SAKER[s.id].ink && s.n < m.n).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n))[0]; if(s && S.mynt >= uppPris(s.id, s.n)){ S.mynt -= uppPris(s.id, s.n); s.n++; } }
+  }
+  // överskott: fler stationer, uppgraderingar, städare, PT, kassaskåp
+  const reserv = (() => { const nx = LOKALER[S.lokal + 1]; return m.typ === 'lokal' && nx ? nx.pris : 0; })();
+  const blockerad = m.typ === 'har' && !malKlart(m) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id);
+  for(let i = 0; i < 3 && !blockerad; i++){
+    const fri = S.mynt - reserv - (m.typ === 'har' && !malKlart(m) ? prisFor(m.id, antal(m.id)) : 0);
+    const kand = Object.keys(SAKER).filter(id => SAKER[id].ink && !SAKER[id].dia && SAKER[id].niva <= niva() && (!SAKER[id].larare || (S.personal[SAKER[id].larare] || 0) > 0)).map(id => ({ id, pris: prisFor(id, antal(id)), v: SAKER[id].ink * (SAKER[id].platser || [1]).length / SAKER[id].tid / (SAKER[id].w * SAKER[id].h) })).filter(k => k.pris * 2 < fri).sort((a, b) => b.v - a.v);
+    const yta = IC() * IR(), upptaget = S.saker.reduce((a, s) => a + SAKER[s.id].w * SAKER[s.id].h, 0);
+    if(kand.length && upptaget < yta * 0.45 && kop(kand[0].id)) continue;
+    const s = S.saker.filter(s => SAKER[s.id].ink && s.n < 3).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n))[0];
+    if(s && uppPris(s.id, s.n) * 2 < fri){ S.mynt -= uppPris(s.id, s.n); s.n++; continue; }
+    break;
+  }
+  for(const id of ['rec', 'stad']) if(PERSONAL[id].niva <= niva() && (S.personal[id] || 0) < (id === 'stad' ? 1 : 1) && personalPris(id, S.personal[id] || 0) * 2 < S.mynt - reserv) anstall(id);
+  if(S.pol.length && o.tryck){ const p = S.pol.pop(); ge(3); }
+  R.place = null; OCC = occ();
+}
 start();
