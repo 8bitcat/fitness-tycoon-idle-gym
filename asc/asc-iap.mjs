@@ -1,8 +1,5 @@
-// Fitness Tycoon: Idle Gym köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
-// heroes-tycoon/asc/asc-iap.mjs 2026-12-20. KÖPEN ÄR INTE INLAGDA ÄN (uppdraget 2026-12-20: «lägg inte upp köp än»):
-// PRODUKTER är tom tills spelsessionen bestämt köpen (KONCEPT.md: Fältväska 12 kr, Spadkorg ×60 29 kr, Ljudsonden 49 kr,
-// Glaciärsalen 79 kr, Expeditionskistan 119 kr, Hela Bonevale 249 kr – inga slumplådor). Fyll i PRODUKTER och REVIEW
-// med nycklar som stämmer med spelets butik, och kör sedan `allt`. Nyckelfilen läses bara här för att signera anropen –
+// Fitness Tycoon: Idle Gym köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager).
+// PRODUKTER = spelets butik (spel/js/plattform.js PRODUKTER, samma nycklar och priser; inga slumplådor). Kör `allt`. Nyckelfilen läses bara här för att signera anropen –
 // den skrivs aldrig ut. Verktyget skickar aldrig in något (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
 //   node asc/asc-iap.mjs allt             skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
@@ -18,7 +15,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850289725';   // Fitness Tycoon: Idle Gym
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'Open the game, tap "Shop" in the bottom bar and choose the "Treasure" tab. Each purchase is delivered at once (shovels, coins or tools shown at the top). Double Shovels and All of Bonevale are non-consumable and come back with "Restore purchases" (bottom of the Shop and in the menu at the top right). Nothing has to be bought: shovels refill for free and coins come from museum visitors.';
+const REVIEW = 'Open the game, tap "Shop" in the bottom bar. All purchases are listed there and are delivered at once (diamonds or coins shown at the top). VIP Club, Gold Card and the Starter Pack are non-consumable (one-time) and come back with "Restore purchases" (bottom of the Shop and in the menu at the top right). The Starter Pack is offered for 72 hours after the first gym expansion. Nothing has to be bought: the gym earns coins by itself and diamonds come from goals and the daily gift.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -45,12 +42,13 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 const PFX = 'io.eightbitcat.fitnesstycoonidlegym.';
 // { sku: PFX + '<nyckel>', typ: 'CONSUMABLE' | 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': [namn ≤ 30, beskrivning ≤ 45], sv: [...] } }
 const PRODUKTER = [
-  { sku: PFX + 'faltvaska', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Field Bag', 'Steel pick, 30 shovels, 1,000 coins'], sv: ['Fältväska', 'Stålhacka, 30 spadar, 1 000 mynt'] } },
-  { sku: PFX + 'spadkorg', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Shovel Crate', '60 shovels right away'], sv: ['Spadkorg', '60 spadar direkt'] } },
-  { sku: PFX + 'dubbla', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Double Shovels', '80 shovels, refill twice as fast'], sv: ['Dubbla spadar', '80 spadar, fylls på dubbelt så fort'] } },
-  { sku: PFX + 'myntkista', typ: 'CONSUMABLE', usd: 7.99, loc: { 'en-US': ['Coin Chest', '6,000 coins for tools and upgrades'], sv: ['Myntkista', '6 000 mynt till verktyg och utbyggnad'] } },
-  { sku: PFX + 'expedition', typ: 'CONSUMABLE', usd: 11.99, loc: { 'en-US': ['Expedition Chest', 'Gold brush, 200 shovels, 10,000 coins'], sv: ['Expeditionskista', 'Guldpensel, 200 spadar, 10 000 mynt'] } },
-  { sku: PFX + 'bonevale', typ: 'NON_CONSUMABLE', usd: 24.99, loc: { 'en-US': ['All of Bonevale', 'Double shovels, best tools, 20,000 coins'], sv: ['Hela Bonevale', 'Dubbla spadar, bästa verktygen, 20 000 mynt'] } },
+  { sku: PFX + 'shake', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Protein Shake', '40 diamonds'], sv: ['Proteinshake', '40 diamanter'] } },
+  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Starter Pack', '5,000 coins, 50 diamonds, golden dumbbell'], sv: ['Nybörjarpaketet', '5 000 mynt, 50 diamanter, guldhantel'] } },
+  { sku: PFX + 'burkS', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Small Protein Tub', '120 diamonds'], sv: ['Liten proteinburk', '120 diamanter'] } },
+  { sku: PFX + 'guldkort', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Gold Card', 'Double income forever, bigger till'], sv: ['Guldkortet', 'Dubbla intäkter för alltid, större kassa'] } },
+  { sku: PFX + 'burkM', typ: 'CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Protein Tub', '300 diamonds'], sv: ['Proteinburk', '300 diamanter'] } },
+  { sku: PFX + 'burkL', typ: 'CONSUMABLE', usd: 11.99, loc: { 'en-US': ['Giant Protein Tub', '750 diamonds'], sv: ['Jätteburk protein', '750 diamanter'] } },
+  { sku: PFX + 'vip', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['VIP Club', 'Gold Card, 500 diamonds, free trainer'], sv: ['VIP-klubben', 'Guldkortet, 500 diamanter, gratis PT'] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');

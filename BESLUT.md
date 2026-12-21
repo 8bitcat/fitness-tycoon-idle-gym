@@ -15,3 +15,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21: Carls kommentar «olika instruktörer»: egen instruktör per sal (yogalärare, spinninginstruktör, Body Pump-instruktör, Hyrox-coach) och en spinningsal till.
 - 2026-12-21: Carl: «i början har man liten yta och man ska se att det finns 10 st gym». Tio lokaler (Källaren 6×6 → Stadsarenan 16×14). Syns som «Gym 1/10» med tio prickar under målet, en sida med alla tio gymmen, «Gym 2 av 10» på utbyggnadskortet, en streckad markering med skylt på gräset där nästa gym tar vid, och i guidens första steg.
 - 2026-12-21: Grafiken lämnas till en Fable-agent (regeln «Fable ritar i kod»).
+- 2026-12-21: Köpen i ASC = spelets butik: shake/burkS/burkM/burkL förbrukningsköp, startpaket/guldkort/vip engångsköp (återställs; transaktions-id hindrar dubbel utdelning).
