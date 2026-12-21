@@ -308,5 +308,9 @@ export default {
   "Drag the reception where you want it. Green means it fits. Then tap Place here.": "Sleep de receptie naar de plek die je wilt. Groen betekent dat hij past. Tik dan op Plaats hier.",
   "A member is on the way in …": "Er komt een lid binnen …",
   "It does not fit there.": "Hij past daar niet.",
-  "Drag or tap the floor to move it.": "Sleep of tik op de vloer om hem te verplaatsen."
+  "Drag or tap the floor to move it.": "Sleep of tik op de vloer om hem te verplaatsen.",
+  "{0}: {1} per session (+{2})": "{0}: {1} per sessie (+{2})",
+  "Sell it for {0} coins?": "Verkopen voor {0} munten?",
+  "Yes, sell": "Ja, verkoop",
+  "No": "Nee"
 };

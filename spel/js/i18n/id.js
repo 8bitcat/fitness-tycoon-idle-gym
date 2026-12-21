@@ -308,5 +308,9 @@ export default {
   "Drag the reception where you want it. Green means it fits. Then tap Place here.": "Seret resepsi ke tempat yang kamu mau. Hijau berarti muat. Lalu ketuk Taruh di sini.",
   "A member is on the way in …": "Seorang anggota sedang masuk …",
   "It does not fit there.": "Tidak muat di situ.",
-  "Drag or tap the floor to move it.": "Seret atau ketuk lantai untuk memindahkannya."
+  "Drag or tap the floor to move it.": "Seret atau ketuk lantai untuk memindahkannya.",
+  "{0}: {1} per session (+{2})": "{0}: {1} per sesi (+{2})",
+  "Sell it for {0} coins?": "Jual seharga {0} koin?",
+  "Yes, sell": "Ya, jual",
+  "No": "Tidak"
 };

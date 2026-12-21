@@ -308,5 +308,9 @@ export default {
   "Drag the reception where you want it. Green means it fits. Then tap Place here.": "Przeciągnij recepcję tam, gdzie chcesz. Zielony znaczy, że się zmieści. Potem stuknij Postaw tu.",
   "A member is on the way in …": "Członek właśnie wchodzi …",
   "It does not fit there.": "Tam się nie zmieści.",
-  "Drag or tap the floor to move it.": "Przeciągnij lub stuknij podłogę, aby przesunąć."
+  "Drag or tap the floor to move it.": "Przeciągnij lub stuknij podłogę, aby przesunąć.",
+  "{0}: {1} per session (+{2})": "{0}: {1} za trening (+{2})",
+  "Sell it for {0} coins?": "Sprzedać za {0} monet?",
+  "Yes, sell": "Tak, sprzedaj",
+  "No": "Nie"
 };

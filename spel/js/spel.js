@@ -524,6 +524,10 @@ function ritaVarld(){
   for(const p of R.pers) lista.push({ k: p.ts === 'disk' ? p.y - 0.3 : p.y, f: () => ritaPers(p) });
   if(R.place) lista.push({ k: 999, f: ritaSpoke });
   lista.sort((a, b) => a.k - b.k).forEach(o => o.f());
+  // pil över maskiner som går att uppgradera: alla när målet ber om det, annars den billigaste (u4)
+  if(S.guide.klar && !R.place){ const kan = S.saker.filter(s => SAKER[s.id].ink && !s.trasig && s.n < 3 && S.mynt >= uppPris(s.id, s.n)).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n));
+    const visa = malNr(S.mal).typ === 'uppg' ? kan : kan.slice(0, 1), hopp = Math.sin(R.t * 5) > 0 ? 2 : 0;
+    for(const s of visa){ const d = SAKER[s.id]; rit(G.ikon('upp'), r2(sx(s.x + d.w / 2) - 16), sy(s.y) - 54 - hopp); } }
   if(skyltNasta && S.guide.klar) skyltNasta();
   // bastuånga
   for(const s of S.saker) if(s.id === 'bastu' && R.folk.some(f => f.sak === s && f.dold)){ g.fillStyle = 'rgba(255,248,236,.7)'; const t = (R.t * 0.8) % 1; for(let i = 0; i < 3; i++){ const yy = sy(s.y) - 60 - ((t + i / 3) % 1) * 22; g.fillRect(sx(s.x) + 14 + i * 12, Math.round(yy / 2) * 2, 4, 4); } }
@@ -757,7 +761,7 @@ function oppna(typ, data = {}){
 }
 function stang(){ R.modal = null; ljud('klick'); }
 function modalRam(titel, o = {}){
-  const x = 8, y = ST + 54, w = W - 16, h = H - y - SB - 10;
+  const x = 8, y = ST + 54, w = W - 16, h = o.h ? Math.min(r2(o.h), H - ST - 54 - SB - 10) : H - y - SB - 10;   // o.h: en lägre ruta för lite innehåll
   g.fillStyle = 'rgba(42,28,30,.55)'; g.fillRect(0, 0, W, H);
   yta('modal-bakom', 0, 0, W, H, () => {});
   kork(x, y, w, h);
@@ -920,32 +924,50 @@ const MODAL = {
   },
   sak(M){
     const s = M.s, d = SAKER[s.id];
-    const r = modalRam(L(d.namn));
-    const bw = r.w, bx = r.x;
-    g.fillStyle = '#e8d4b4'; g.fillRect(r2(bx + bw / 2 - 90), r.y + 4, 180, 150);
     const sp = G.sak(s.id, d.w, d.h, s.n || 1, s.trasig ? 1 : 0);
-    g.save(); g.beginPath(); g.rect(r2(bx + bw / 2 - 90), r.y + 4, 180, 150); g.clip(); rit(sp.c, r2(bx + bw / 2 - sp.c.width), r2(r.y + 150 - sp.c.height * 2)); g.restore();
-    let y = r.y + 168;
+    const pw = r2(Math.max(120, sp.c.width * 2 + 32)), ph = r2(sp.c.height * 2 + 16);   // bildrutan är lika stor som maskinen
+    const larare = d.ink && d.larare && !R.pers.some(p => p.roll === d.larare);
+    const upp = d.ink && s.n < 3 && !s.trasig;
+    const innehall = ph + 14 + (s.trasig ? 110 : (d.ink ? 58 + (larare ? 36 : 0) : 60) + (upp ? 90 : 0) + (M.saljFraga ? 104 : 56));
+    const r = modalRam(L(d.namn), { h: innehall + 50 });
+    const bw = r.w, bx = r.x;
+    g.fillStyle = '#e8d4b4'; g.fillRect(r2(bx + bw / 2 - pw / 2), r.y + 4, pw, ph);
+    rit(sp.c, r2(bx + bw / 2 - sp.c.width), r2(r.y + 4 + ph - 8 - sp.c.height * 2));
+    let y = r.y + ph + 18;
     if(s.trasig){
       stycke(L(['The old treadmill is broken. Fix it so members can run on it.', 'Det gamla löpbandet är trasigt. Laga det så att medlemmarna kan springa på det.']), bx + 4, y, bw - 8, { size: 14, farg: '#3e2418' });
       knapp('laga', bx + bw / 2 - 90, y + 50, 180, 52, L(['Fix · {0}', 'Laga · {0}'], 40), () => { if(S.mynt < 40) S.mynt = 40; S.mynt -= 40; s.trasig = 0; ljud('bygg'); popText(s.x + 0.5, s.y, L(['Fixed!', 'Lagat!']), '#a8ece0'); stang(); if(!S.guide.klar && S.guide.steg === 4) guideNasta(); spara(); }, { farg: 'gron', ik: 'bygg' });
       return;
     }
     if(d.ink){
-      const ink = Math.round(d.ink * NIVA_INK[s.n] * inkMult());
-      txt(L(['Pays {0} per session', 'Betalar {0} per pass'], fmt(ink)), bx + 4, y, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+      const ink = (n) => Math.round(d.ink * NIVA_INK[n] * inkMult());
+      txt(L(['Pays {0} per session', 'Betalar {0} per pass'], fmt(ink(s.n))), bx + 4, y, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e', max: bw - 120 });
       txt(L(['Level: {0}', 'Nivå: {0}'], L(NIVANAMN[s.n])), bx + 4, y + 24, { size: 14, farg: '#fff8ec', kant: '#56321e' });
-      for(let i = 1; i <= 3; i++) rit(G.ikon(i <= s.n ? 'stjarna' : 'stjarnaGra'), bx + bw - 120 + i * 34, y - 6);
-      if(d.larare && !R.pers.some(p => p.roll === d.larare)) stycke(L(['Needs: {0}. Hire in Staff.', 'Kräver: {0}. Anställ under Personal.'], L(PERSONAL[d.larare].namn)), bx + 4, y + 48, bw - 8, { size: 13, farg: '#3e2418' });
-      y += 76;
-      if(s.n < 3){ const p = uppPris(s.id, s.n);
-        knapp('uppg', bx, y, bw, 50, L(['Upgrade to {0} · {1}', 'Uppgradera till {0} · {1}'], L(NIVANAMN[s.n + 1]), fmt(p)), () => { if(S.mynt < p) return; S.mynt -= p; s.n++; ljud('bygg'); R.fyrverk.push({ t: 0, x: s.x, y: s.y }); popText(s.x + 0.5, s.y, L(['Upgraded!', 'Uppgraderad!']), '#a8ece0'); spara(); }, { farg: 'gron', ik: 'upp', size: 14, av: S.mynt < p, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
-        y += 60; }
+      for(let i = 1; i <= 3; i++) rit(G.ikon(i <= s.n ? 'stjarna' : 'stjarnaGra'), bx + bw - 3 * 34 + (i - 1) * 34, y - 6);   // alla tre inom ramen
+      y += 46;
+      if(larare){ stycke(L(['Needs: {0}. Hire in Staff.', 'Kräver: {0}. Anställ under Personal.'], L(PERSONAL[d.larare].namn)), bx + 4, y, bw - 8, { size: 13, farg: '#3e2418' }); y += 36; }
+      y += 12;
+      if(upp){ const p = uppPris(s.id, s.n), nu = ink(s.n), sen = ink(s.n + 1);
+        // vad uppgraderingen ger, före knappen
+        lapp(bx, y, bw, 30, { nal: false, farg: ['#e8f4c8', '#d4e8a8', '#8ab85a'] });
+        txt(L(['{0}: {1} per session (+{2})', '{0}: {1} per pass (+{2})'], L(NIVANAMN[s.n + 1]), fmt(sen), fmt(sen - nu)), bx + 12, y + 15, { size: 13, bold: 1, farg: '#386c2e', max: bw - 24 });
+        y += 36;
+        knapp('uppg', bx, y, bw, 50, L(['Upgrade to {0} · {1}', 'Uppgradera till {0} · {1}'], L(NIVANAMN[s.n + 1]), fmt(p)), () => { if(S.mynt < p) return; S.mynt -= p; s.n++; ljud('bygg'); R.fyrverk.push({ t: 0, x: s.x, y: s.y }); popText(s.x + 0.5, s.y, L(['Upgraded!', 'Uppgraderad!']), '#a8ece0'); M.saljFraga = false; spara(); }, { farg: 'gron', ik: 'upp', size: 14, av: S.mynt < p, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
+        y += 54; }
     } else {
-      stycke(L(d.text), bx + 4, y, bw - 8, { size: 14, farg: '#3e2418' }); y += 56;
+      stycke(L(d.text), bx + 4, y, bw - 8, { size: 14, farg: '#3e2418' }); y += 60;
+    }
+    if(M.saljFraga){
+      // en fråga innan något säljs: ett felklick ska inte sälja en uppgraderad maskin
+      const pris = saljPris(s);
+      lapp(bx, y, bw, 96, { nal: '#c23e3a' });
+      txt(L(['Sell it for {0} coins?', 'Sälja den för {0} mynt?'], fmt(pris)), bx + bw / 2, y + 22, { size: 15, bold: 1, align: 'center', max: bw - 24 });
+      knapp('saljJa', bx + 12, y + 40, r2(bw / 2 - 18), 46, L(['Yes, sell', 'Ja, sälj']), () => { saljSak(s); popText(s.x + d.w / 2, s.y, '+' + fmt(pris), '#fff0a0', 'mynt'); stang(); }, { farg: 'rod', size: 14 });
+      knapp('saljNej', bx + r2(bw / 2 + 6), y + 40, r2(bw / 2 - 18), 46, L(['No', 'Nej']), () => { M.saljFraga = false; ljud('klick'); }, { farg: 'tra', size: 14 });
+      return;
     }
     knapp('flytta', bx, y, r2(bw / 2 - 4), 48, L(['Move', 'Flytta']), () => { R.place = { id: s.id, x: s.x, y: s.y, flytt: s }; R.modal = null; }, { farg: 'turk', ik: 'flytta', size: 14 });
-    if(s.id !== 'reception') knapp('salj', bx + r2(bw / 2 + 4), y, r2(bw / 2 - 4), 48, L(['Sell +{0}', 'Sälj +{0}'], fmt(saljPris(s))), () => { saljSak(s); stang(); }, { farg: 'rod', ik: 'salj', size: 14 });
+    if(s.id !== 'reception') knapp('salj', bx + r2(bw / 2 + 4), y, r2(bw / 2 - 4), 48, L(['Sell +{0}', 'Sälj +{0}'], fmt(saljPris(s))), () => { M.saljFraga = true; ljud('klick'); }, { farg: 'rod', ik: 'salj', size: 14 });
   },
   mal(M){
     const r = modalRam(L(['Goals', 'Mål']));

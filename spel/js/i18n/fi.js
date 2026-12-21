@@ -308,5 +308,9 @@ export default {
   "Drag the reception where you want it. Green means it fits. Then tap Place here.": "Vedä vastaanotto haluamaasi paikkaan. Vihreä tarkoittaa, että se mahtuu. Napauta sitten Aseta tähän.",
   "A member is on the way in …": "Jäsen on tulossa sisään …",
   "It does not fit there.": "Se ei mahdu siihen.",
-  "Drag or tap the floor to move it.": "Siirrä vetämällä tai napauttamalla lattiaa."
+  "Drag or tap the floor to move it.": "Siirrä vetämällä tai napauttamalla lattiaa.",
+  "{0}: {1} per session (+{2})": "{0}: {1} per treeni (+{2})",
+  "Sell it for {0} coins?": "Myydäänkö {0} kolikolla?",
+  "Yes, sell": "Kyllä, myy",
+  "No": "Ei"
 };

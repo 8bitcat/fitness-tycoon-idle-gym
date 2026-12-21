@@ -308,5 +308,9 @@ export default {
   "Drag the reception where you want it. Green means it fits. Then tap Place here.": "Resepsiyonu istediğin yere sürükle. Yeşil, sığıyor demek. Sonra Buraya koy'a dokun.",
   "A member is on the way in …": "Bir üye içeri geliyor …",
   "It does not fit there.": "Oraya sığmıyor.",
-  "Drag or tap the floor to move it.": "Taşımak için sürükle ya da zemine dokun."
+  "Drag or tap the floor to move it.": "Taşımak için sürükle ya da zemine dokun.",
+  "{0}: {1} per session (+{2})": "{0}: seans başına {1} (+{2})",
+  "Sell it for {0} coins?": "{0} altına satılsın mı?",
+  "Yes, sell": "Evet, sat",
+  "No": "Hayır"
 };

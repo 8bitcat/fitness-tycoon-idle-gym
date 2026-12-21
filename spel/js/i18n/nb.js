@@ -308,5 +308,9 @@ export default {
   "Drag the reception where you want it. Green means it fits. Then tap Place here.": "Dra resepsjonen dit du vil ha den. Grønt betyr at den får plass. Trykk så på Plasser her.",
   "A member is on the way in …": "Et medlem er på vei inn …",
   "It does not fit there.": "Den får ikke plass der.",
-  "Drag or tap the floor to move it.": "Dra eller trykk på gulvet for å flytte den."
+  "Drag or tap the floor to move it.": "Dra eller trykk på gulvet for å flytte den.",
+  "{0}: {1} per session (+{2})": "{0}: {1} per økt (+{2})",
+  "Sell it for {0} coins?": "Selge den for {0} mynter?",
+  "Yes, sell": "Ja, selg",
+  "No": "Nei"
 };

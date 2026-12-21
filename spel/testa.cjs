@@ -82,6 +82,19 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   for(let i = 0; i < 15; i++){ await p.evaluate(() => window.SPEL.spola(40)); if((await S()).modal) await stang(); } await bild('spolat-14min');
   console.log('läge 14 min', JSON.stringify(await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { mynt: Math.floor(s.mynt), mal: s.mal, folk: R.folk.length, betyg: R.betyg, ips: s.ips, inTotal: s.inTotal }; })));
 
+  // maskinrutan: vad uppgraderingen ger, en fråga innan något säljs (u4)
+  { if((await S()).modal) await stang();
+    const fore = (await S()).saker; await p.evaluate(() => window.SPEL.R().cam && window.SPEL.centrera()); await p.waitForTimeout(200); await bild('pil-uppgradera');
+    await p.evaluate(() => { const s = window.SPEL.S().saker.find(s => s.id === 'bank'); window.SPEL.oppna('sak', { s }); }); await bild('sak-maskin');
+    const kn1 = await kn(), x = kn1.find(k => k.id === 'stang'), u = kn1.find(k => k.id === 'uppg');
+    if(!x || !u) fel.push('maskinrutan saknar ✕ eller Uppgradera'); else if(x.y + x.h > u.y && x.x < u.x + u.w && x.y < u.y + u.h) fel.push('✕ ligger över Uppgradera');
+    await tryck(/^salj$/); await bild('sak-salj-fraga');
+    if(!(await kn()).some(k => k.id === 'saljJa')) fel.push('ingen fråga innan försäljning');
+    if((await S()).saker !== fore) fel.push('maskinen såldes utan fråga');
+    await tryck(/^saljNej$/); if((await S()).saker !== fore) fel.push('Nej sålde ändå');
+    await tryck(/^salj$/); await tryck(/^saljJa$/); await bild('sak-sald');
+    if((await S()).saker !== fore - 1) fel.push('Ja, sälj sålde inte'); console.log('sälj med fråga:', fore, '→', (await S()).saker); }
+
   // ett mål som blir klart under placeringen: belöningen väntar tills saken står (u3)
   { if((await S()).modal) await stang();
     await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(), pl = window.SPEL.forstaPlats('vaxt'); s.mynt += 1000; R.place = { id: 'vaxt', x: pl.x, y: pl.y }; s.mal = 1; s.inTotal = 999; });
