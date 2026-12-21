@@ -1258,6 +1258,9 @@ function ritaPop(dt){
     if(p.ik) rit(G.ikon(p.ik), sx(p.x) - 16 - (p.text ? textBredd(p.text, 14, true) / 2 + 2 : 0), y - 16);
     if(p.text) txt(p.text, sx(p.x) + (p.ik ? 18 : 0), y, { size: 14, bold: 1, farg: p.farg, kant: '#2a1c1e', align: 'center' }); g.globalAlpha = 1; }
   R.pop = R.pop.filter(p => p.t < 1.4);
+}
+// fyrverkeriet och toasten ritas efter rutorna, så att belöningar, köp och uppgraderingar syns ovanpå (a1)
+function ritaFyrverk(dt){
   for(const f of R.fyrverk){ f.t += dt; const n = f.liten ? 10 : 26;
     for(let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + i, v = (f.liten ? 40 : 120) * f.t, cx = f.x != null ? sx(f.x + 1) : W / 2, cy = f.x != null ? sy(f.y) : H / 2.4;
       g.fillStyle = ['#f6d050', '#e8643c', '#3fa7a0', '#a874d0', '#86c04a'][i % 5]; g.globalAlpha = Math.max(0, 1 - f.t); g.fillRect(r2(cx + Math.cos(a) * v), r2(cy + Math.sin(a) * v + f.t * f.t * 80), 4, 4); }
@@ -1311,6 +1314,7 @@ function rita(dt){
   ritaPop(dt);
   if(!R.place) ritaHud(); else ritaPlacering();
   ritaModal();
+  ritaFyrverk(dt);
   ritaGuide();
 }
 
