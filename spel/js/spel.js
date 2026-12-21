@@ -247,7 +247,7 @@ function passKlart(f){
   ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); ljud('mynt');
   const fore = steg(f.m);
   f.m.xp += f.ptBonus ? 2 : 1;
-  if(steg(f.m) > fore){ f.jubel = 1.4; popText(f.x, f.y - 2.1, L(STEGNAMN[steg(f.m)]) + '!', '#a8ece0', 'stjarna'); ljud('fanfar'); S.glad++;
+  if(steg(f.m) > fore){ f.jubel = 1.4; f.stark = 0; starkKamera(f); popText(f.x, f.y - 2.1, L(STEGNAMN[steg(f.m)]) + '!', '#a8ece0', 'stjarna'); ljud('fanfar'); S.glad++;
     if(steg(f.m) === 2) gladtOgonblick('stark'); }
   s.smuts = (s.smuts || 0) + 1;
   if(s.smuts >= 6){ s.smuts = 0; const t = tillgang(s); if(t.length){ const [px, py] = t[Math.floor(Math.random() * t.length)]; if(!S.pol.some(p => p.x === px && p.y === py) && S.pol.length < 6) S.pol.push({ x: px, y: py }); } }
@@ -289,6 +289,7 @@ function rorelse(f, dt, fart = 2.3){
 function folkTick(f, dt){
   f.fi += dt * 7;
   if(f.jubel > 0) f.jubel -= dt;
+  if(f.stark != null){ f.stark += dt; if(f.stark > 1.3) f.stark = null; }
   if(f.ledsenT > 0) f.ledsenT -= dt;
   switch(f.ts){
     case 'in': {
@@ -562,6 +563,7 @@ function ritaVarld(){
   for(const o of R.spoken){ const d = SAKER[o.s.id]; lista.push({ k: o.s.y + d.h - 0.05, f: () => { const a = o.t / 0.5; g.globalAlpha = a < 0.3 ? 0.8 : a < 0.6 ? 0.5 : 0.25; const sp = G.sak(o.s.id, d.w, d.h, o.s.n, 0); rit(sp.c, sx(o.s.x) - sp.ox * 2, sy(o.s.y) - sp.oy * 2 + r2(a * 6)); g.globalAlpha = 1; } }); }
   if(R.place) lista.push({ k: 999, f: ritaSpoke });
   lista.sort((a, b) => a.k - b.k).forEach(o => o.f());
+  for(const f of R.folk) if(f.stark != null && !f.dold) ritaStark(sx(f.x), sy(f.y) - 24, f.stark, 'ring');   // ringen ovanpå allt, så att den syns i ett fullt gym (a5)
   // pil över maskiner som går att uppgradera: alla när målet ber om det, annars den billigaste (u4)
   R.pilar = 0;
   if(S.guide.klar && !R.place){ const alla = S.saker.filter(s => SAKER[s.id].ink && !s.trasig && s.n < 3).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n)), kan = alla.filter(s => S.mynt >= uppPris(s.id, s.n));
@@ -645,11 +647,32 @@ function ritaFolk(f){
   if(pose === 'dold') return;
   const c = G.figur(lookFor(f), st, pose, Math.floor(f.fi), sp, 0, f.m.g);
   const x = sx(f.x) - G.FAX * 2, y = sy(f.y) - G.FAY * 2 + 4;
+  if(f.stark != null) ritaStark(sx(f.x), sy(f.y) - 24, f.stark, 'stralar');
   rit(c, x, y);
   // bubbla med önskan / kö
   if(f.ts === 'vantar' && f.onskan) rit(G.bubbla(TYPIKON[f.onskan] || 'stjarna'), sx(f.x) - 14, y - 32);
   if(f.ts === 'ko' && !S.personal.rec && R.folk.filter(x => x.ts === 'ko')[0] === f){ const b = Math.sin(R.t * 6) > 0 ? 2 : 0; rit(G.bubbla('kassa'), sx(f.x) - 14, y - 34 - b); }
   if(f.ts === 'tranar' && f.ptBonus){ rit(G.ikon('hjarta'), sx(f.x) + 8, y + 2); }
+}
+// a5: medlemmen som gick upp ett kroppssteg får strålar som snurrar bakom figuren och en ljusring som vidgas ovanpå, i 1,3 s.
+// Ritas med 2×2- och 4×4-block i guld och gräddvitt (inga gradienter), och ringen bleknar i tre steg.
+function ritaStark(cx, cy, t, del){
+  const a = Math.min(1, t / 0.5), r = 10 + a * 30, ut = t > 0.9 ? 0.35 : t > 0.6 ? 0.7 : 1;
+  // strålarna: åtta, som långsamt vrider sig och blinkar ut och in
+  if(del === 'stralar'){ g.globalAlpha = ut; const lang = 10 + Math.round(Math.sin(t * 14) * 2 + 2) * 2;
+  for(let i = 0; i < 8; i++){ const v = i / 8 * Math.PI * 2 + t * 1.2, ri = 14 + a * 6;
+    for(let k = 0; k < lang; k += 4){ const rr = ri + k; g.fillStyle = k < 4 ? '#fff8ec' : i % 2 ? '#f6d050' : '#fff0a0'; g.fillRect(r2(cx + Math.cos(v) * rr) - 1, r2(cy + Math.sin(v) * rr * 0.8) - 1, k < lang - 4 ? 4 : 2, k < lang - 4 ? 4 : 2); } }
+    g.globalAlpha = 1; return; }
+  // ringen: block längs en ellips som vidgas
+  g.globalAlpha = t < 0.5 ? 1 : t < 0.8 ? 0.6 : 0.3;
+  const n = Math.max(12, Math.round(r * 0.9));
+  for(let i = 0; i < n; i++){ const v = i / n * Math.PI * 2; g.fillStyle = i % 3 ? '#f6d050' : '#fff8ec'; g.fillRect(r2(cx + Math.cos(v) * r) - 2, r2(cy + Math.sin(v) * r * 0.8) - 2, 4, 4); }
+  g.globalAlpha = 1;
+}
+// första gången någon blir starkare glider kameran dit, så att spelaren ser vem det var (a5)
+function starkKamera(f){
+  if(S.tips.starkKam || !S.guide.klar || R.modal || R.place || R.bu) return;
+  S.tips.starkKam = 1; glid(f.x * TS - W / 2 / R.zoom, (f.y - 0.6) * TS - H / 2 / R.zoom, 0.8);
 }
 function ritaPers(p){
   let pose = 'sta', sp = false;

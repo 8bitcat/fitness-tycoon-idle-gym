@@ -252,6 +252,15 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await p.evaluate(() => window.SPEL.fart(1)); await stang();
     await p.evaluate((f) => { const s = window.SPEL.S(); s.lokal = f.lokal; s.mal = f.mal; window.SPEL.zoom(null); }, fore); }
 
+  // den som blir starkare får ring och strålar, och kameran glider dit första gången (a5)
+  { if((await S()).modal) await stang();
+    const r = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); delete s.tips.starkKam; R.glid = null;
+      let f = R.folk.find(f => f.ts === 'tranar'); if(!f) return null; f.m.xp = 5; f.ptBonus = false; f.t = 0.01; window.SPEL.spola(0.2);
+      return { stark: f.stark, kam: !!R.glid, flagga: s.tips.starkKam }; });
+    console.log('stark:', JSON.stringify(r));
+    if(r && (r.stark == null || !r.kam || !r.flagga)) fel.push('ingen ring eller kamera när någon blev starkare: ' + JSON.stringify(r));
+    await p.evaluate(() => window.SPEL.spola(1)); }
+
   // en sal utan lärare: skylten «Stängd – Anställ en yogalärare», och ett tryck öppnar Personal vid yogaläraren (m16)
   { if((await S()).modal) await stang();
     const plats = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); s.personal.yoga = 0; R.pers = R.pers.filter(x => x.roll !== 'yoga'); const pl = window.SPEL.forstaPlats('yoga'); if(!pl) return null;
