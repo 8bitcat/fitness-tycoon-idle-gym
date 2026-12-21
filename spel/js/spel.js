@@ -47,7 +47,7 @@ function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JSON.stri
 
 // ---------- körtid ----------
 const R = { folk: [], pers: [], pop: [], modal: null, kn: [], place: null, cam: { x: 0, y: 0 }, t: 0, spawn: 2, tick: 0, betyg: 3, ipsAcc: 0, ipsT: 0,
-  scroll: 0, scrollMax: 0, toast: null, fyrverk: [], flik: 'maskin', ledsen: 0, fokus: null, guideMedlem: null, zoom: 1, damm: [], bu: null, glid: null };
+  scroll: 0, scrollMax: 0, toast: null, fyrverk: [], flik: 'maskin', ledsen: 0, fokus: null, guideMedlem: null, zoom: 1, damm: [], bu: null, glid: null, spoken: [] };
 const lok = () => LOKALER[S.lokal];
 const IC = () => lok().c, IR = () => lok().r;
 const DX = () => IX + 1;                            // dörren: kolumn
@@ -559,6 +559,7 @@ function ritaVarld(){
     lista.push({ k: yta ? s.y + 0.2 : s.y + d.h - 0.05, f: () => ritaSak(s) }); }
   for(const f of R.folk){ if(f.dold || f.ts === 'borta') continue; lista.push({ k: f.sak && (f.ts === 'tranar' || f.ts === 'service') ? (YTOR.includes(f.sak.id) ? f.y : f.sak.y + SAKER[f.sak.id].h) + 0.01 : f.y, f: () => ritaFolk(f) }); }
   for(const p of R.pers) lista.push({ k: p.ts === 'disk' ? p.y - 0.3 : p.y, f: () => ritaPers(p) });
+  for(const o of R.spoken){ const d = SAKER[o.s.id]; lista.push({ k: o.s.y + d.h - 0.05, f: () => { const a = o.t / 0.5; g.globalAlpha = a < 0.3 ? 0.8 : a < 0.6 ? 0.5 : 0.25; const sp = G.sak(o.s.id, d.w, d.h, o.s.n, 0); rit(sp.c, sx(o.s.x) - sp.ox * 2, sy(o.s.y) - sp.oy * 2 + r2(a * 6)); g.globalAlpha = 1; } }); }
   if(R.place) lista.push({ k: 999, f: ritaSpoke });
   lista.sort((a, b) => a.k - b.k).forEach(o => o.f());
   // pil över maskiner som går att uppgradera: alla när målet ber om det, annars den billigaste (u4)
@@ -1328,6 +1329,9 @@ const saljPris = (s) => Math.round((SAKER[s.id].pris || 0) * 0.5 * (s.n || 1));
 function saljSak(s){
   for(const f of R.folk) if(f.sak === s){ f.sak = null; f.plats = -1; f.dold = false; lamna(f, true); }
   S.saker.splice(S.saker.indexOf(s), 1); OCC = occ(); ge(saljPris(s)); ljud('kassa'); spara();
+  // a4: maskinen tonas bort på 0,5 s i ett dammoln i stället för att försvinna på en bildruta
+  const d = SAKER[s.id]; R.spoken.push({ s: { id: s.id, x: s.x, y: s.y, n: s.n || 1 }, t: 0 });
+  for(let j = 0; j < d.h; j++) damm((s.x + d.w / 2) * TS, (s.y + j + 0.6) * TS, 8 + d.w * 4, { bredd: d.w * TS, fart: 46, stor: 1 });
 }
 function anstall(id){
   const n = S.personal[id] || 0, pris = personalPris(id, n);
@@ -1376,7 +1380,7 @@ function buTick(dt){
 // Damm (a3, a4, a8): små block i varma ljusa toner, 1–2 bildpunkter, som stiger, saktar in och försvinner. Högst 160 åt gången.
 function damm(x, y, n, o = {}){
   for(let i = 0; i < n && R.damm.length < 160; i++){ const a = Math.random() * Math.PI * 2, v = (o.fart || 26) * (0.4 + Math.random() * 0.8);
-    R.damm.push({ x: x + (Math.random() - 0.5) * (o.bredd || 16), y: y + (Math.random() - 0.5) * 6, vx: Math.cos(a) * v, vy: -Math.abs(Math.sin(a)) * v * 0.6 - 6, t: 0, liv: 0.45 + Math.random() * 0.35, s: Math.random() < 0.4 ? 4 : 2, c: ['#fff8ec', '#e8d4b4', '#d4b890', '#c8a878'][Math.floor(Math.random() * 4)] }); }
+    R.damm.push({ x: x + (Math.random() - 0.5) * (o.bredd || 16), y: y + (Math.random() - 0.5) * 6, vx: Math.cos(a) * v, vy: -Math.abs(Math.sin(a)) * v * 0.6 - 6, t: 0, liv: (o.stor ? 0.6 : 0.45) + Math.random() * 0.35, s: o.stor ? (Math.random() < 0.5 ? 6 : 4) : Math.random() < 0.4 ? 4 : 2, c: ['#fff8ec', '#e8d4b4', '#c8a878', '#a88a68'][Math.floor(Math.random() * 4)] }); }
 }
 function dammTick(dt){ for(const d of R.damm){ d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= 1 - Math.min(1, dt * 3); d.vy = d.vy * (1 - Math.min(1, dt * 2)) - 4 * dt; } R.damm = R.damm.filter(d => d.t < d.liv); }
 function ritaDamm(){   // i världens skala, på jämna punkter
@@ -1508,6 +1512,7 @@ function uppdatera(dt){
   R.folk = R.folk.filter(f => f.ts !== 'borta');
   for(const p of R.pers) persTick(p, dt);
   buTick(dt); dammTick(dt); glidTick(dt);
+  for(const o of R.spoken) o.t += dt; R.spoken = R.spoken.filter(o => o.t < 0.5);
   R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
   R.tick += dt;
   if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); nyDagKoll(); tipsKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
