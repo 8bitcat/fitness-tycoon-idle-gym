@@ -864,6 +864,7 @@ const MODAL = {
     klippStart(r);
     let y = r.y + 6 - R.scroll;
     const rad = (id, h, titel, text, ik, knappText, fn, o = {}) => {
+      h = Math.max(h, 54 + rader(text, r.w - 196, 12).length * 15);   // kortet växer med texten (långa språk)
       if(synligKnapp(r, y, h)){
         lapp(r.x + 2, y, r.w - 4, h - 8, { nal: o.nal || '#e8643c', farg: o.farg });
         g.fillStyle = 'rgba(232,212,180,.8)'; g.fillRect(r.x + 10, y + 10, 52, 52); rit(G.ikon(ik), r.x + 20, y + 20);
@@ -1196,7 +1197,7 @@ function ritaGuide(){
     const ovan = mal.y > H / 2; (ovan ? ritNed : rit)(G.ikon('pil'), r2(mal.x + mal.w / 2 - 16), ovan ? mal.y - 40 - p * 2 : mal.y + mal.h + 6 + p * 2); }
   else if(!st.vanta) g.fillRect(0, 0, W, H);
   // pratlapp med tränaren
-  const by = mal && mal.y < H * 0.55 ? H - SB - 260 : ST + 110, bh = 128;
+  const bh = Math.max(128, 84 + rader(L(st.text), W - 120, 14).length * 18), by = mal && mal.y < H * 0.55 ? H - SB - 132 - bh : ST + 110;   // rutan växer med texten
   lapp(12, by, W - 24, bh, { nal: '#e8604c' });
   rit(G.figur({ hud: 2, har: 2, frisyr: 4, troja: 4, byxa: 0, linne: 0, flicka: 1, sko: 1 }, 1, 'coach', Math.floor(R.t * 5), false, 'pt'), 18, by + 30);
   stycke(L(st.text), 86, by + 26, W - 120, { size: 14, lh: 18 });

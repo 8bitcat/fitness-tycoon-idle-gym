@@ -70,7 +70,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   console.log('efter blipp', JSON.stringify(await S()), 'mål', await p.evaluate(() => window.SPEL.S().mal));
   for(const id of ['vaxt', 'lopband', 'bank']) console.log('köp', id, await kop(id));
   if((await S()).modal) await stang();
-  await tryck(/^personal$/); await bild('personal-niva1'); console.log('anställ rec', await tryck(/^anst-rec$/)); await stang();
+  await tryck(/^personal$/); await bild('personal-niva1'); console.log('anställ rec', (await kn()).some(k => k.id === 'anst-rec') ? await tryck(/^anst-rec$/) : 'låst än'); await stang();
   for(let i = 0; i < 6; i++){ await p.evaluate(() => window.SPEL.spola(40)); if((await S()).modal) await stang(); } await bild('spolat-4min');
   const st = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { mynt: Math.floor(s.mynt), mal: s.mal, folk: R.folk.map(f => f.ts).join(','), betyg: R.betyg, ips: s.ips }; });
   console.log('läge', JSON.stringify(st));
