@@ -222,6 +222,23 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     const kort = await p.evaluate(() => { const ko = window.SPEL.R().folk.filter(f => f.ts === 'ko'); let m = 9; for(let i = 0; i < ko.length; i++) for(let j = i + 1; j < ko.length; j++) m = Math.min(m, Math.hypot(ko[i].x - ko[j].x, ko[i].y - ko[j].y)); return { n: ko.length, m }; });
     await bild('ko'); await p.evaluate(() => window.SPEL.fart(1)); console.log(`kön: ${kort.n} i kö, närmast ${kort.m.toFixed(2)} rutor`); if(kort.n >= 2 && kort.m < 0.7) fel.push('kön står för tätt: ' + kort.m.toFixed(2)); }
 
+  // skylten för nästa gym följer zoomen och ligger aldrig på golvet: gym 1 → 2, 4 → 5 och 8 → 9, i alla zoomnivåer (fix)
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => window.SPEL.S().lokal); let provat = 0;
+    for(const lokal of [0, 3, 7]){
+      const steg = await p.evaluate((l) => { window.SPEL.S().lokal = l; window.SPEL.zoom(null); return window.SPEL.zoomSteg(); }, lokal);
+      for(const z of [null, ...steg]){
+        const r = await p.evaluate(async (z) => { if(z != null) window.SPEL.zoom(z); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const R = window.SPEL.R(); return { s: R.skyltNasta, g: window.SPEL.gymRuta(), z: R.zoom }; }, z);
+        if(z == null && lokal !== 0) await bild('nasta-gym-' + (lokal + 1));
+        if(!r.s){ fel.push(`ingen skylt för nästa gym (gym ${lokal + 1}, zoom ${r.z})`); continue; }
+        provat++;
+        const over = r.s.x < r.g.x1 && r.s.x + r.s.w > r.g.x0 && r.s.y < r.g.y1 && r.s.y + r.s.h > r.g.y0;
+        if(over) fel.push(`skylten för nästa gym ligger på gymmet (gym ${lokal + 1}, zoom ${r.z}): ${JSON.stringify(r)}`);
+      }
+    }
+    console.log(`skylten för nästa gym: ${provat} lägen provade`);
+    await p.evaluate((l) => { window.SPEL.S().lokal = l; window.SPEL.zoom(null); }, fore); }
+
   // en sal utan lärare: skylten «Stängd – Anställ en yogalärare», och ett tryck öppnar Personal vid yogaläraren (m16)
   { if((await S()).modal) await stang();
     const plats = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); s.personal.yoga = 0; R.pers = R.pers.filter(x => x.roll !== 'yoga'); const pl = window.SPEL.forstaPlats('yoga'); if(!pl) return null;

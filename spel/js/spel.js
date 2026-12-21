@@ -524,18 +524,9 @@ function ritaVarld(){
   // träd och cykelställ ute
   for(const [tx, ty, v] of [[1, 3, 0], [2, 9, 1], [0, 15, 2], [22, 4, 1], [21, 11, 0], [22, 18, 3], [1, 20, 1], [10, 0, 2], [16, 1, 0]]){ const t = G.trad(v); if(tx >= IX - 1 && tx < IX + IC() + 1 && ty >= IY - 3 && ty <= IY + IR() + 1) continue; rit(t, tx * TS - R.cam.x - 8, ty * TS - R.cam.y - 30); }
   rit(G.cykelstall(), (DX() + 1.2) * TS - R.cam.x, (TROTT - 1) * TS - R.cam.y + 4);
-  // nästa gym: streckad markering på gräset och en skylt, så att spelaren ser vart gymmet växer
-  const nx = LOKALER[S.lokal + 1]; let skyltNasta = null;   // skylten ritas sist, ovanpå folket
-  if(nx){ const ex = (IX + nx.c) * TS - R.cam.x, ey = (IY + nx.r) * TS - R.cam.y, streck = (x0_, y0_, x1_, y1_) => { const n = Math.max(1, Math.round(Math.hypot(x1_ - x0_, y1_ - y0_) / 12));
-      for(let i = 0; i < n; i += 2){ const a0 = i / n, a1 = Math.min(1, (i + 1) / n); g.fillRect(r2(x0_ + (x1_ - x0_) * a0) - 1, r2(y0_ + (y1_ - y0_) * a0) - 1, Math.max(2, r2((x1_ - x0_) * (a1 - a0))) , Math.max(2, r2((y1_ - y0_) * (a1 - a0)))); } };
-    g.fillStyle = 'rgba(255,248,236,.75)';
-    if(nx.c > IC()){ streck(bx + bw + 16, by - 64, ex + 16, by - 64); streck(ex + 16, by - 64, ex + 16, ey); }
-    if(nx.r > IR()){ streck(bx - 16, ey + 16, ex + 16, ey + 16); }
-    const kx = Math.min(ex, bx + bw + 16 + (ex - bx - bw) / 2), ky = nx.r > IR() ? ey - 4 : by + bh / 2;
-    if(nx.c > IC() || nx.r > IR()){ const t = L(['Gym {0}: {1}', 'Gym {0}: {1}'], S.lokal + 2, L(nx.namn)), tw = textBredd(t, 12, true) + 16, sx_ = r2(Math.min(W - tw - 6, Math.max(6, nx.r > IR() ? (ex + 16) * Z - tw : kx * Z - tw / 2))), sy_ = r2((nx.r > IR() ? ey + 24 : by + bh / 2) * Z);   // under golvet, höger, så den inte täcker maskinerna; ritas i skärmens skala
-      skyltNasta = () => { lapp(sx_, sy_, tw, 26, { nal: '#e8643c' }); txt(t, sx_ + tw / 2, sy_ + 13, { size: 12, bold: 1, align: 'center' });
-        yta('nastaGym', sx_, sy_, tw, 26, () => oppna('gymstege')); }; }
-  }
+  // nästa gym: streckad markering på gräset och en skylt, så att spelaren ser vart gymmet växer. Båda ritas i skärmens skala
+  // efter världen (strecken 2 punkter breda i alla zoomnivåer), och skylten står alltid under gymmet, utanför golvet.
+  const skyltNasta = nastaGymSkylt();
   // pölar
   for(const p of S.pol) rit(G.pol(), sx(p.x) + 0, sy(p.y) + 12);
   // allt som står på golvet + människor, sorterat på djup
@@ -557,7 +548,34 @@ function ritaVarld(){
   for(const s of S.saker) if(s.id === 'bastu' && R.folk.some(f => f.sak === s && f.dold)){ g.fillStyle = 'rgba(255,248,236,.7)'; const t = (R.t * 0.8) % 1; for(let i = 0; i < 3; i++){ const yy = sy(s.y) - 60 - ((t + i / 3) % 1) * 22; g.fillRect(sx(s.x) + 14 + i * 12, Math.round(yy / 2) * 2, 4, 4); } }
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   ritaStangdaSalar();
+  R.skyltNasta = null;
   if(skyltNasta && S.guide.klar) skyltNasta();
+}
+// Nästa gym (fix): strecken där väggarna kommer att stå och skylten «Gym 9: Sporthallen». Allt räknas från världen till
+// skärmen med zoomen (zsx/zsy). Skylten ligger under gymmets nedre vägg (eller på den nedre streckade linjen när gymmet
+// växer nedåt), till höger om gången från dörren, så att den aldrig täcker golvet eller maskinerna, inte ens när nästa gym
+// bara är en kolumn bredare (gym 8 → 9).
+function nastaGymSkylt(){
+  const nx = LOKALER[S.lokal + 1]; if(!nx || (nx.c <= IC() && nx.r <= IR())) return null;
+  const Z = R.zoom, v = 16 / TS;   // väggens tjocklek i rutor
+  const streck = (ax, ay, bx_, by_) => {   // världens rutor → skärmen, 12 punkter långa streck och 2 punkter breda
+    const x0 = zsx(ax), y0 = zsy(ay), x1 = zsx(bx_), y1 = zsy(by_), n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 12));
+    for(let i = 0; i < n; i += 2){ const a0 = i / n, a1 = Math.min(1, (i + 1) / n);
+      g.fillRect(r2(x0 + (x1 - x0) * a0) - 1, r2(y0 + (y1 - y0) * a0) - 1, Math.max(2, r2((x1 - x0) * (a1 - a0))), Math.max(2, r2((y1 - y0) * (a1 - a0)))); } };
+  const hoger = IX + nx.c + v, nere = IY + Math.max(IR(), nx.r) + v, topp = IY - 2;
+  return () => {
+    g.fillStyle = 'rgba(255,248,236,.75)';
+    if(nx.c > IC()){ streck(IX + IC() + v, topp, hoger, topp); streck(hoger, topp, hoger, IY + nx.r); }
+    if(nx.r > IR()) streck(IX - v, IY + nx.r + v, hoger, IY + nx.r + v);
+    const t = L(['Gym {0}: {1}', 'Gym {0}: {1}'], S.lokal + 2, L(nx.namn)), tw = r2(textBredd(t, 12, true) + 16), th = 26;
+    // under golvet: på den nedre streckade linjen om gymmet växer nedåt, annars strax under nedre väggen
+    const y = r2(nx.r > IR() ? zsy(nere) - th / 2 + 2 : zsy(IY + IR() + v) + 8);
+    // högerkanten vid nästa gyms högra vägg, men aldrig över gången från dörren
+    const gang = zsx(DX() + 1) + 6, x = r2(Math.max(gang, Math.min(W - tw - 6, zsx(hoger) - tw)));
+    R.skyltNasta = { x, y, w: tw, h: th };
+    lapp(x, y, tw, th, { nal: '#e8643c' }); txt(t, x + tw / 2, y + 13, { size: 12, bold: 1, align: 'center' });
+    yta('nastaGym', x, y, tw, th, () => oppna('gymstege'));
+  };
 }
 // en sal utan sin lärare är stängd: skylten säger vem som behövs, och ett tryck öppnar Personal vid den rollen (m16)
 const salUtanLarare = (s) => { const d = SAKER[s.id]; return d.larare && !R.pers.some(p => p.roll === d.larare && p.omrade === s); };
@@ -1573,6 +1591,7 @@ async function hamtaVanner(){ try { R.vlista = await PL.vanner.lista(); } catch 
 window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), S: () => S, R: () => R, T: R,
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla,
+  gymRuta: () => ({ x0: zsx(IX) - 16 * R.zoom, x1: zsx(IX + IC()) + 16 * R.zoom, y0: zsy(IY) - 64 * R.zoom, y1: zsy(IY + IR()) + 16 * R.zoom }),
   zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
