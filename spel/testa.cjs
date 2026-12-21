@@ -29,21 +29,16 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   const steg = (i) => vanta(new Function(`return window.SPEL.S().guide.steg >= ${i}`), 'guidesteg ' + i);
 
   // ---- guiden som ny spelare ----
-  await p.waitForTimeout(800); await bild('guide-0-valkommen');
+  await p.waitForTimeout(800); await bild('guide-0-bygg');
   await p.mouse.click(195, 300); console.log('tryck utanför under guiden:', (await S()).steg === 0 ? 'ignorerat ✓' : 'FEL');
-  await tryck(/^guideNasta$/); await steg(1); await bild('guide-1-bygg');
-  await tryck(/^bygg$/); await steg(2); await bild('guide-2-reception');
-  await tryck(/^kort-reception$/); await steg(3); await bild('guide-3-placera');
-  await tryck(/^placera-ok$/); await steg(4);
-  await vanta(() => window.SPEL.kn().some(k => k.id === 'medlem-in'), 'medlem vid disken', 60000); await bild('guide-4-medlem');
-  await tryck(/^medlem-in$/); await steg(5); await bild('guide-5-tranar');
-  await p.evaluate(() => window.SPEL.fart(4));
-  await vanta(() => window.SPEL.S().guide.steg >= 6, 'passet klart', 60000);
-  await p.evaluate(() => window.SPEL.fart(1)); await bild('guide-6-lopband');
-  await tryck(/^sak-lopband-trasig$/); await steg(7); await bild('guide-7-laga');
-  await tryck(/^laga$/); await steg(8); await bild('guide-8-mal');
-  await tryck(/^mal$/); await steg(9); await bild('guide-9-klart');
-  await tryck(/^guideNasta$/); await vanta(() => window.SPEL.S().guide.klar, 'guiden klar');
+  await tryck(/^bygg$/); await steg(1); await bild('guide-1-reception');
+  await tryck(/^kort-reception$/); await steg(2); await bild('guide-2-placera');
+  await tryck(/^placera-ok$/); await steg(3);
+  await vanta(() => window.SPEL.kn().some(k => k.id === 'medlem-in'), 'medlem vid disken', 60000); await bild('guide-3-medlem');
+  await tryck(/^medlem-in$/); await steg(4); await bild('guide-4-lopband');
+  await tryck(/^sak-lopband-trasig$/); await bild('guide-4b-laga');
+  await tryck(/^laga$/); await steg(5); await bild('guide-5-mal');
+  await tryck(/^mal$/); await vanta(() => window.SPEL.S().guide.klar, 'guiden klar'); await bild('guide-klar');
   console.log('efter guiden', JSON.stringify(await S()));
   const stang = async () => { const ids = (await kn()).map(k => k.id); if(ids.includes('notisJa')) await tryck(/^notisJa$/); if(ids.includes('belonOk')) await tryck(/^belonOk$/); else if(ids.includes('stang')) await tryck(/^stang$/); else if(ids.includes('offHamta')) await tryck(/^offHamta$/); else await p.evaluate(() => window.SPEL.stang()); };
   if((await S()).modal){ await bild('efter-guiden-modal'); await stang(); }

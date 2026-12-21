@@ -173,7 +173,7 @@ function valjOnskan(f){
   const lediga = typer.filter(t => U[t].some(s => ledigPlats(s) >= 0));
   const lista = lediga.length && Math.random() < 0.8 ? lediga : typer;
   f.onskan = lista[Math.floor(Math.random() * lista.length)];
-  if(S.guide.steg === 5 && har('bank')) f.onskan = 'bank';
+  if(!S.guide.klar && S.guide.steg <= 4 && har('bank')) f.onskan = 'bank';
   return true;
 }
 function sokPlats(f){
@@ -230,7 +230,7 @@ function blippaIn(f){
   S.inTotal++; f.m.b++; dagRakna();
   if(S.utm && S.utm.typ === 'in' && !S.utm.klar){ S.utm.har++; }
   f.ts = 'inne';
-  if(R.guideMedlem === f && S.guide.steg === 4) guideNasta();
+  if(!S.guide.klar && S.guide.steg === 3) guideNasta();
   tillTraning(f);
 }
 function dagRakna(){ if(S.idagDag !== idag()){ S.idagDag = idag(); S.idagIn = 0; } S.idagIn++; R.serverPing = true; }
@@ -247,7 +247,6 @@ function passKlart(f){
   if(s.smuts >= 6){ s.smuts = 0; const t = tillgang(s); if(t.length){ const [px, py] = t[Math.floor(Math.random() * t.length)]; if(!S.pol.some(p => p.x === px && p.y === py) && S.pol.length < 6) S.pol.push({ x: px, y: py }); } }
   if(S.utm && S.utm.typ === d.typ && !S.utm.klar) S.utm.har++;
   f.ptBonus = false;
-  if(S.guide.steg === 5 && R.guideMedlem === f) guideNasta();
   f.sak = null; f.plats = -1;
   efterPass(f);
 }
@@ -401,7 +400,7 @@ function malFramsteg(m){
 }
 const malNamn = (m) => L(m.namn, m.arg ? fmt(m.arg) : '');
 function kollaMal(){
-  if(R.modal || !S.guide.klar && S.guide.steg < 9) return;
+  if(R.modal || !S.guide.klar) return;
   const m = malNr(S.mal);
   if(!malKlart(m)) return;
   const fore = niva();
@@ -500,7 +499,7 @@ function ritaVarld(){
     if(nx.c > IC()){ streck(bx + bw + 16, by - 64, ex + 16, by - 64); streck(ex + 16, by - 64, ex + 16, ey); }
     if(nx.r > IR()){ streck(bx - 16, ey + 16, ex + 16, ey + 16); }
     const kx = Math.min(ex, bx + bw + 16 + (ex - bx - bw) / 2), ky = nx.r > IR() ? ey - 4 : by + bh / 2;
-    if(nx.c > IC() || nx.r > IR()){ const t = L(['Gym {0}: {1}', 'Gym {0}: {1}'], S.lokal + 2, L(nx.namn)), tw = textBredd(t, 12, true) + 16, sx_ = r2(Math.min(W - tw - 6, Math.max(6, kx - tw / 2))), sy_ = r2(nx.c > IC() ? by + bh / 2 : ey + 20);
+    if(nx.c > IC() || nx.r > IR()){ const t = L(['Gym {0}: {1}', 'Gym {0}: {1}'], S.lokal + 2, L(nx.namn)), tw = textBredd(t, 12, true) + 16, sx_ = r2(Math.min(W - tw - 6, Math.max(6, nx.r > IR() ? ex + 16 - tw : kx - tw / 2))), sy_ = r2(nx.r > IR() ? ey + 24 : by + bh / 2);   // under golvet, höger, så den inte täcker maskinerna
       skyltNasta = () => { lapp(sx_, sy_, tw, 26, { nal: '#e8643c' }); txt(t, sx_ + tw / 2, sy_ + 13, { size: 12, bold: 1, align: 'center' });
         yta('nastaGym', sx_, sy_, tw, 26, () => oppna('gymstege')); }; }
   }
@@ -514,7 +513,7 @@ function ritaVarld(){
   for(const p of R.pers) lista.push({ k: p.ts === 'disk' ? p.y - 0.3 : p.y, f: () => ritaPers(p) });
   if(R.place) lista.push({ k: 999, f: ritaSpoke });
   lista.sort((a, b) => a.k - b.k).forEach(o => o.f());
-  if(skyltNasta) skyltNasta();
+  if(skyltNasta && S.guide.klar) skyltNasta();
   // bastuånga
   for(const s of S.saker) if(s.id === 'bastu' && R.folk.some(f => f.sak === s && f.dold)){ g.fillStyle = 'rgba(255,248,236,.7)'; const t = (R.t * 0.8) % 1; for(let i = 0; i < 3; i++){ const yy = sy(s.y) - 60 - ((t + i / 3) % 1) * 22; g.fillRect(sx(s.x) + 14 + i * 12, Math.round(yy / 2) * 2, 4, 4); } }
 }
@@ -726,12 +725,11 @@ function varldsYtor(){
 // ---------- modalerna ----------
 function oppna(typ, data = {}){
   R.modal = { typ, ...data }; R.scroll = 0; ljud('klick');
-  if(typ === 'bygg'){ if(S.guide.steg === 1) { R.flik = 'service'; guideNasta(); } }
+  if(typ === 'bygg'){ if(!S.guide.klar && S.guide.steg === 0) { R.flik = 'service'; guideNasta(); } }
   if(typ === 'butik'){ PL.h('butik_oppnad'); }
-  if(typ === 'sak' && S.guide.steg === 6 && data.s && data.s.trasig) guideNasta();
-  if(typ === 'mal' && S.guide.steg === 8) guideNasta();
+  if(typ === 'mal' && !S.guide.klar && S.guide.steg === 5) guideKlar(true);
 }
-function stang(){ R.modal = null; ljud('klick'); if(S.guide.steg === 9) guideKlar(); }
+function stang(){ R.modal = null; ljud('klick'); }
 function modalRam(titel, o = {}){
   const x = 8, y = ST + 54, w = W - 16, h = H - y - SB - 10;
   g.fillStyle = 'rgba(42,28,30,.55)'; g.fillRect(0, 0, W, H);
@@ -904,7 +902,7 @@ const MODAL = {
     let y = r.y + 168;
     if(s.trasig){
       stycke(L(['The old treadmill is broken. Fix it so members can run on it.', 'Det gamla löpbandet är trasigt. Laga det så att medlemmarna kan springa på det.']), bx + 4, y, bw - 8, { size: 14, farg: '#3e2418' });
-      knapp('laga', bx + bw / 2 - 90, y + 50, 180, 52, L(['Fix · {0}', 'Laga · {0}'], 40), () => { if(S.mynt < 40) S.mynt = 40; S.mynt -= 40; s.trasig = 0; ljud('bygg'); popText(s.x + 0.5, s.y, L(['Fixed!', 'Lagat!']), '#a8ece0'); stang(); if(S.guide.steg === 7) guideNasta(); spara(); }, { farg: 'gron', ik: 'bygg' });
+      knapp('laga', bx + bw / 2 - 90, y + 50, 180, 52, L(['Fix · {0}', 'Laga · {0}'], 40), () => { if(S.mynt < 40) S.mynt = 40; S.mynt -= 40; s.trasig = 0; ljud('bygg'); popText(s.x + 0.5, s.y, L(['Fixed!', 'Lagat!']), '#a8ece0'); stang(); if(!S.guide.klar && S.guide.steg === 4) guideNasta(); spara(); }, { farg: 'gron', ik: 'bygg' });
       return;
     }
     if(d.ink){
@@ -1008,7 +1006,7 @@ const MODAL = {
         ['ljudknapp', L(['Sound: {0}', 'Ljud: {0}'], I.effekter ? L(['On', 'På']) : L(['Off', 'Av'])), () => sattLjud('effekter', !I.effekter), I.effekter ? 'gron' : 'gra', 'ljud']);
     rad(['notiser', L(['Notifications: {0}', 'Notiser: {0}'], PL.notisPa() ? L(['On', 'På']) : L(['Off', 'Av'])), () => PL.satNotis(!PL.notisPa()), PL.notisPa() ? 'gron' : 'gra', 'notis'],
         ['sprak', langName(), () => oppna('sprak'), 'turk', 'sprak']);
-    rad(['guidenIgen', L(['Guide', 'Guiden']), () => { S.guide = { steg: 0, klar: false }; R.modal = null; R.guideOmstart = true; }, 'tra', 'guide'], ['kompisMeny', L(['Friends', 'Kompisar']), () => oppna('kompisar'), 'lila', 'kompis']);
+    rad(['guidenIgen', L(['Guide', 'Guiden']), () => { S.guide = { steg: 0, klar: false }; R.modal = null; guideHoppaOgiltiga(); }, 'tra', 'guide'], ['kompisMeny', L(['Friends', 'Kompisar']), () => oppna('kompisar'), 'lila', 'kompis']);
     rad(['fler', L(['More games', 'Fler spel']), () => oppna('fler'), 'orange', 'fler'], ['betygsatt', L(['Rate', 'Betygsätt']), () => PL.betygKnapp(), 'gul', 'stjarna']);
     rad(['albumMeny', L(['Members', 'Medlemmar']), () => oppna('album'), 'tra', 'album'], ['integritet', L(['Privacy', 'Integritet']), () => PL.oppna(PL.integritetUrl()), 'tra', 'info']);
     y += 6;
@@ -1118,7 +1116,7 @@ function valjBygg(id){
   if(!p){ toast(L(['No room. Expand the gym or move things.', 'Ingen plats. Bygg ut gymmet eller flytta saker.'])); return; }
   R.place = { id, x: p.x, y: p.y };
   R.modal = null;
-  if(S.guide.steg === 2) guideNasta();
+  if(!S.guide.klar && S.guide.steg === 1) guideNasta();
   // kameran till platsen
   R.cam.x = (p.x + d.w / 2) * TS - W / 2; R.cam.y = (p.y + d.h / 2) * TS - H / 2; klampKamera();
 }
@@ -1136,7 +1134,7 @@ function placera(){
   }
   ljud('bygg'); R.fyrverk.push({ t: 0, x: P.x, y: P.y, liten: 1 });
   R.place = null; OCC = occ();
-  if(S.guide.steg === 3) guideNasta();
+  if(!S.guide.klar && S.guide.steg === 2) guideNasta();
   spara();
 }
 const saljPris = (s) => Math.round((SAKER[s.id].pris || 0) * 0.5 * (s.n || 1));
@@ -1161,26 +1159,27 @@ function byggUt(){
 
 // ---------- guiden ----------
 // Spelaren gör för att komma framåt: varje steg som pekar på en knapp går vidare först när knappen trycks.
-const GUIDE = [
-  { mal: null, text: ['You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!', 'Du har tagit över Pump Club, ett litet källargym. Det finns 10 gym att arbeta dig upp genom – ända till stadsarenan!'] },
-  { mal: 'bygg', text: ['Members need somewhere to check in. Tap Build.', 'Medlemmarna behöver någonstans att blippa in. Tryck på Bygg.'] },
-  { mal: 'kort-reception', text: ['Choose the reception. The first one is free.', 'Välj receptionen. Den första är gratis.'] },
-  { mal: 'placera-ok', text: ['Tap the floor to move it. Then tap Place here.', 'Tryck på golvet för att flytta den. Tryck sedan på Ställ här.'] },
-  { mal: 'medlem-in', text: ['A member is at the desk! Tap them to check them in.', 'En medlem står vid disken! Tryck på hen för att blippa in.'] },
-  { mal: null, vanta: true, text: ['They head to the bench press, train and pay. Every session makes members a little stronger.', 'Hen går till bänkpressen, tränar och betalar. Varje pass gör medlemmarna lite starkare.'] },
-  { mal: 'sak-lopband-trasig', text: ['The old treadmill is broken. Tap it.', 'Det gamla löpbandet är trasigt. Tryck på det.'] },
-  { mal: 'laga', text: ['Tap Fix.', 'Tryck på Laga.'] },
+const GUIDE = [   // sex steg (regel 1c: 3–6 steg, spelaren gör något i varje), texterna finns på alla språk
+  { mal: 'bygg', text: [['You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!', 'Du har tagit över Pump Club, ett litet källargym. Det finns 10 gym att arbeta dig upp genom – ända till stadsarenan!'], ['Members need somewhere to check in. Tap Build.', 'Medlemmarna behöver någonstans att blippa in. Tryck på Bygg.']], galler: () => !antal('reception') },
+  { mal: 'kort-reception', text: ['Choose the reception. The first one is free.', 'Välj receptionen. Den första är gratis.'], galler: () => !antal('reception') },
+  { mal: 'placera-ok', text: ['Tap the floor to move it. Then tap Place here.', 'Tryck på golvet för att flytta den. Tryck sedan på Ställ här.'], galler: () => !antal('reception') },
+  { mal: 'medlem-in', text: ['A member is at the desk! Tap them to check them in.', 'En medlem står vid disken! Tryck på hen för att blippa in.'], galler: () => !S.personal.rec },
+  { mal: () => R.modal && R.modal.typ === 'sak' ? 'laga' : 'sak-lopband-trasig', text: () => R.modal && R.modal.typ === 'sak' ? ['Tap Fix.', 'Tryck på Laga.'] : ['The old treadmill is broken. Tap it.', 'Det gamla löpbandet är trasigt. Tryck på det.'], galler: () => S.saker.some(s => s.trasig) },
   { mal: 'mal', text: ['Your goal is always pinned at the top. Tap it.', 'Ditt mål sitter alltid uppnålat överst. Tryck på det.'] },
-  { mal: null, text: ['Reach goals to level up and unlock yoga, saunas, Hyrox and more. Have fun!', 'Klara målen för att gå upp i nivå och låsa upp yoga, bastu, Hyrox och mycket mer. Lycka till!'] },
 ];
+const malId = (st) => typeof st.mal === 'function' ? st.mal() : st.mal;
+const guideText = (st) => { const t = typeof st.text === 'function' ? st.text() : st.text; return Array.isArray(t[0]) ? t.map(x => L(x)).join(' ') : L(t); };
+// hoppa över steg som inte går att göra (guiden startad igen från menyn i ett gym som kommit en bit)
+function guideHoppaOgiltiga(){ while(S.guide.steg < GUIDE.length && GUIDE[S.guide.steg].galler && !GUIDE[S.guide.steg].galler()) S.guide.steg++; if(S.guide.steg >= GUIDE.length) guideKlar(); }
 function guideNasta(){
   if(S.guide.klar) return;
   S.guide.steg++; ljud('pling');
   PL.h('guide_steg', { plats: 's' + S.guide.steg });
+  guideHoppaOgiltiga();
   if(S.guide.steg >= GUIDE.length) guideKlar();
   spara();
 }
-function guideKlar(){ if(S.guide.klar) return; S.guide.klar = true; S.guide.steg = GUIDE.length; PL.h('intro_klar'); R.modal = null; spara(); }
+function guideKlar(behall){ if(S.guide.klar) return; S.guide.klar = true; S.guide.steg = GUIDE.length; PL.h('intro_klar'); if(!behall) R.modal = null; spara(); }
 function guideHoppa(){
   // det guiden skulle ha gett: receptionen på plats och det trasiga löpbandet kvar som första mål
   if(!antal('reception')){ const p = forstaPlats('reception'); if(p){ S.saker.push({ u: S.nid++, id: 'reception', x: p.x, y: p.y, n: 1 }); OCC = occ(); } }
@@ -1190,21 +1189,18 @@ function guideAktiv(){ return !S.guide.klar && S.guide.steg < GUIDE.length; }
 function ritaGuide(){
   if(!guideAktiv()) return;
   const st = GUIDE[S.guide.steg];
-  const mal = st.mal ? R.kn.find(k => k.id === st.mal) : null;
+  const mal = R.kn.find(k => k.id === malId(st)) || null;
   // nedtonat runt målet
   g.fillStyle = 'rgba(42,28,30,.5)';
   if(mal){ g.fillRect(0, 0, W, mal.y - 4); g.fillRect(0, mal.y + mal.h + 4, W, H); g.fillRect(0, mal.y - 4, mal.x - 4, mal.h + 8); g.fillRect(mal.x + mal.w + 4, mal.y - 4, W, mal.h + 8);
     const p = Math.sin(R.t * 6) > 0 ? 2 : 0; g.strokeStyle = '#f6d050'; g.lineWidth = 4; g.strokeRect(mal.x - 4 - p, mal.y - 4 - p, mal.w + 8 + p * 2, mal.h + 8 + p * 2);
     const ovan = mal.y > H / 2; (ovan ? ritNed : rit)(G.ikon('pil'), r2(mal.x + mal.w / 2 - 16), ovan ? mal.y - 40 - p * 2 : mal.y + mal.h + 6 + p * 2); }
-  else if(!st.vanta) g.fillRect(0, 0, W, H);
   // pratlapp med tränaren
-  const bh = Math.max(128, 84 + rader(L(st.text), W - 120, 14).length * 18), by = mal && mal.y < H * 0.55 ? H - SB - 132 - bh : ST + 110;   // rutan växer med texten
+  const bh = Math.max(128, 84 + rader(guideText(st), W - 120, 14).length * 18), by = mal && mal.y < H * 0.55 ? H - SB - 132 - bh : ST + 110;   // rutan växer med texten
   lapp(12, by, W - 24, bh, { nal: '#e8604c' });
   rit(G.figur({ hud: 2, har: 2, frisyr: 4, troja: 4, byxa: 0, linne: 0, flicka: 1, sko: 1 }, 1, 'coach', Math.floor(R.t * 5), false, 'pt'), 18, by + 30);
-  stycke(L(st.text), 86, by + 26, W - 120, { size: 14, lh: 18 });
-  if(!st.mal && !st.vanta) knapp('guideNasta', W - 132, by + bh - 50, 108, 40, L(['Next', 'Nästa']), guideNasta, { farg: 'gron', size: 15 });
-  if(st.vanta) knapp('guideNasta', W - 132, by + bh - 50, 108, 40, L(['Next', 'Nästa']), guideNasta, { farg: 'tra', size: 14 });
-  knapp('guideHoppa', 22, by + bh - 48, 96, 36, L(['Skip', 'Hoppa över']), guideHoppa, { farg: 'gra', size: 12, platt: 1 });
+  stycke(guideText(st), 86, by + 26, W - 120, { size: 14, lh: 18 });
+  knapp('guideHoppa', 22, by + bh - 48, Math.max(96, textBredd(L(['Skip', 'Hoppa över']), 12, true) + 28), 36, L(['Skip', 'Hoppa över']), guideHoppa, { farg: 'gra', size: 12, platt: 1 });
 }
 
 // ---------- placeringsläget ----------
@@ -1216,7 +1212,7 @@ function ritaPlacering(){
   txt(L(['Tap the floor to move it.', 'Tryck på golvet för att flytta.']), 24, y + 44, { size: 13 });
   const ok = kanStalla(P.id, P.x, P.y, P.flytt);
   knapp('placera-ok', W - 170, y + 56, 150, 44, L(['Place here', 'Ställ här']), placera, { farg: ok ? 'gron' : 'gra', ik: 'bock', size: 14 });
-  if(S.guide.klar || S.guide.steg !== 3) knapp('placera-avbryt', 22, y + 56, 120, 44, L(['Cancel', 'Avbryt']), () => { R.place = null; }, { farg: 'rod', size: 14 });
+  if(S.guide.klar || S.guide.steg !== 2) knapp('placera-avbryt', 22, y + 56, 120, 44, L(['Cancel', 'Avbryt']), () => { R.place = null; }, { farg: 'rod', size: 14 });
 }
 
 // ---------- effekter ----------
@@ -1249,11 +1245,11 @@ function uppdatera(dt){
   const stationer = S.saker.filter(s => SAKER[s.id].typ && !s.trasig).reduce((a, s) => a + platser(s).length, 0);
   const inneNu = R.folk.filter(f => f.ts !== 'ut' && f.ts !== 'borta').length;
   const tak = 1 + Math.ceil(stationer * 1.2);
-  if(recFinns && S.guide.steg >= 4){
+  if(recFinns && S.guide.steg >= 3){
     R.spawn -= dt;
-    const guideVantar = !S.guide.klar && S.guide.steg <= 5;
+    const guideVantar = !S.guide.klar && S.guide.steg <= 3;
     if(R.spawn <= 0 && inneNu < tak && !(guideVantar && R.folk.length >= 1)){
-      const f = spawna(); if(S.guide.steg === 4 && !R.guideMedlem) R.guideMedlem = f;
+      const f = spawna(); if(S.guide.steg === 3 && !R.guideMedlem) R.guideMedlem = f;
       const bas = Math.max(1.1, 8.5 / (1 + stationer * 0.4));
       R.spawn = bas / (0.6 + R.betyg * 0.2) / (S.turbo > Date.now() ? 1.6 : 1) * (0.7 + Math.random() * 0.6);
     }
@@ -1310,13 +1306,13 @@ function traff(x, y){
 function tryck(x, y){
   // i guiden: bara målet, «Nästa» och «Hoppa över» tar emot tryck
   if(guideAktiv()){
-    const st = GUIDE[S.guide.steg];
-    const malK = st.mal && R.kn.find(k => k.id === st.mal && x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h);
+    const st = GUIDE[S.guide.steg], id = malId(st);
+    const malK = R.kn.find(k => k.id === id && x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h);
     if(malK){ if(malK.f) malK.f(); return; }
     const k = traff(x, y);
-    if(k && (k.id === 'guideNasta' || k.id === 'guideHoppa')){ if(k.f) k.f(); return; }
-    if(st.mal === 'placera-ok' && R.place && y < H - SB - 130){ flyttaSpoke(x, y); return; }
-    return;
+    if(k && k.id === 'guideHoppa'){ if(k.f) k.f(); return; }
+    if(id === 'placera-ok' && R.place && y < H - SB - 130){ flyttaSpoke(x, y); return; }
+    if(R.kn.some(k => k.id === id)) return;   // målet syns: bara det tar emot tryck. Syns det inte (en ruta är i vägen) går trycket fram, så att ingen fastnar.
   }
   const k = traff(x, y);
   if(R.place && (!k || k.id === 'modal-bakom' || k.id.startsWith('sak-') || k.id === 'pol' || k.id === 'medlem-in')){ if(y < H - SB - 130) flyttaSpoke(x, y); return; }
