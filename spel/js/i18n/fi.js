@@ -74,7 +74,6 @@ export default {
   "Come back tomorrow for the next gift!": "Tule huomenna takaisin seuraavaa lahjaa varten!",
   "Menu": "Valikko",
   "Music: {0}": "Musiikki: {0}",
-  "on": "päällä",
   "Sound: {0}": "Ääni: {0}",
   "Notifications: {0}": "Ilmoitukset: {0}",
   "Guide": "Opas",
@@ -298,5 +297,7 @@ export default {
   "The morning session is starting – {0} members are waiting at the door.": "Aamutunti alkaa – {0} jäsentä odottaa ovella.",
   "Your daily gift is waiting at {0}. Keep the streak going!": "Päivän lahjasi odottaa salilla {0}. Pidä putki yllä!",
   "Your members miss you! The treadmills are waiting at {0}.": "Jäsenesi kaipaavat sinua! Juoksumatot odottavat salilla {0}.",
-  "A week without the gym? Your members got a bit weaker. Come back to {0}!": "Viikko ilman salia? Jäsenesi ovat heikentyneet hieman. Palaa saliin {0}!"
+  "A week without the gym? Your members got a bit weaker. Come back to {0}!": "Viikko ilman salia? Jäsenesi ovat heikentyneet hieman. Palaa saliin {0}!",
+  "On": "Päällä",
+  "Off": "Pois"
 };

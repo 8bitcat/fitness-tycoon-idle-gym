@@ -74,7 +74,6 @@ export default {
   "Come back tomorrow for the next gift!": "Kom morgen terug voor het volgende cadeau!",
   "Menu": "Menu",
   "Music: {0}": "Muziek: {0}",
-  "on": "aan",
   "Sound: {0}": "Geluid: {0}",
   "Notifications: {0}": "Meldingen: {0}",
   "Guide": "Uitleg",
@@ -298,5 +297,7 @@ export default {
   "The morning session is starting – {0} members are waiting at the door.": "De ochtendles begint – {0} leden staan bij de deur te wachten.",
   "Your daily gift is waiting at {0}. Keep the streak going!": "Je dagelijkse cadeau ligt klaar bij {0}. Hou de reeks vol!",
   "Your members miss you! The treadmills are waiting at {0}.": "Je leden missen je! De loopbanden wachten bij {0}.",
-  "A week without the gym? Your members got a bit weaker. Come back to {0}!": "Een week zonder gym? Je leden zijn iets zwakker geworden. Kom terug naar {0}!"
+  "A week without the gym? Your members got a bit weaker. Come back to {0}!": "Een week zonder gym? Je leden zijn iets zwakker geworden. Kom terug naar {0}!",
+  "On": "Aan",
+  "Off": "Uit"
 };
