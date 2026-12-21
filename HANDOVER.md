@@ -22,6 +22,9 @@
   (utan MSYS_NO_PATHCONV gör Git Bash om /mnt-sökvägen).
 - Den delade ASC-nyckeln slår i Apples timgräns (429) när flera sessioner kör samtidigt. asc-app.mjs väntar nu 120 s × 30.
 
+## GitHub
+- Publikt repo 8bitcat/fitness-tycoon-idle-gym, Pages på master. Support- och integritetssidorna ligger i spel/. Pusha med 8bitcat-token (`GH_TOKEN=$(gh auth token -u 8bitcat)`), byt inte aktivt gh-konto.
+
 ## Kvar att städa
 - En kommentar i `ios-linux/asc-xtool.mjs:74` nämner fortfarande Museum Tycoon (påverkar inget).
 - Spelets butikstext för VIP säger «free personal trainer» (bara i spelet, inte metadata).

@@ -20,3 +20,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21: Varumärken bort (APPLE-FEL 2.3.10): Body Pump → Pump, Hyrox → Hybrid, Spinning → Spin, crossfit ur nyckelorden. Gäller spelet, alla språk och butikstexterna.
 - 2026-12-21: VIP-köpets text i App Store Connect: «free trainer»/«gratis PT» → «personal trainer»/«personlig tränare» (inga prisord). asc-iap.mjs uppdaterar nu befintliga språk med PATCH.
 - 2026-12-21: Likhetskoll mot nio tycoonspel: högst 14 % (Hotel, Hospital), Road Diner 4 %.
+- 2026-12-21: Support- och integritets-URL:en gav 404. Publikt repo 8bitcat/fitness-tycoon-idle-gym med Pages på master (som airport-tycoon m.fl.), båda sidorna svarar 200. Repot genomsökt efter hemligheter först.
