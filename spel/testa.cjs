@@ -58,6 +58,9 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   for(const [id, namn] of [['bygg', 'bygg'], ['personal', 'personal'], ['butik', 'butik'], ['mal', 'mal'], ['gava', 'gava'], ['meny', 'meny']]){
     if(await tryck(new RegExp('^' + id + '$'))){ await bild(namn); await stang(); }
   }
+  // Bygg: flikarna har namn under ikonen och är minst 44 punkter höga; låsta saker visar hur många mål som är kvar (u7)
+  { await tryck(/^bygg$/); const fl = (await kn()).filter(k => /^flik-/.test(k.id)); if(fl.length !== 6 || fl.some(k => k.h < 44)) fel.push('Bygg-flikarna: ' + fl.map(k => k.h).join(','));
+    await tryck(/^flik-ytor$/); await bild('bygg-salar-last'); await tryck(/^flik-fritt$/); await bild('bygg-fritt'); await stang(); }
   for(const typ of ['gymstege', 'album', 'sprak', 'fler', 'kompisar']){ await p.evaluate((t) => window.SPEL.oppna(t), typ); await bild(typ); await stang(); }
 
   // ---- en spelare som kommit en bit: köp, ställ ut och spola ----

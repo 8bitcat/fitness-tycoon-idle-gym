@@ -791,6 +791,13 @@ function ritaModal(){
   // ✕ tar alltid emot trycket först: den registreras sist (traff() letar bakifrån)
   const i = R.kn.findIndex(k => k.id === 'stang'); if(i >= 0) R.kn.push(R.kn.splice(i, 1)[0]);
 }
+// låst sak: nivån som krävs och hur många mål som är kvar dit (tre mål = en nivå), så att låset hänger ihop med målet (u7)
+const malTillNiva = (n) => Math.max(0, n * 3 - S.mal);
+function lastNiva(n, kx, ky){
+  rit(G.ikon('las'), kx + 4, ky - 6); txt(L(['Level {0}', 'Nivå {0}'], n), kx + 40, ky + 10, { size: 13, bold: 1, max: 64 });
+  const k = malTillNiva(n);
+  txt(k === 1 ? L(['1 goal to go', '1 mål kvar']) : L(['{0} goals to go', '{0} mål kvar'], k), kx + 50, ky + 36, { size: 11, bold: 1, farg: '#7c4a2a', align: 'center', max: 100 });
+}
 const MODAL = {
   gymstege(M){
     const r = modalRam(L(['10 gyms to conquer', '10 gym att erövra']));
@@ -823,12 +830,17 @@ const MODAL = {
   },
   bygg(M){
     const r = modalRam(L(['Build', 'Bygg']));
-    // flikar
-    const fw = r2(r.w / KATEGORIER.length);
-    KATEGORIER.forEach(([k, namn, ik], i) => { const ny = Object.keys(S.nyttMarke).some(id => SAKER[id] && SAKER[id].kat === k);
-      knapp('flik-' + k, r.x + i * fw, r.y, fw - 4, 40, '', () => { R.flik = k; R.scroll = 0; }, { farg: R.flik === k ? 'orange' : 'tra', ik, platt: 1, prick: ny }); });
-    txt(L(KATEGORIER.find(k => k[0] === R.flik)[1]), r.x + 2, r.y + 54, { size: 14, bold: 1, farg: '#fff8ec', kant: '#56321e' });
-    const lr = { x: r.x, y: r.y + 66, w: r.w, h: r.h - 66 };
+    // flikar: ikonen och namnet under (u7)
+    const fw = r2(r.w / KATEGORIER.length), fh = 54;
+    KATEGORIER.forEach(([k, namn, ik, kort], i) => { const ny = Object.keys(S.nyttMarke).some(id => SAKER[id] && SAKER[id].kat === k), fx = r.x + i * fw, bw = fw - 4, vald = R.flik === k;
+      knapp('flik-' + k, fx, r.y, bw, fh, '', () => { R.flik = k; R.scroll = 0; }, { farg: vald ? 'orange' : 'tra', platt: 1, prick: ny });
+      const lyft = R.trycker === 'flik-' + k ? 2 : 0;
+      rit(G.ikon(ik), r2(fx + bw / 2 - 16), r.y + 1 + lyft);
+      let t = L(namn); if(kort && textBredd(t, 10, true) > bw - 6) t = L(kort);
+      const sz = textBredd(t, 10, true) > bw - 6 ? 9 : 10;
+      txt(t, fx + bw / 2, r.y + 39 + lyft, { size: sz, bold: 1, farg: '#fff8ec', kant: FARG[vald ? 'orange' : 'tra'][2], align: 'center', max: bw - 4 }); });
+    txt(L(KATEGORIER.find(k => k[0] === R.flik)[1]), r.x + 2, r.y + fh + 14, { size: 14, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+    const lr = { x: r.x, y: r.y + fh + 26, w: r.w, h: r.h - fh - 26 };
     klippStart(lr);
     let y = lr.y + 6 - R.scroll;
     const ids = Object.keys(SAKER).filter(k => SAKER[k].kat === R.flik && k !== 'reception' || (R.flik === 'service' && k === 'reception' && !antal('reception')));
@@ -847,7 +859,7 @@ const MODAL = {
         stycke(L(d.text), bx + bwid + 10, y + 40, lr.w - bwid - 130, { size: 12, lh: 15 });
         if(S.nyttMarke[id]){ g.fillStyle = '#e8604c'; g.fillRect(lr.x + lr.w - 56, y + 4, 44, 16); txt(L(['NEW', 'NY']), lr.x + lr.w - 34, y + 12, { size: 11, bold: 1, farg: '#fff8ec', align: 'center' }); }
         const kx = lr.x + lr.w - 104, ky = y + 34;
-        if(las){ rit(G.ikon('las'), kx + 4, ky); txt(L(['Level {0}', 'Nivå {0}'], d.niva), kx + 40, ky + 16, { size: 13, bold: 1 }); }
+        if(las) lastNiva(d.niva, kx, ky);
         else if(max){ txt(L(['Max {0}', 'Högst {0}'], d.max), kx + 48, ky + 16, { size: 13, bold: 1, align: 'center' }); }
         else knapp('kort-' + id, kx, ky, 94, 40, gratisStaty ? L(['Free', 'Gratis']) : fmt(pris), () => valjBygg(id), { farg: d.dia ? 'turk' : 'gron', ik: gratisStaty ? null : d.dia ? 'diamant' : 'mynt', size: 14, av: !gratisStaty && (d.dia ? S.dia < pris : S.mynt < pris) && id !== 'reception', avFn: () => { toast(L(['Not enough yet – keep training!', 'Inte tillräckligt än – fortsätt träna!'])); if(d.dia) oppna('butik'); } });
       }
@@ -861,7 +873,7 @@ const MODAL = {
         yta('visaStegen', lr.x + 2, y, lr.w - 120, h - 8, () => oppna('gymstege'));
         stycke(L(['{0}×{1} squares instead of {2}×{3}. Room for more machines and members.', '{0}×{1} rutor i stället för {2}×{3}. Plats för fler maskiner och medlemmar.'], nx.c, nx.r, IC(), IR()), lr.x + 14, y + 40, lr.w - 140, { size: 12, lh: 15 });
         const kx = lr.x + lr.w - 104, ky = y + 34;
-        if(las){ rit(G.ikon('las'), kx + 4, ky); txt(L(['Level {0}', 'Nivå {0}'], nx.niva), kx + 40, ky + 16, { size: 13, bold: 1 }); }
+        if(las) lastNiva(nx.niva, kx, ky);
         else knapp('byggut', kx, ky, 94, 40, fmt(nx.pris), byggUt, { farg: 'orange', ik: 'mynt', size: 14, av: S.mynt < nx.pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) }); }
       y += h; }
     klippSlut(lr, y + R.scroll - lr.y);
@@ -881,7 +893,7 @@ const MODAL = {
         stycke(L(d.text), r.x + 84, y + 40, r.w - 200, { size: 12, lh: 15 });
         txt(`${n + (id === 'pt' ? S.gratisPT || 0 : 0)}/${d.max}`, r.x + 84, y + 86, { size: 13, bold: 1, farg: '#3d6cb8' });
         const kx = r.x + r.w - 108, ky = y + 36;
-        if(las){ rit(G.ikon('las'), kx + 4, ky); txt(L(['Level {0}', 'Nivå {0}'], d.niva), kx + 40, ky + 16, { size: 13, bold: 1 }); }
+        if(las) lastNiva(d.niva, kx, ky);
         else if(n >= d.max) txt(L(['Full team', 'Fullt lag']), kx + 50, ky + 16, { size: 13, bold: 1, align: 'center' });
         else knapp('anst-' + id, kx, ky, 98, 40, fmt(pris), () => anstall(id), { farg: 'turk', ik: 'mynt', size: 14, av: S.mynt < pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
       }

@@ -313,5 +313,8 @@ export default {
   "Yes, sell": "Ja, sælg",
   "No": "Nej",
   "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Diamanter rækker til: Turbo x2 for {0}, en møntpose for {1} og en guldhåndvægt for {2}.",
-  "Only now · {0} left": "Kun nu · {0} tilbage"
+  "Only now · {0} left": "Kun nu · {0} tilbage",
+  "Bars": "Stænger",
+  "1 goal to go": "1 mål tilbage",
+  "{0} goals to go": "{0} mål tilbage"
 };

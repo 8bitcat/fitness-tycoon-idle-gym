@@ -32,9 +32,9 @@ export const SAKER = {
   staty: { w: 1, h: 1, niva: 0, dia: 120, trivsel: 6, kat: 'dekor', ikon: 'stjarna', namn: ['Golden dumbbell', 'Guldhantel'], text: ['A golden statue. Looks only.', 'En staty i guld. Bara utseende.'] },
 };
 export const KATEGORIER = [
-  ['maskin', ['Machines', 'Maskiner'], 'lopband'], ['vikter', ['Weights', 'Vikter'], 'hantel'], ['fritt', ['Calisthenics', 'Calisthenics'], 'upp'],
+  ['maskin', ['Machines', 'Maskiner'], 'lopband'], ['vikter', ['Weights', 'Vikter'], 'hantel'], ['fritt', ['Calisthenics', 'Calisthenics'], 'upp', ['Bars', 'Räck']],
   ['ytor', ['Studios', 'Salar'], 'yoga'], ['service', ['Service', 'Service'], 'kassa'], ['dekor', ['Decor', 'Dekor'], 'hjarta'],
-];
+];   // fjärde fältet: ett kortare namn under flikens ikon när hela namnet inte ryms
 // En sak till av samma sort blir dyrare. Uppgraderingen ger nivå 2 och 3.
 export const prisFor = (id, antal) => Math.round((SAKER[id].pris || 0) * Math.pow(1.35, antal) / 10) * 10;
 export const uppPris = (id, niva) => Math.round((SAKER[id].pris || 100) * (niva === 1 ? 2.5 : 8) / 10) * 10;

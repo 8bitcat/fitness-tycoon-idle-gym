@@ -313,5 +313,8 @@ export default {
   "Yes, sell": "Kyllä, myy",
   "No": "Ei",
   "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Timanteilla saa: Turbo x2 hintaan {0}, kolikkopussin hintaan {1} ja kultaisen käsipainon hintaan {2}.",
-  "Only now · {0} left": "Vain nyt · {0} jäljellä"
+  "Only now · {0} left": "Vain nyt · {0} jäljellä",
+  "Bars": "Tangot",
+  "1 goal to go": "1 tavoite jäljellä",
+  "{0} goals to go": "{0} tavoitetta jäljellä"
 };

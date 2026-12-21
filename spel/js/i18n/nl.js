@@ -313,5 +313,8 @@ export default {
   "Yes, sell": "Ja, verkoop",
   "No": "Nee",
   "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Diamanten zijn goed voor: Turbo x2 voor {0}, een muntzak voor {1} en een gouden halter voor {2}.",
-  "Only now · {0} left": "Alleen nu · nog {0}"
+  "Only now · {0} left": "Alleen nu · nog {0}",
+  "Bars": "Stangen",
+  "1 goal to go": "nog 1 doel",
+  "{0} goals to go": "nog {0} doelen"
 };

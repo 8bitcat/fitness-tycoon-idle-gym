@@ -313,5 +313,8 @@ export default {
   "Yes, sell": "Evet, sat",
   "No": "Hayır",
   "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Elmaslarla: {0} karşılığında Turbo x2, {1} karşılığında para kesesi ve {2} karşılığında altın dambıl.",
-  "Only now · {0} left": "Şimdi! · {0} kaldı"
+  "Only now · {0} left": "Şimdi! · {0} kaldı",
+  "Bars": "Barlar",
+  "1 goal to go": "1 hedef kaldı",
+  "{0} goals to go": "{0} hedef kaldı"
 };

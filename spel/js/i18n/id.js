@@ -313,5 +313,8 @@ export default {
   "Yes, sell": "Ya, jual",
   "No": "Tidak",
   "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Berlian bisa untuk: Turbo x2 seharga {0}, kantong koin seharga {1} dan dumbel emas seharga {2}.",
-  "Only now · {0} left": "Cuma kini · sisa {0}"
+  "Only now · {0} left": "Cuma kini · sisa {0}",
+  "Bars": "Palang",
+  "1 goal to go": "1 target lagi",
+  "{0} goals to go": "{0} target lagi"
 };

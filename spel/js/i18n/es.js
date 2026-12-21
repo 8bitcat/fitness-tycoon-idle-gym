@@ -313,5 +313,8 @@ export default {
   "Yes, sell": "Sí, vender",
   "No": "No",
   "Diamonds buy: Turbo x2 for {0}, a coin bag for {1} and a golden dumbbell for {2}.": "Los diamantes sirven para: Turbo x2 por {0}, una bolsa de monedas por {1} y una mancuerna dorada por {2}.",
-  "Only now · {0} left": "Solo ahora · quedan {0}"
+  "Only now · {0} left": "Solo ahora · quedan {0}",
+  "Bars": "Barras",
+  "1 goal to go": "falta 1 meta",
+  "{0} goals to go": "faltan {0} metas"
 };
