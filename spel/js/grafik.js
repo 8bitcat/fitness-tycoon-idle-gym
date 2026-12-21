@@ -1043,6 +1043,9 @@ const IKON = {
   salj(P){ P.ellips(6, 9, 5, 5, GULD[3]); P.ellips(6, 9, 5, 4, GULD[2]); P.ellips(5, 8, 4, 4, GULD[1]); P.px(3, 6, GULD[0]); P.px(4, 5, GULD[0]); P.rect(5, 7, 2, 4, GULD[3]);
     box(P, 9, 2, 6, 6, [PAL.rod[0], PAL.rod[1], PAL.rod[3]]); P.px(10, 3, KRAM); P.rect(11, 5, 3, 1, KRAM); P.px(9, 8, PAL.rod[2]); },
   upp(P){ pilUpp(P, [GRON[0], GRON[2], GRON[4]]); },
+  // zoomknapparna (u8): gräddvit plus och minus med skugga nertill
+  plus(P){ P.rect(6, 2, 4, 12, 0xf2e0b8); P.rect(2, 6, 12, 4, 0xf2e0b8); P.rect(6, 2, 4, 1, KRAM); P.rect(2, 6, 4, 1, KRAM); P.rect(10, 6, 4, 1, KRAM); P.rect(6, 13, 4, 1, 0xc8a468); P.rect(2, 9, 4, 1, 0xc8a468); P.rect(10, 9, 4, 1, 0xc8a468); },
+  minus(P){ P.rect(2, 6, 12, 4, 0xf2e0b8); P.rect(2, 6, 12, 1, KRAM); P.rect(2, 9, 12, 1, 0xc8a468); },
   yoga(P){ matta(P, 1, 12, 14, 3, [PAL.lila[0], PAL.lila[1], PAL.lila[2]]); const s = HUD[0];
     P.rect(6, 2, 4, 4, s[1]); P.rect(6, 2, 4, 1, HAR[3][1]); P.px(6, 3, HAR[3][1]); P.px(9, 3, HAR[3][1]); P.px(7, 1, HAR[3][1]); P.px(8, 1, HAR[3][1]);
     P.rect(6, 6, 4, 4, TURK[2]); P.rect(6, 6, 1, 4, TURK[1]); P.rect(9, 6, 1, 4, TURK[3]); P.linje(5, 7, 3, 9, s[1]); P.linje(10, 7, 12, 9, s[2]); P.rect(3, 10, 10, 2, PAL.lila[2]); P.rect(3, 10, 4, 1, PAL.lila[1]); P.px(2, 10, s[1]); P.px(13, 10, s[2]); P.px(7, 4, OGA); P.px(9, 4, OGA); },

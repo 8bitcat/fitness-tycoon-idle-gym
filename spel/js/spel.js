@@ -20,6 +20,7 @@ saDiv.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding-top:
 document.body.appendChild(saDiv);
 function storlek(){
   W = window.innerWidth; H = window.innerHeight; DPR = Math.min(3, window.devicePixelRatio || 1);
+  if(typeof R !== 'undefined') R.zoom = snapZoom(R.zoom);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
   const cs = getComputedStyle(saDiv); ST = Math.max(parseFloat(cs.paddingTop) || 0, Q.has('notch') ? 47 : 0) | 0; SB = Math.max(parseFloat(cs.paddingBottom) || 0, Q.has('notch') ? 34 : 0) | 0;
   klampKamera();
@@ -46,7 +47,7 @@ function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JSON.stri
 
 // ---------- körtid ----------
 const R = { folk: [], pers: [], pop: [], modal: null, kn: [], place: null, cam: { x: 0, y: 0 }, t: 0, spawn: 2, tick: 0, betyg: 3, ipsAcc: 0, ipsT: 0,
-  scroll: 0, scrollMax: 0, toast: null, fyrverk: [], flik: 'maskin', ledsen: 0, fokus: null, guideMedlem: null };
+  scroll: 0, scrollMax: 0, toast: null, fyrverk: [], flik: 'maskin', ledsen: 0, fokus: null, guideMedlem: null, zoom: 1 };
 const lok = () => LOKALER[S.lokal];
 const IC = () => lok().c, IR = () => lok().r;
 const DX = () => IX + 1;                            // dörren: kolumn
@@ -293,7 +294,9 @@ function folkTick(f, dt){
       // köplats: framför disken, de som kom senare bakom
       const ko = R.folk.filter(x => x.ts === 'ko');
       const i = ko.indexOf(f), rec = S.saker.find(s => s.id === 'reception');
-      if(rec){ const fr = recFram(rec); const tx = fr.x + 0.5 + (i % 2 ? 0.3 : -0.1) * Math.min(1, i), ty = fr.y + 0.5 + i * 0.42; f.x += (tx - f.x) * Math.min(1, dt * 4); f.y += (ty - f.y) * Math.min(1, dt * 4); }
+      if(rec){ const fr = recFram(rec), rad = Math.floor(i / 3), plats = [0, -0.85, 0.85][i % 3], rader = Math.ceil(ko.length / 3);
+        const luft = Math.max(0.7, IY + IR() - 0.4 - (fr.y + 0.5)), dy = rader > 1 ? Math.min(0.8, luft / (rader - 1)) : 0.8;   // kön sprids ut i stället för en stapel (u8)
+        const tx = fr.x + 0.5 + plats, ty = fr.y + 0.5 + rad * dy; f.x += (tx - f.x) * Math.min(1, dt * 4); f.y += (ty - f.y) * Math.min(1, dt * 4); }
       if(R.pers.some(p => p.roll === 'rec' && p.ts === 'disk') && i === 0 && f.t > 1.1){ blippaIn(f); break; }
       // utan receptionist blippar medlemmen in sig själv efter en stund (spelarens tryck går fortare)
       if(i === 0 && S.guide.klar && f.t > 6){ blippaIn(f); break; }
@@ -461,24 +464,41 @@ const erbjudandeTid = () => { const kvar = Math.max(0, 72 * 3600e3 - (Date.now()
 
 // ---------- kameran ----------
 const VW = LOT_C * TS, VH = LOT_R * TS;
+const HUD_UNDER = 160;   // toppens lappar (betyg, mål, gymstegen) slutar ungefär här under ST
+// Zoom (u8): världen ritas i R.zoom. En bildpunkt (2 punkter vid zoom 1) ska bli ett helt antal skärmpixlar, så nivåerna
+// är p / (2·DPR) för heltal p, från halva till en och en halv gånger. Kameran räknas i världens punkter.
+function zoomSteg(){ const p0 = 2 * DPR, ut = []; for(let p = Math.ceil(p0 * 0.5); p <= Math.floor(p0 * 1.5); p++) ut.push(p / p0); return ut; }
+function snapZoom(z){ const st = zoomSteg(); return st.reduce((b, v) => Math.abs(v - z) < Math.abs(b - z) ? v : b, st[0]); }
+// största nivån (högst 1) där hela gymmet med väggarna ryms på bredden
+function zoomPassa(){ const st = zoomSteg().filter(v => v <= 1).reverse(); return st.find(v => (IC() + 1) * TS * v <= W - 8) || st[st.length - 1]; }
+// zooma kring skärmpunkten (px, py): det som ligger under fingrarna står kvar där
+function sattZoom(z, px = W / 2, py = H / 2){ const ny = snapZoom(z), Z = R.zoom; if(ny === Z) return false;
+  const wx = R.cam.x + px / Z, wy = R.cam.y + py / Z; R.zoom = ny; R.cam.x = wx - px / ny; R.cam.y = wy - py / ny; klampKamera(); return true; }
+function stegZoom(dir, px, py){ const st = zoomSteg(), i = st.indexOf(snapZoom(R.zoom)), j = Math.max(0, Math.min(st.length - 1, i + dir));
+  if(sattZoom(st[j], px, py)){ S.zoom = R.zoom; ljud('klick'); } }
 function klampKamera(){
-  const top = -(ST + 112), bot = VH - H + (SB + 76);
-  R.cam.x = Math.max(Math.min(0, (VW - W) / 2), Math.min(Math.max(0, VW - W), R.cam.x));
+  const Z = R.zoom, vw = W / Z;
+  const top = -(ST + HUD_UNDER + 10) / Z, bot = VH - (H - SB - 76) / Z;
+  R.cam.x = Math.max(Math.min(0, (VW - vw) / 2), Math.min(Math.max(0, VW - vw), R.cam.x));
   R.cam.y = Math.max(top, Math.min(bot, R.cam.y));
   R.cam.x = Math.round(R.cam.x / 2) * 2; R.cam.y = Math.round(R.cam.y / 2) * 2;
 }
-function centrera(){ R.cam.x = (IX + IC() / 2) * TS - W / 2; R.cam.y = (IY - 1 + IR() / 2) * TS - (H - ST - SB) / 2 - ST + 2; klampKamera(); }
+// gymmet mitt på skärmen, men aldrig så högt att skylten hamnar under toppens lappar (u8)
+function centrera(){ const Z = R.zoom; R.cam.x = (IX + IC() / 2) * TS - W / Z / 2;
+  R.cam.y = Math.min((IY - 1 + IR() / 2) * TS - ((H - ST - SB) / 2 + ST - 2) / Z, IY * TS - 80 - (ST + HUD_UNDER) / Z); klampKamera(); }
 const sx = (x) => Math.round(x * TS - R.cam.x), sy = (y) => Math.round(y * TS - R.cam.y);
+const zsx = (x) => sx(x) * R.zoom, zsy = (y) => sy(y) * R.zoom;   // världens punkter → skärmen
 
 // ---------- ritning: världen ----------
-function ritNed(c, x, y, sk = 2){ g.save(); g.translate(Math.round(x), Math.round(y) + c.height * sk); g.scale(1, -1); g.drawImage(c, 0, 0, c.width * sk, c.height * sk); g.restore(); }   // pilen pekar nedåt
-function rit(c, x, y, sk = 2){ g.drawImage(c, Math.round(x), Math.round(y), c.width * sk, c.height * sk); }
+function ritNed(c, x, y, sk = 2){ g.save(); g.translate(r2(x), r2(y) + c.height * sk); g.scale(1, -1); g.drawImage(c, 0, 0, c.width * sk, c.height * sk); g.restore(); }   // pilen pekar nedåt
+function rit(c, x, y, sk = 2){ g.drawImage(c, r2(x), r2(y), c.width * sk, c.height * sk); }   // jämna punkter: rutnätet håller även i zoom
 function ritaVarld(){
-  const L0 = lok();
+  const L0 = lok(), Z = R.zoom;
+  g.setTransform(DPR * Z, 0, 0, DPR * Z, 0, 0);   // världen i zoomen; gränssnittet ritas i vanlig skala
   // marken
-  const x0 = Math.max(0, Math.floor(R.cam.x / TS)), x1 = Math.min(LOT_C - 1, Math.ceil((R.cam.x + W) / TS));
-  const y0 = Math.max(0, Math.floor(R.cam.y / TS)), y1 = Math.min(LOT_R - 1, Math.ceil((R.cam.y + H) / TS));
-  g.fillStyle = '#5c9a48'; g.fillRect(0, 0, W, H);
+  const x0 = Math.max(0, Math.floor(R.cam.x / TS)), x1 = Math.min(LOT_C - 1, Math.ceil((R.cam.x + W / Z) / TS));
+  const y0 = Math.max(0, Math.floor(R.cam.y / TS)), y1 = Math.min(LOT_R - 1, Math.ceil((R.cam.y + H / Z) / TS));
+  g.fillStyle = '#5c9a48'; g.fillRect(0, 0, W / Z + 2, H / Z + 2);
   for(let ty = y0; ty <= y1; ty++) for(let tx = x0; tx <= x1; tx++){
     let typ = 'gras';
     if(ty === TROTT) typ = 'sten'; else if(ty === TROTT + 1) typ = 'kant'; else if(ty === TROTT + 2) typ = tx % 3 === 1 ? 'linje' : 'gata'; else if(ty > TROTT + 2) typ = 'gata';
@@ -512,7 +532,7 @@ function ritaVarld(){
     if(nx.c > IC()){ streck(bx + bw + 16, by - 64, ex + 16, by - 64); streck(ex + 16, by - 64, ex + 16, ey); }
     if(nx.r > IR()){ streck(bx - 16, ey + 16, ex + 16, ey + 16); }
     const kx = Math.min(ex, bx + bw + 16 + (ex - bx - bw) / 2), ky = nx.r > IR() ? ey - 4 : by + bh / 2;
-    if(nx.c > IC() || nx.r > IR()){ const t = L(['Gym {0}: {1}', 'Gym {0}: {1}'], S.lokal + 2, L(nx.namn)), tw = textBredd(t, 12, true) + 16, sx_ = r2(Math.min(W - tw - 6, Math.max(6, nx.r > IR() ? ex + 16 - tw : kx - tw / 2))), sy_ = r2(nx.r > IR() ? ey + 24 : by + bh / 2);   // under golvet, höger, så den inte täcker maskinerna
+    if(nx.c > IC() || nx.r > IR()){ const t = L(['Gym {0}: {1}', 'Gym {0}: {1}'], S.lokal + 2, L(nx.namn)), tw = textBredd(t, 12, true) + 16, sx_ = r2(Math.min(W - tw - 6, Math.max(6, nx.r > IR() ? (ex + 16) * Z - tw : kx * Z - tw / 2))), sy_ = r2((nx.r > IR() ? ey + 24 : by + bh / 2) * Z);   // under golvet, höger, så den inte täcker maskinerna; ritas i skärmens skala
       skyltNasta = () => { lapp(sx_, sy_, tw, 26, { nal: '#e8643c' }); txt(t, sx_ + tw / 2, sy_ + 13, { size: 12, bold: 1, align: 'center' });
         yta('nastaGym', sx_, sy_, tw, 26, () => oppna('gymstege')); }; }
   }
@@ -530,9 +550,10 @@ function ritaVarld(){
   if(S.guide.klar && !R.place){ const kan = S.saker.filter(s => SAKER[s.id].ink && !s.trasig && s.n < 3 && S.mynt >= uppPris(s.id, s.n)).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n));
     const visa = malNr(S.mal).typ === 'uppg' ? kan : kan.slice(0, 1), hopp = Math.sin(R.t * 5) > 0 ? 2 : 0;
     for(const s of visa){ const d = SAKER[s.id]; rit(G.ikon('upp'), r2(sx(s.x + d.w / 2) - 16), sy(s.y) - 54 - hopp); } }
-  if(skyltNasta && S.guide.klar) skyltNasta();
   // bastuånga
   for(const s of S.saker) if(s.id === 'bastu' && R.folk.some(f => f.sak === s && f.dold)){ g.fillStyle = 'rgba(255,248,236,.7)'; const t = (R.t * 0.8) % 1; for(let i = 0; i < 3; i++){ const yy = sy(s.y) - 60 - ((t + i / 3) % 1) * 22; g.fillRect(sx(s.x) + 14 + i * 12, Math.round(yy / 2) * 2, 4, 4); } }
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if(skyltNasta && S.guide.klar) skyltNasta();
 }
 function skylt(cx, y, text){
   g.font = `700 13px ${FONT}`; const w = Math.round((g.measureText(text).width + 20) / 2) * 2, x = Math.round((cx - w / 2) / 2) * 2;
@@ -735,6 +756,10 @@ function ritaHud(){
     txt(hamta ? L(['Done! Collect', 'Klar! Hämta']) : `${Math.min(u.har, u.n)}/${u.n}`, ux + 36, gy + 24, { size: 12, bold: 1, max: uw - 40 });
     if(hamta){ g.fillStyle = '#2a1c1e'; g.fillRect(r2(ux + uw - 12), r2(gy - 4), 14, 14); g.fillStyle = '#e8604c'; g.fillRect(r2(ux + uw - 10), r2(gy - 2), 10, 10); g.fillStyle = '#ff9a84'; g.fillRect(r2(ux + uw - 10), r2(gy - 2), 4, 2); }
     yta('utmHud', ux, gy, uw, gh, () => oppna('mal')); }
+  // zoomknappar (u8) till höger under toppen, när gymmet är större än skärmen eller zoomen är ändrad
+  if(S.guide.klar && ((IC() + 1) * TS > W - 8 || R.zoom !== 1)){ const zy = gy + gh + 10, st = zoomSteg(), i = st.indexOf(R.zoom);
+    knapp('zoomIn', W - 104, zy, 44, 44, '', () => stegZoom(1), { farg: 'tra', ik: 'plus', platt: 1, av: i >= st.length - 1, avFn: () => {} });
+    knapp('zoomUt', W - 54, zy, 44, 44, '', () => stegZoom(-1), { farg: 'tra', ik: 'minus', platt: 1, av: i <= 0, avFn: () => {} }); }
   // nedre knappraden
   const ky = H - SB - 66, kh = 56, kw = r2((W - 16 - 16) / 3);
   knapp('bygg', 8, ky, kw, kh, L(['Build', 'Bygg']), () => oppna('bygg'), { farg: 'gron', ik: 'bygg', prick: Object.keys(S.nyttMarke).some(k => SAKER[k]) });
@@ -754,10 +779,11 @@ function varldsYtor(){
   if(R.modal) return;
   if(R.place) return;
   // sakerna först, så att medlemmar och pölar ovanpå tar emot trycket
-  for(const s of S.saker){ const d = SAKER[s.id]; yta('sak-' + s.id + (s.trasig ? '-trasig' : ''), sx(s.x), sy(s.y) - (s.trasig ? 24 : 0), d.w * TS, d.h * TS + (s.trasig ? 24 : 0), () => oppna('sak', { s })); }
-  for(const p of S.pol) yta('pol', sx(p.x), sy(p.y), TS, TS, () => { const i = S.pol.indexOf(p); if(i >= 0){ S.pol.splice(i, 1); ge(3); popText(p.x + 0.5, p.y, '+3'); ljud('stad'); } });
+  const Z = R.zoom;   // ytorna ligger i skärmens punkter
+  for(const s of S.saker){ const d = SAKER[s.id], t = s.trasig ? 24 : 0; yta('sak-' + s.id + (s.trasig ? '-trasig' : ''), zsx(s.x), (sy(s.y) - t) * Z, d.w * TS * Z, (d.h * TS + t) * Z, () => oppna('sak', { s })); }
+  for(const p of S.pol){ const m = Math.max(0, (44 - TS * Z) / 2); yta('pol', zsx(p.x) - m, zsy(p.y) - m, TS * Z + m * 2, TS * Z + m * 2, () => { const i = S.pol.indexOf(p); if(i >= 0){ S.pol.splice(i, 1); ge(3); popText(p.x + 0.5, p.y, '+3'); ljud('stad'); } }); }
   const ko = R.folk.filter(f => f.ts === 'ko');
-  if(ko[0]) yta('medlem-in', sx(ko[0].x) - 22, sy(ko[0].y) - 66, 44, 70, () => blippaIn(ko[0]));
+  if(ko[0]){ const h = Math.max(44, 70 * Z); yta('medlem-in', zsx(ko[0].x) - 22, zsy(ko[0].y) + 4 * Z - h, 44, h, () => blippaIn(ko[0])); }
 }
 
 // ---------- modalerna ----------
@@ -1198,7 +1224,7 @@ function valjBygg(id){
   R.modal = null;
   if(!S.guide.klar && S.guide.steg === 1) guideNasta();
   // kameran till platsen
-  R.cam.x = (p.x + d.w / 2) * TS - W / 2; R.cam.y = (p.y + d.h / 2) * TS - (ST + placeringY()) / 2 + (!S.guide.klar ? 60 : 0); klampKamera();   // i guiden: lite högre, guidens lapp ligger över panelen
+  R.cam.x = (p.x + d.w / 2) * TS - W / 2 / R.zoom; R.cam.y = (p.y + d.h / 2) * TS - ((ST + placeringY()) / 2 - (!S.guide.klar ? 60 : 0)) / R.zoom; klampKamera();   // i guiden: lite högre, guidens lapp ligger över panelen
 }
 function placera(){
   const P = R.place; if(!P) return;
@@ -1232,7 +1258,7 @@ function byggUt(){
   const nx = LOKALER[S.lokal + 1]; if(!nx || S.mynt < nx.pris || nx.niva > niva()) return;
   S.mynt -= nx.pris; S.lokal++; OCC = occ(); R.modal = null;
   for(const f of R.folk) if(f.ts === 'ut' || f.ts === 'in') f.vag = f.vag.filter(p => p.y < IY + IR() - 1 || p.y > IY + IR() + 0.6);
-  ljud('fanfar'); R.fyrverk.push({ t: 0 }); centrera(); PL.h('byggt_ut', { plats: 'l' + S.lokal });
+  ljud('fanfar'); R.fyrverk.push({ t: 0 }); S.zoom = null; R.zoom = zoomPassa(); centrera(); PL.h('byggt_ut', { plats: 'l' + S.lokal });
   oppna('belon', { titel: L(nx.namn), text: L(['The gym is bigger now. More room for machines and members!', 'Gymmet är större nu. Mer plats för maskiner och medlemmar!']), ik: 'bygg' });
   gladtOgonblick('lokal'); spara();
 }
@@ -1308,15 +1334,15 @@ function ritaPlacering(){
 
 // ---------- effekter ----------
 function ritaPop(dt){
-  for(const p of R.pop){ p.t += dt; const y = sy(p.y) - p.t * 30, a = Math.max(0, 1 - p.t / 1.4); g.globalAlpha = a;
-    if(p.ik) rit(G.ikon(p.ik), sx(p.x) - 16 - (p.text ? textBredd(p.text, 14, true) / 2 + 2 : 0), y - 16);
-    if(p.text) txt(p.text, sx(p.x) + (p.ik ? 18 : 0), y, { size: 14, bold: 1, farg: p.farg, kant: '#2a1c1e', align: 'center' }); g.globalAlpha = 1; }
+  for(const p of R.pop){ p.t += dt; const y = zsy(p.y) - p.t * 30, x = zsx(p.x), a = Math.max(0, 1 - p.t / 1.4); g.globalAlpha = a;
+    if(p.ik) rit(G.ikon(p.ik), x - 16 - (p.text ? textBredd(p.text, 14, true) / 2 + 2 : 0), y - 16);
+    if(p.text) txt(p.text, x + (p.ik ? 18 : 0), y, { size: 14, bold: 1, farg: p.farg, kant: '#2a1c1e', align: 'center' }); g.globalAlpha = 1; }
   R.pop = R.pop.filter(p => p.t < 1.4);
 }
 // fyrverkeriet och toasten ritas efter rutorna, så att belöningar, köp och uppgraderingar syns ovanpå (a1)
 function ritaFyrverk(dt){
   for(const f of R.fyrverk){ f.t += dt; const n = f.liten ? 10 : 26;
-    for(let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + i, v = (f.liten ? 40 : 120) * f.t, cx = f.x != null ? sx(f.x + 1) : W / 2, cy = f.x != null ? sy(f.y) : H / 2.4;
+    for(let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + i, v = (f.liten ? 40 : 120) * f.t, cx = f.x != null ? zsx(f.x + 1) : W / 2, cy = f.x != null ? zsy(f.y) : H / 2.4;
       g.fillStyle = ['#f6d050', '#e8643c', '#3fa7a0', '#a874d0', '#86c04a'][i % 5]; g.globalAlpha = Math.max(0, 1 - f.t); g.fillRect(r2(cx + Math.cos(a) * v), r2(cy + Math.sin(a) * v + f.t * f.t * 80), 4, 4); }
     g.globalAlpha = 1; }
   R.fyrverk = R.fyrverk.filter(f => f.t < 1);
@@ -1374,28 +1400,41 @@ function rita(dt){
 
 // ---------- tryck och dra ----------
 let ned = null;
+// två fingrar zoomar (u8): avståndet mellan fingrarna ger zoomen, mittpunkten flyttar kameran. Inget tryck räknas under nypet.
+const fingrar = new Map(); let nyp = null;
+const nypLage = () => { const [a, b] = [...fingrar.values()]; return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
 cv.addEventListener('pointerdown', (e) => {
   ljudStart(); musik('gym');
+  fingrar.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(fingrar.size >= 2){ ned = null; R.trycker = null; if(!R.modal && fingrar.size === 2){ const l = nypLage(); nyp = { d0: l.d, z0: R.zoom, mx: l.mx, my: l.my }; } return; }
   ned = { x: e.clientX, y: e.clientY, cx: R.cam.x, cy: R.cam.y, sc: R.scroll, drar: false, t: performance.now() };
   const k = traff(e.clientX, e.clientY); R.trycker = k ? k.id : null;
   if(R.place && !R.modal && e.clientY < placeringY() - 6 && golvTryck(k) && paSpoke(e.clientX, e.clientY)) ned.spoke = true;
 });
 cv.addEventListener('pointermove', (e) => {
+  if(fingrar.has(e.pointerId)) fingrar.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(nyp && fingrar.size >= 2){ const l = nypLage(); sattZoom(nyp.z0 * l.d / nyp.d0, l.mx, l.my);
+    R.cam.x -= (l.mx - nyp.mx) / R.zoom; R.cam.y -= (l.my - nyp.my) / R.zoom; klampKamera(); nyp.mx = l.mx; nyp.my = l.my; return; }
   if(!ned) return;
   const dx = e.clientX - ned.x, dy = e.clientY - ned.y;
   if(!ned.drar && Math.hypot(dx, dy) > 8){ ned.drar = true; R.trycker = null; }
   if(ned.drar){
     if(R.modal){ R.scroll = Math.max(0, Math.min(R.scrollMax, ned.sc - dy)); }
     else if(ned.spoke && R.place){ flyttaSpoke(e.clientX, Math.min(e.clientY, placeringY() - 8)); }
-    else { R.cam.x = ned.cx - dx; R.cam.y = ned.cy - dy; klampKamera(); }
+    else { R.cam.x = ned.cx - dx / R.zoom; R.cam.y = ned.cy - dy / R.zoom; klampKamera(); }
   }
 });
+const slapp = (e) => { fingrar.delete(e.pointerId); if(nyp && fingrar.size < 2){ nyp = null; S.zoom = R.zoom; spara(); } };
 cv.addEventListener('pointerup', (e) => {
+  const varNyp = !!nyp || fingrar.size > 1; slapp(e);
+  if(varNyp){ ned = null; R.trycker = null; return; }
   if(!ned) return; const var_ = ned; ned = null; R.trycker = null;
   if(var_.drar) return;
   tryck(e.clientX, e.clientY);
 });
-cv.addEventListener('pointercancel', () => { ned = null; R.trycker = null; });
+cv.addEventListener('pointercancel', (e) => { slapp(e); ned = null; R.trycker = null; });
+// mushjulet zoomar på datorn (samma nivåer)
+cv.addEventListener('wheel', (e) => { e.preventDefault(); if(R.modal){ R.scroll = Math.max(0, Math.min(R.scrollMax, R.scroll + e.deltaY)); return; } stegZoom(e.deltaY < 0 ? 1 : -1, e.clientX, e.clientY); }, { passive: false });
 function traff(x, y){
   const lista = R.kn;
   for(let i = lista.length - 1; i >= 0; i--){ const k = lista[i]; if(x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) return k; }
@@ -1419,14 +1458,14 @@ function tryck(x, y){
 const golvTryck = (k) => !k || k.id === 'modal-bakom' || k.id.startsWith('sak-') || k.id === 'pol' || k.id === 'medlem-in';
 function flyttaSpoke(x, y){
   const P = R.place, d = SAKER[P.id];
-  const tx = Math.floor((x + R.cam.x) / TS - d.w / 2 + 0.5), ty = Math.floor((y + R.cam.y) / TS - d.h / 2 + 0.5);
+  const tx = Math.floor((x / R.zoom + R.cam.x) / TS - d.w / 2 + 0.5), ty = Math.floor((y / R.zoom + R.cam.y) / TS - d.h / 2 + 0.5);
   const nx = Math.max(IX, Math.min(IX + IC() - d.w, tx)), ny = Math.max(IY, Math.min(IY + IR() - d.h, ty));
   if(nx !== P.x || ny !== P.y){ P.x = nx; P.y = ny; ljud('klick'); }
 }
 // ett drag som börjar på spöket (eller nära) flyttar det med fingret; annars flyttas kameran som vanligt
 function paSpoke(x, y){
   const P = R.place, d = SAKER[P.id], m = 24;
-  return x >= sx(P.x) - m && x < sx(P.x + d.w) + m && y >= sy(P.y) - m && y < sy(P.y + d.h) + m;
+  return x >= zsx(P.x) - m && x < zsx(P.x + d.w) + m && y >= zsy(P.y) - m && y < zsy(P.y + d.h) + m;
 }
 
 // ---------- start ----------
@@ -1435,6 +1474,7 @@ async function start(){
   try { await Promise.race([Promise.all([document.fonts.load('16px "Pix"'), document.fonts.load('700 16px "Pix"')]), new Promise(r => setTimeout(r, 1500))]); } catch { /* ok */ }
   S.sessioner++;
   nyDag();
+  R.zoom = S.zoom ? snapZoom(S.zoom) : zoomPassa();   // sparad zoom, annars så att hela gymmet ryms på bredden
   centrera();
   personalPa();
   OCC = occ();
@@ -1458,7 +1498,8 @@ async function hamtaVanner(){ try { R.vlista = await PL.vanner.lista(); } catch 
 // testkrokar (Playwright): tryckytor, läget och snabbspolning
 window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), S: () => S, R: () => R, T: R,
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
-  kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla };
+  kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla,
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }

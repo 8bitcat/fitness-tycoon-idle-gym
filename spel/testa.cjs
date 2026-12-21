@@ -138,6 +138,38 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(efter.modal !== 'belon') fel.push('belöningen kom inte efter placeringen: ' + efter.modal);
     await bild('placering-belon'); await stang(); }
 
+  // stora gym: zoom med två fingrar, skylten under toppen, tryck som fungerar i zoom och en utspridd kö (u8)
+  { if((await S()).modal) await stang();
+    const zoom = () => p.evaluate(() => window.SPEL.R().zoom);
+    await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 7; window.SPEL.zoom(null); }); await p.waitForTimeout(200); await bild('storgym');
+    const z0 = await zoom(), steg = await p.evaluate(() => window.SPEL.zoomSteg());
+    const skylt = await p.evaluate(() => { const R = window.SPEL.R(); return (4 * 32 - 74 - R.cam.y) * R.zoom; }), hud = await p.evaluate(() => { const g = window.SPEL.kn().find(k => k.id === 'gymstege'); return g.y + g.h; });
+    console.log(`stort gym: zoom ${z0} (steg ${steg.join(' ')}), skylten börjar ${Math.round(skylt)}, toppen slutar ${hud}`);
+    if(z0 >= 1) fel.push('stora gymmet ryms inte: zoom ' + z0); if(skylt < hud) fel.push(`skylten ligger under toppen (${skylt} < ${hud})`);
+    const cdp = await p.context().newCDPSession(p), tp = (pts) => pts.map(([x, y], i) => ({ x, y, id: i }));
+    const nyp = async (fran, till) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: tp([[195 - fran, 470], [195 + fran, 470]]) });
+      for(let i = 1; i <= 10; i++){ const d = fran + (till - fran) * i / 10; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: tp([[195 - d, 470], [195 + d, 470]]) }); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(150); };
+    await nyp(40, 120); const z1 = await zoom(); await bild('storgym-inzoomat');
+    await nyp(120, 20); const z2 = await zoom(); await bild('storgym-utzoomat');
+    console.log(`nyp: ${z0} → ${z1} → ${z2}, modal efter nyp: ${(await S()).modal || 'ingen'}`);
+    if(!(z1 > z0) || !(z2 < z1)) fel.push(`nypet zoomade inte: ${z0} → ${z1} → ${z2}`);
+    if(z2 < steg[0] || z1 > steg[steg.length - 1]) fel.push('zoomen gick utanför gränserna');
+    if((await S()).modal) fel.push('nypet räknades som ett tryck: ' + (await S()).modal);
+    // knapparna och golvet tar emot tryck i zoomen
+    await tryck(/^zoomIn$/); const z3 = await zoom(); if(!(z3 > z2)) fel.push('+ zoomade inte in'); await tryck(/^zoomUt$/); if(await zoom() !== z2) fel.push('− zoomade inte ut');
+    const kb = (await kn()).find(k => /^sak-(?!reception)/.test(k.id) && k.y + k.h / 2 > hud + 10 && k.y + k.h / 2 < 844 - 160);
+    if(!kb) fel.push('ingen maskin syns i zoomen'); else { await p.mouse.click(kb.x + kb.w / 2, kb.y + kb.h / 2); await p.waitForTimeout(200);
+      const m = await p.evaluate(() => { const M = window.SPEL.R().modal; return M && M.typ === 'sak' ? 'sak-' + M.s.id : M && M.typ; }); console.log('tryck i zoomen på', kb.id, '→', m);
+      if(m !== kb.id.replace('-trasig', '')) fel.push(`trycket på ${kb.id} i zoomen öppnade ${m}`); await stang(); }
+    await tryck(/^bygg$/); if((await S()).modal !== 'bygg') fel.push('Bygg öppnades inte i zoomen'); await stang();
+    // kön: sju medlemmar framför disken står utspridda
+    await p.evaluate(() => { const s = window.SPEL.S(), rec = s.saker.find(x => x.id === 'reception'); window.SPEL.R().folk.length = 0;
+      for(let i = 0; i < 7; i++){ const f = window.SPEL.spawna(); f.ts = 'ko'; f.t = 0; f.vag = []; f.x = rec.x + 1.5; f.y = rec.y + 2.5; }
+      window.SPEL.zoom(1); window.SPEL.kamera((rec.x + 1.5) * 32 - 195, (rec.y + 2) * 32 - 422); window.SPEL.spola(0.9); window.SPEL.fart(0); });
+    const kort = await p.evaluate(() => { const ko = window.SPEL.R().folk.filter(f => f.ts === 'ko'); let m = 9; for(let i = 0; i < ko.length; i++) for(let j = i + 1; j < ko.length; j++) m = Math.min(m, Math.hypot(ko[i].x - ko[j].x, ko[i].y - ko[j].y)); return { n: ko.length, m }; });
+    await bild('ko'); await p.evaluate(() => window.SPEL.fart(1)); console.log(`kön: ${kort.n} i kö, närmast ${kort.m.toFixed(2)} rutor`); if(kort.n >= 2 && kort.m < 0.7) fel.push('kön står för tätt: ' + kort.m.toFixed(2)); }
+
   console.log(fel.length ? 'FEL:\n' + [...new Set(fel)].join('\n') : 'inga fel');
   await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
 });
