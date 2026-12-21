@@ -21,3 +21,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21: VIP-köpets text i App Store Connect: «free trainer»/«gratis PT» → «personal trainer»/«personlig tränare» (inga prisord). asc-iap.mjs uppdaterar nu befintliga språk med PATCH.
 - 2026-12-21: Likhetskoll mot nio tycoonspel: högst 14 % (Hotel, Hospital), Road Diner 4 %.
 - 2026-12-21: Support- och integritets-URL:en gav 404. Publikt repo 8bitcat/fitness-tycoon-idle-gym med Pages på master (som airport-tycoon m.fl.), båda sidorna svarar 200. Repot genomsökt efter hemligheter först.
+- 2026-12-21: Apprapport (UX, Spelmoment, Animationer, Utbyggnad, Försäljning) klar i tornet: https://kingensdator.taildec823.ts.net/rapport/fitness-tycoon-idle-gym/ – 41 förslag, 40 som självuppdatering. Ingen kod ändrad.
