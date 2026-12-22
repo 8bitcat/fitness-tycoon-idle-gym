@@ -25,6 +25,13 @@
 ## GitHub
 - Publikt repo 8bitcat/fitness-tycoon-idle-gym, Pages på master. Support- och integritetssidorna ligger i spel/. Pusha med 8bitcat-token (`GH_TOKEN=$(gh auth token -u 8bitcat)`), byt inte aktivt gh-konto.
 
+## Servern och Cloudflare-gränsen (22 dec)
+- Hela 8bitcat-kontot har 100 000 skrivna Durable Object-rader per dygn (gratisnivån). 21 dec skrev gym 54 645 av 102 638 och alla spelservrar gav 500 (1101).
+- Serverfixen (ff3930c, version e11dd34a) skriver bara vid ändring. Rollback: `cd server && npx wrangler rollback 16f32473-a343-4036-bebd-d1af3e6263ff` (tagg `server-fore-skrivfix`).
+- Klientfixen (högst ett /dag per 10 min) går ut som självuppdatering först när 1.0 är READY_FOR_SALE.
+- **Provkörningar med snabbspolad klocka får aldrig gå mot gym.8bitcat.io**, bara mot en stub i Playwright (page.route) eller `wrangler dev --local` på en egen port (8967; 8787/8799/8841 används av andra sessioner).
+- Mät skrivna rader per dygn: Cloudflare GraphQL `durableObjectsPeriodicGroups` (sum rowsWritten per namespaceId), token ur wrangler-inloggningen.
+
 ## Kvar att städa
 - En kommentar i `ios-linux/asc-xtool.mjs:74` nämner fortfarande Museum Tycoon (påverkar inget).
 - Spelets butikstext för VIP säger «free personal trainer» (bara i spelet, inte metadata).
