@@ -330,5 +330,6 @@ export default {
   "That is your own code.": "Se on oma koodisi.",
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Kultakortilla pääset kohteeseen {0} 1 päivässä {1} päivän sijaan.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Kultakortilla pääset kohteeseen {0} {1} päivässä {2} päivän sijaan.",
-  "See the Gold Card": "Katso Kultakortti"
+  "See the Gold Card": "Katso Kultakortti",
+  "Double everything with the Gold Card": "Kaikki tuplana Kultakortilla"
 };

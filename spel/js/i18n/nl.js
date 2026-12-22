@@ -330,5 +330,6 @@ export default {
   "That is your own code.": "Dat is je eigen code.",
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Met de Gouden pas bereik je {0} in 1 dag in plaats van {1}.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Met de Gouden pas bereik je {0} in {1} dagen in plaats van {2}.",
-  "See the Gold Card": "Bekijk de Gouden pas"
+  "See the Gold Card": "Bekijk de Gouden pas",
+  "Double everything with the Gold Card": "Alles dubbel met de Gouden pas"
 };

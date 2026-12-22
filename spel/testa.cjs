@@ -333,6 +333,19 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(await p.evaluate(() => window.SPEL.tips())) fel.push('Guldkort-lappen stod kvar fast mynten räcker');
     await p.evaluate((f) => { const s = window.SPEL.S(); Object.assign(s, f); window.SPEL.R().tips = null; window.SPEL.zoom(null); }, fore); }
 
+  // belöningsrutan för en ny nivå: «Dubbla allt med Guldkortet», bara utan Guldkortet och bara vid ny nivå (p5)
+  { if((await S()).modal) await stang();
+    const kop0 = await p.evaluate(() => { const s = window.SPEL.S(), k = { ...s.kop }; s.kop = {}; window.SPEL.R().toast = null; return k; });
+    const belon = (ny) => p.evaluate((ny) => { window.SPEL.oppna('belon', { titel: 'Nivå 9!', text: 'Bygg en bastu', mynt: 20000, dia: 30, upp: ny ? ['bastu', 'spin'] : [], ny }); }, ny);
+    await belon(true); await p.waitForTimeout(500); await bild('niva-guldkort');
+    const k = await kn(), gk = k.find(x => x.id === 'belonGuld'), ok = k.find(x => x.id === 'belonOk');
+    if(!gk) fel.push('ingen Guldkort-rad i rutan för ny nivå'); else if(ok && gk.y + gk.h > ok.y) fel.push('Guldkort-raden ligger över Härligt!');
+    if(gk){ await p.evaluate(() => window.__h.splice(0)); await tryck(/^belonGuld$/); const m = await p.evaluate(() => { const M = window.SPEL.R().modal; return M && M.typ + ':' + M.fokus; }), e = await p.evaluate(() => window.__h.filter(x => x.n === 'butik_oppnad'));
+      if(m !== 'butik:guldkort' || e.length !== 1 || e[0].plats !== 'niva') fel.push('Guldkort-raden öppnade inte butiken vid Guldkortet: ' + m + ' ' + JSON.stringify(e)); await stang(); }
+    await belon(false); await p.waitForTimeout(100); if((await kn()).some(x => x.id === 'belonGuld')) fel.push('Guldkort-raden syns efter ett vanligt mål'); await stang();
+    await p.evaluate(() => { window.SPEL.S().kop.guldkort = true; }); await belon(true); await p.waitForTimeout(100); if((await kn()).some(x => x.id === 'belonGuld')) fel.push('Guldkort-raden syns fast spelaren har Guldkortet'); await stang();
+    await p.evaluate((k) => { window.SPEL.S().kop = k; }, kop0); }
+
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();
     const reg0 = stub.per('/reg');

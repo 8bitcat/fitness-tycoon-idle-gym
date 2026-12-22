@@ -1303,7 +1303,8 @@ const MODAL = {
     if(lista.length === 1) stycke(L(['Invite friends and compare how many members you check in each day.', 'Bjud in kompisar och jämför hur många medlemmar ni blippar in varje dag.']), r.x + 4, y + 14, r.w - 8, { size: 13, farg: '#3e2418' });
   },
   belon(M){
-    const x = 24, w = W - 48, h = 300 + (M.upp && M.upp.length ? 70 : 0), y = r2((H - h) / 2);
+    const guld = M.ny && S.guide.klar && !kopt('guldkort');   // ny nivå, när spelaren är som gladast: en rad om Guldkortet (p5)
+    const x = 24, w = W - 48, h = 300 + (M.upp && M.upp.length ? 70 : 0) + (guld ? 54 : 0), y = r2((H - h) / 2);
     morkt('rgba(42,28,30,.6)'); yta('modal-bakom', 0, 0, W, H, () => {});
     kork(x, y, w, h);
     lapp(x + 20, y + 22, w - 40, h - 44, { nal: '#e8604c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
@@ -1315,6 +1316,7 @@ const MODAL = {
     if(M.mynt){ rit(G.ikon('mynt'), x + w / 2 - 70, yy - 16); txt('+' + fmt(uppRaknat(M.mynt)), x + w / 2 - 34, yy, { size: 16, bold: 1 }); }   // räknas upp (a9)
     if(M.dia){ rit(G.ikon('diamant'), x + w / 2 + 20, yy - 16); txt('+' + uppRaknat(M.dia), x + w / 2 + 56, yy, { size: 16, bold: 1 }); }
     if(M.upp && M.upp.length){ yy += 26; txt(L(['Unlocked:', 'Upplåst:']), x + 44, yy, { size: 13, bold: 1 }); stycke(M.upp.map(k => L((SAKER[k] || PERSONAL[k]).namn)).join(', '), x + 44, yy + 18, w - 88, { size: 13 }); }
+    if(guld) knapp('belonGuld', x + 36, y + h - 134, w - 72, 44, L(['Double everything with the Gold Card', 'Dubbla allt med Guldkortet']), () => { R.modal = null; efterBelon(M); oppna('butik', { plats: 'niva', fokus: 'guldkort' }); }, { farg: 'gul', size: 13, ik: PL.PRODUKTER.guldkort.ikon });
     knapp('belonOk', x + w / 2 - 90, y + h - 80, 180, 50, L(['Great!', 'Härligt!']), () => { R.modal = null; ljud('gava'); efterBelon(M); }, { farg: 'gron' });
   },
   offline(M){

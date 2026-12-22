@@ -330,5 +330,6 @@ export default {
   "That is your own code.": "Itu kod anda sendiri.",
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Dengan Kad Emas anda sampai ke {0} dalam 1 hari, bukan {1}.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Dengan Kad Emas anda sampai ke {0} dalam {1} hari, bukan {2}.",
-  "See the Gold Card": "Lihat Kad Emas"
+  "See the Gold Card": "Lihat Kad Emas",
+  "Double everything with the Gold Card": "Semua berganda dengan Kad Emas"
 };

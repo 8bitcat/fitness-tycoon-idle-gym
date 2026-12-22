@@ -330,5 +330,6 @@ export default {
   "That is your own code.": "Bu senin kendi kodun.",
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Altın Kart ile {0} hedefine {1} gün yerine 1 günde ulaşırsın.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Altın Kart ile {0} hedefine {2} gün yerine {1} günde ulaşırsın.",
-  "See the Gold Card": "Altın Kartı gör"
+  "See the Gold Card": "Altın Kartı gör",
+  "Double everything with the Gold Card": "Altın Kart ile her şey iki kat"
 };

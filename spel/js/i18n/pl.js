@@ -330,5 +330,6 @@ export default {
   "That is your own code.": "To twój własny kod.",
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Ze Złotą Kartą dojdziesz do {0} w 1 dzień zamiast {1}.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Ze Złotą Kartą dojdziesz do {0} w {1} dni zamiast {2}.",
-  "See the Gold Card": "Zobacz Złotą Kartę"
+  "See the Gold Card": "Zobacz Złotą Kartę",
+  "Double everything with the Gold Card": "Wszystko podwójnie ze Złotą Kartą"
 };
