@@ -464,5 +464,14 @@ export default {
   "Brick": "Bata",
   "Painted": "Dicat",
   "Arena": "Arena",
-  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Baharu: lantai dan dinding! Neon, marmar atau klasik dengan berlian. Ketik Bina dan lihat di Hiasan."
+  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Baharu: lantai dan dinding! Neon, marmar atau klasik dengan berlian. Ketik Bina dan lihat di Hiasan.",
+  "After": "Selepas",
+  "Before": "Sebelum",
+  "Before and after": "Sebelum dan selepas",
+  "Before/after": "Sebelum/selepas",
+  "Share": "Kongsi",
+  "{0} got strong at {1}!": "{0} jadi kuat di {1}!",
+  "{0} is strong now! See the before and after picture and share it with your friends.": "{0} kini kuat! Lihat gambar sebelum dan selepas, kemudian kongsi dengan kawan-kawan.",
+  "{0} started as a beginner in your gym and is strong now. Share the picture with your friends!": "{0} bermula sebagai pemula di gim anda dan kini kuat. Kongsi gambar dengan kawan-kawan!",
+  "{0}: from {1} to {2}": "{0}: dari {1} ke {2}"
 };

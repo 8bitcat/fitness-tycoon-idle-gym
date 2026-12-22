@@ -464,5 +464,14 @@ export default {
   "Brick": "Tuğla",
   "Painted": "Boyalı",
   "Arena": "Arena",
-  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Yeni: zemin ve duvarlar! Elmasla neon, mermer veya eski usul. İnşa'ya dokun ve Dekor'a bak."
+  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Yeni: zemin ve duvarlar! Elmasla neon, mermer veya eski usul. İnşa'ya dokun ve Dekor'a bak.",
+  "After": "Sonra",
+  "Before": "Önce",
+  "Before and after": "Önce ve sonra",
+  "Before/after": "Önce/sonra",
+  "Share": "Paylaş",
+  "{0} got strong at {1}!": "{0}, {1} salonunda güçlendi!",
+  "{0} is strong now! See the before and after picture and share it with your friends.": "{0} artık güçlü! Önce ve sonra resmine bak ve arkadaşlarınla paylaş.",
+  "{0} started as a beginner in your gym and is strong now. Share the picture with your friends!": "{0} salonunda acemi olarak başladı ve artık güçlü. Resmi arkadaşlarınla paylaş!",
+  "{0}: from {1} to {2}": "{0}: önce {1}, şimdi {2}"
 };

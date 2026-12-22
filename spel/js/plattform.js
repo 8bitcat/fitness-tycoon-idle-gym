@@ -142,6 +142,21 @@ export function dela(){
   if(window.flerspel8) return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Fitness Tycoon: Idle Gym', text });
   return Promise.resolve('avbruten');
 }
+// Före och efter (s8): bilden som en png-fil med texten, om telefonen kan dela filer (Web Share med files).
+// Annars delas bara texten och länken (Share-pluginen eller urklipp), som Bjud in. Filen görs synkront (toDataURL),
+// så att delningen ligger kvar i samma tryck: iOS vill att navigator.share körs direkt på användarens tryck.
+export function delaBild(canvas, text, namn = 'fitness-tycoon.png'){
+  const url = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+  try {
+    const b64 = canvas.toDataURL('image/png').split(',')[1], bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const fil = new File([u8], namn, { type: 'image/png' });
+    if(navigator.canShare && navigator.share && navigator.canShare({ files: [fil] }))
+      return navigator.share({ files: [fil], text: `${text} ${url}` }).then(() => 'delad', (e) => /cancel|abort/i.test(String(e && (e.message || e.name))) ? 'avbruten' : 'fel');
+  } catch { /* faller tillbaka på texten */ }
+  if(window.flerspel8) return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Fitness Tycoon: Idle Gym', text });
+  return Promise.resolve('avbruten');
+}
 
 // ---------- notiser ----------
 // Lokala, schemalagda när appen går i bakgrunden: kassan är full, dagens VIP-gäst, gåvan, och en påminnelse

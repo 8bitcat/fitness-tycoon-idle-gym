@@ -464,5 +464,14 @@ export default {
   "Brick": "Mursten",
   "Painted": "Malet",
   "Arena": "Arena",
-  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Nyt: gulve og vægge! Neon, marmor eller old school for diamanter. Tryk på Byg og kig under Dekor."
+  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Nyt: gulve og vægge! Neon, marmor eller old school for diamanter. Tryk på Byg og kig under Dekor.",
+  "After": "Efter",
+  "Before": "Før",
+  "Before and after": "Før og efter",
+  "Before/after": "Før/efter",
+  "Share": "Del",
+  "{0} got strong at {1}!": "{0} blev stærk hos {1}!",
+  "{0} is strong now! See the before and after picture and share it with your friends.": "{0} er stærk nu! Se før og efter-billedet, og del det med dine venner.",
+  "{0} started as a beginner in your gym and is strong now. Share the picture with your friends!": "{0} startede som nybegynder i dit center og er stærk nu. Del billedet med dine venner!",
+  "{0}: from {1} to {2}": "{0}: fra {1} til {2}"
 };

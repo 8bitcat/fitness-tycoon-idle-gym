@@ -464,5 +464,14 @@ export default {
   "Brick": "Ladrillo",
   "Painted": "Pintada",
   "Arena": "Arena",
-  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Nuevo: ¡suelos y paredes! Neón, mármol o vieja escuela por diamantes. Toca Crear y mira en Deco."
+  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Nuevo: ¡suelos y paredes! Neón, mármol o vieja escuela por diamantes. Toca Crear y mira en Deco.",
+  "After": "Después",
+  "Before": "Antes",
+  "Before and after": "Antes y después",
+  "Before/after": "Antes/después",
+  "Share": "Compartir",
+  "{0} got strong at {1}!": "¡{0} se puso fuerte en {1}!",
+  "{0} is strong now! See the before and after picture and share it with your friends.": "¡{0} ya es fuerte! Mira la foto de antes y después y compártela con tus amigos.",
+  "{0} started as a beginner in your gym and is strong now. Share the picture with your friends!": "{0} empezó como principiante en tu gimnasio y ya es fuerte. ¡Comparte la foto con tus amigos!",
+  "{0}: from {1} to {2}": "{0}: de {1} a {2}"
 };

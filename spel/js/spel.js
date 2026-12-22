@@ -257,7 +257,7 @@ function passKlart(f){
   const fore = steg(f.m);
   f.m.xp += f.ptBonus ? 2 : 1;
   if(steg(f.m) > fore){ f.jubel = 1.4; f.stark = 0; starkKamera(f); popText(f.x, f.y - 2.1, L(STEGNAMN[steg(f.m)]) + '!', '#a8ece0', 'stjarna'); ljud('fanfar'); S.glad++;
-    if(steg(f.m) === 2) gladtOgonblick('stark'); handRakna(2); }
+    if(steg(f.m) === 2){ gladtOgonblick('stark'); if(!S.tips.fore) R.foreM = f.m; } handRakna(2); }
   s.smuts = (s.smuts || 0) + 1;
   if(s.smuts >= 6){ s.smuts = 0; const t = tillgang(s); if(t.length){ const [px, py] = t[Math.floor(Math.random() * t.length)]; if(!S.pol.some(p => p.x === px && p.y === py) && S.pol.length < 6) S.pol.push({ x: px, y: py }); } }
   if(S.utm && S.utm.typ === d.typ && !S.utm.klar) S.utm.har++;
@@ -1474,8 +1474,23 @@ const MODAL = {
       rit(G.figur(m.l, steg(m), steg(m) === 2 ? 'jubel' : 'sta', Math.floor(R.t * 3), false, 0, m.g), x + cw / 2 - G.FAX * 2, yy + 8);
       txt(m.n, x + cw / 2, yy + 84, { size: 13, bold: 1, align: 'center', max: cw - 12 });
       txt(L(STEGNAMN[steg(m)]), x + cw / 2, yy + 100, { size: 11, align: 'center', farg: ['#6e6458', '#2a7a78', '#a87020'][steg(m)] });
-      const nx = STEG_XP[steg(m) + 1]; stapel(x + 12, yy + 108, cw - 24, 8, nx ? (m.xp - STEG_XP[steg(m)]) / (nx - STEG_XP[steg(m)]) : 1, '#f6d050'); });
+      const nx = STEG_XP[steg(m) + 1];
+      if(nx) stapel(x + 12, yy + 108, cw - 24, 8, (m.xp - STEG_XP[steg(m)]) / (nx - STEG_XP[steg(m)]), '#f6d050');
+      else { yta('album-fore-' + i, x + 3, yy + 6, cw - 6, ch - 12, () => oppna('fore', { m })); txt(L(['Before/after', 'Före/efter']), x + cw / 2, yy + 112, { size: 10, bold: 1, align: 'center', farg: '#2a7a78', max: cw - 16 }); } });   // stark (s8): kortet öppnar före och efter
     klippSlut(r, y0 + Math.ceil(lista.length / kol) * ch + 10);
+  },
+  // före och efter (s8): bilden som delas, en rad om vad den visar och Dela
+  fore(M){
+    const m = M.m; if(!m){ R.modal = null; return; }
+    const text = L(['{0} started as a beginner in your gym and is strong now. Share the picture with your friends!', '{0} började som nybörjare i ditt gym och är stark nu. Dela bilden med dina kompisar!'], m.n);
+    const rr = rader(text, W - 16 - 28 - 8, 13, true);
+    const r = modalRam(L(['Before and after', 'Före och efter']), { h: 44 + 6 + FORE_H + 12 + rr.length * 17 + 8 + 48 + 8 });
+    const bw = Math.min(320, Math.floor(r.w / 2) * 2), bx = r2(r.x + (r.w - bw) / 2);
+    g.drawImage(foreCanvas(m, bw, DPR), bx, r.y + 6, bw, FORE_H);
+    let y = r.y + 6 + FORE_H + 12;
+    rr.forEach((t, i) => txt(t, r.x + 4, y + 8 + i * 17, { size: 13, bold: 1, farg: '#fff8ec', kant: '#56321e' }));
+    y += rr.length * 17 + 8;
+    knapp('foreDela', r.x, y, r.w, 48, L(['Share', 'Dela']), () => foreDela(m), { farg: 'gron', size: 16 });
   },
   // stjärnmedlemmen (s2): vem, målet, hur långt det är kvar och vad det ger
   stjarna(M){
@@ -1775,6 +1790,49 @@ function buTick(dt){
 const temaVal = (typ) => S.tema && S.tema[typ] ? TEMA[typ].find(t => t.id === S.tema[typ]) : null;
 const golvTyp = () => (temaVal('golv') || { g: lok().golv }).g;
 const vaggStil = () => (temaVal('vagg') || { v: lok().vagg }).v;
+// ---------- före och efter (s8) ----------
+// Bilden ritas i Drömgården-stilen med samma 2×2-punkter som spelet: gymmets vägg och golv (med valt tema), namnet på en
+// träskylt, medlemmen som nybörjare och som stark med lappar ovanför, en pil emellan och en lapp med namnet längst ner.
+// w = bredd i skärmpunkter (högst 320), k = pixlar per skärmpunkt (DPR i rutan, 3 i filen som delas: 960 × 696).
+const FORE_H = 232;
+function foreCanvas(m, w, k){
+  const nyckel = [m.n, m.xp >= STEG_XP[2], LANG, S.gymNamn, golvTyp(), vaggStil(), w, k].join('|');
+  if(R.foreBild && R.foreBild.nyckel === nyckel) return R.foreBild.c;
+  const c = document.createElement('canvas'); c.width = w * k; c.height = FORE_H * k;
+  const x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); x.imageSmoothingEnabled = false;
+  const ri = (b, X, Y) => x.drawImage(b, X, Y, b.width * 2, b.height * 2);
+  const f = (col, X, Y, B, H) => { x.fillStyle = col; x.fillRect(X, Y, B, H); };
+  const t = (s, X, Y, o) => { x.font = `${o.bold ? 700 : 400} ${o.size}px ${FONT}`; x.textAlign = o.align || 'center'; x.textBaseline = 'middle';
+    s = String(s); if(o.max && x.measureText(s).width > o.max){ while(s.length > 1 && x.measureText(s + '…').width > o.max) s = s.slice(0, -1); s += '…'; }
+    if(o.kant){ x.fillStyle = o.kant; for(const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) x.fillText(s, X + dx, Y + dy); }
+    x.fillStyle = o.farg || '#52301e'; x.fillText(s, X, Y); return x.measureText(s).width; };
+  for(let j = 0; j < 6; j++) for(let i = 0; i * 32 < w; i++) ri(G.golvRuta(golvTyp(), i + 2, j + 2), i * 32, 64 + j * 32);
+  for(let i = 0; i * 32 < w; i++) ri(G.vaggRuta(vaggStil(), i + 1), i * 32, 0);
+  // träskylten med gymmets namn
+  x.font = `700 15px ${FONT}`; const pw = Math.min(w - 24, Math.floor((x.measureText(S.gymNamn).width + 36) / 2) * 2), px = Math.floor((w - pw) / 4) * 2;
+  f('rgba(42,28,30,.3)', px + 2, 40, pw - 4, 2); f('#2a1c1e', px + 2, 8, pw - 4, 32); f('#2a1c1e', px, 10, pw, 28);
+  f('#7c4a2a', px + 2, 10, pw - 4, 28); f('#a46a3a', px + 2, 10, pw - 4, 24); f('#c98e52', px + 4, 10, pw - 8, 2); f('#c98e52', px + 2, 12, 2, 20);
+  t(S.gymNamn, w / 2, 23, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e', max: pw - 16 });
+  // lapparna, figurerna och pilen
+  const lapp2 = (X, Y, B, H, nal) => { f('rgba(42,28,30,.28)', X + 2, Y + 4, B, H); f('#9c7a48', X, Y, B, H); f('#f2e0b8', X + 2, Y + 2, B - 4, H - 4); f('#fff4dc', X + 2, Y + 2, B - 4, 2); f('#c8a468', X + 2, Y + H - 4, B - 4, 2);
+    if(nal){ const mx = X + Math.floor(B / 4) * 2; f('#2a1c1e', mx - 2, Y - 6, 4, 10); f('#2a1c1e', mx - 4, Y - 4, 8, 6); f(nal, mx - 2, Y - 4, 4, 6); f('#fff8ec', mx - 2, Y - 4, 2, 2); } };
+  const kol = [Math.floor(w * 0.27 / 2) * 2, Math.floor(w * 0.73 / 2) * 2];
+  [[0, 'sta', 0, L(['Before', 'Före']), '#a89a88'], [2, 'jubel', 1, L(['After', 'Efter']), '#e8643c']].forEach(([st, pose, fr, rub, nal], i) => {
+    const cx = kol[i]; lapp2(cx - 40, 76, 80, 24, nal); t(rub, cx, 89, { size: 13, bold: 1 });
+    ri(G.figur(m.l, st, pose, fr, false, 0, m.g), cx - G.FW, 104); });
+  const ax = Math.floor(w / 4) * 2 - 12, ay = 132, P = ['#ffb890', '#e8643c', '#b04428', '#2a1c1e'];
+  f(P[3], ax - 2, ay - 2, 16, 12); f(P[1], ax, ay, 12, 8); f(P[0], ax, ay, 12, 2); f(P[2], ax, ay + 6, 12, 2);
+  for(let i = 0; i < 7; i++){ const h = 22 - i * 4; if(h <= 0) break; f(P[3], ax + 12 + i * 2, ay + 4 - h / 2 - 2, 2, h + 4); f(i === 0 ? P[2] : P[1], ax + 12 + i * 2, ay + 4 - h / 2, 2, h); f(P[0], ax + 12 + i * 2, ay + 4 - h / 2, 2, 2); }
+  // lappen längst ner
+  lapp2(8, 178, w - 16, 46, '#f6d050');
+  t(L(['{0}: from {1} to {2}', '{0}: från {1} till {2}'], m.n, L(STEGNAMN[0]), L(STEGNAMN[2])), w / 2, 195, { size: 14, bold: 1, max: w - 32 });
+  t('Fitness Tycoon: Idle Gym', w / 2, 212, { size: 11, bold: 1, farg: '#8a5a14', max: w - 32 });
+  R.foreBild = { nyckel, c }; return c;
+}
+function foreDela(m){
+  const c = foreCanvas(m, 320, 3);
+  PL.delaBild(c, L(['{0} got strong at {1}!', '{0} blev stark på {1}!'], m.n, S.gymNamn), 'fore-efter.png').then((r) => { PL.h('fore_efter', { plats: r }); }, () => {});
+}
 const temaKopt = (typ, id) => !!(S.tema && S.tema.kopt[typ + '.' + id]);
 function temaValj(typ, t){   // t = null: gymmets eget
   if(!S.tema) S.tema = { golv: null, vagg: null, kopt: {} };
@@ -2220,6 +2278,10 @@ function tipsKoll(){
   if(S.stj && !S.tips.stj){ const f = R.folk.find(f => f.m === S.stj && f.ts !== 'in' && f.ts !== 'ut');
     if(f){ const m = S.stj; visaTips('stj', L(['Star member! {0} wants to {1} and needs {2} sessions. Reward: {3} diamonds and a gold card in the album.', 'Stjärnmedlem! {0} vill {1} och behöver {2} pass. Belöning: {3} diamanter och ett guldkort i albumet.'], m.n, L(STJARNMAL[m.mal].namn), m.krav, STJ_DIA),
       { ik: 'stjarna', farg: ['#fff0a0', '#f6d050', '#c8962c'], ytor: ['stjarnmedlem'], giltig: () => S.stj === m, varld: () => R.folk.includes(f) && !f.dold && f.ts !== 'ut' ? { x: f.x, y: f.y - (G.FAY * 2 + 30) / TS } : null }); return; } }
+  // första medlemmen som blir stark (s8): bilden före och efter, en gång
+  if(!S.tips.fore && R.foreM && S.medl.includes(R.foreM)){ const m = R.foreM;
+    visaTips('fore', L(['{0} is strong now! See the before and after picture and share it with your friends.', '{0} är stark nu! Se bilden före och efter och dela den med dina kompisar.'], m.n),
+      { ik: 'stjarna', farg: ['#fff0a0', '#f6d050', '#c8962c'], knapp: { id: 'foreKnapp', text: L(['Before and after', 'Före och efter']), f: () => oppna('fore', { m }) } }); return; }
   // söndagens lyfttävling (s6): första söndagen, en gång
   if(!S.tips.lyft && lyftVantar()){ visaTips('lyft', L(['It\'s Sunday: lift contest! Tap Friends and let your three strongest members lift against your friends\'.', 'Det är söndag: lyfttävling! Tryck på Kompisar och låt dina tre starkaste medlemmar lyfta mot kompisarnas.']),
     { mal: 'kompisar', ik: 'hantel', giltig: lyftVantar }); return; }
@@ -2334,7 +2396,7 @@ window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: 
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla, nyttGolv: () => { OCC = occ(); },
   gymRuta: () => ({ x0: zsx(IX) - 16 * R.zoom, x1: zsx(IX + IC()) + 16 * R.zoom, y0: zsy(IY) - 64 * R.zoom, y1: zsy(IY + IR()) + 16 * R.zoom }),
-  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, inkMult, sondag: (v) => { R.sondagTest = !!v; }, handelse: (id) => { R.handTest = id; S.hand = null; if(id) handKoll(); return S.hand; }, handBonus, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, malForbi: () => { let i = 0; while(i++ < 50 && malKlart(malNr(S.mal))) S.mal++; return S.mal; }, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, inkMult, sondag: (v) => { R.sondagTest = !!v; }, handelse: (id) => { R.handTest = id; S.hand = null; if(id) handKoll(); return S.hand; }, handBonus, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, foreCanvas, malForbi: () => { let i = 0; while(i++ < 50 && malKlart(malNr(S.mal))) S.mal++; return S.mal; }, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }

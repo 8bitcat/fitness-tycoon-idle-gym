@@ -60,7 +60,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if((await S()).modal){ await bild('efter-guiden-modal'); await stang(); }
   await bild('spelet');
   // stjärnmedlemmar (s2) kommer bara i sin egen del av testet, så att deras tips inte står i vägen för de andra tipsen
-  await p.evaluate(() => { window.SPEL.S().stjNasta = Date.now() + 864e5; window.SPEL.S().tips.hand = 1; window.SPEL.S().tips.lyft = 1; window.SPEL.S().tips.tema = 1; });   // stjärnmedlemmar (s2) och veckans tips (s5) bara i sina egna block
+  await p.evaluate(() => { window.SPEL.S().stjNasta = Date.now() + 864e5; window.SPEL.S().tips.hand = 1; window.SPEL.S().tips.lyft = 1; window.SPEL.S().tips.tema = 1; window.SPEL.S().tips.fore = 1; });   // stjärnmedlemmar (s2) och veckans tips (s5) bara i sina egna block
 
   // ---- alla skärmar ----
   await p.evaluate(() => window.SPEL.ge(500000, 500));
@@ -615,6 +615,45 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await p.evaluate(() => { const s = window.SPEL.S(); s.dia = 200; s.tema = { golv: 'skola', vagg: 'skola', kopt: { 'golv.skola': 1, 'vagg.skola': 1 } }; });
     await p.waitForTimeout(200); await bild('tema-gymmet-skola');
     await p.evaluate((spar) => { const s = window.SPEL.S(), R = window.SPEL.R(); for(const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(spar)); s.tips.tema = 1; R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.spar); }
+
+  // före och efter (s8): en medlem som blir stark på riktigt (sista passet) ger tipset, knappen öppnar bilden, Dela skickar
+  // en png med namnet och gymmet (Web Share med filer), och utan fildelning bara texten. Albumets starka kort öppnar bilden.
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const spar = JSON.stringify(s);
+      delete s.tips.fore; R.foreM = null; R.tips = null; R.modal = null; s.pol.length = 0; window.SPEL.fart(1); window.SPEL.zoom(null);
+      let f = null; for(let i = 0; i < 60 && !f; i++){ if(R.folk.length < 4) window.SPEL.spawna(); window.SPEL.spola(2); f = R.folk.find(f => f.ts === 'tranar' && f.m.xp < 20); }   // tidigare block tömde gymmet
+      if(!f) return { spar, ingen: R.folk.map(f => f.ts).join(',') };
+      f.m.xp = 19; f.t = 0.01; window.SPEL.spola(0.1); window.SPEL.tipsKoll();
+      return { spar, namn: f.m.n, xp: f.m.xp, gym: s.gymNamn, tips: window.SPEL.tips() }; });
+    console.log('stark:', fore.namn, fore.xp, 'tips:', fore.tips && fore.tips.text);
+    if(fore.ingen != null) fel.push('ingen medlem tränar (före och efter): ' + fore.ingen);
+    else {
+      if(!fore.tips || fore.tips.id !== 'fore' || !fore.tips.text.includes(fore.namn)) fel.push('tipset om före och efter: ' + JSON.stringify(fore.tips));
+      await p.waitForTimeout(150); await bild('fore-tips');
+      if(!(await tryck(/^foreKnapp$/))) fel.push('Före och efter (tipset) gick inte att trycka på');
+      if((await S()).modal !== 'fore') fel.push('rutan Före och efter öppnades inte');
+      await bild('fore-ruta');
+      // telefonen kan dela filer: en png med texten
+      await p.evaluate(() => { window.__delat = []; navigator.canShare = (d) => !!(d && d.files); navigator.share = async (d) => { window.__delat.push({ filer: (d.files || []).map(f => [f.name, f.type, f.size]), text: d.text }); }; });
+      if(!(await tryck(/^foreDela$/))) fel.push('Dela gick inte att trycka på');
+      // telefonen kan inte dela filer: bara texten och länken
+      await p.evaluate(() => { navigator.canShare = () => false; });
+      await tryck(/^foreDela$/);
+      const delat = await p.evaluate(() => window.__delat);
+      console.log('delat:', JSON.stringify(delat));
+      const [d1, d2] = delat;
+      if(!d1 || d1.filer.length !== 1 || d1.filer[0][1] !== 'image/png' || d1.filer[0][2] < 5000 || !d1.text.includes(fore.namn) || !d1.text.includes(fore.gym) || !/apps\.apple\.com/.test(d1.text)) fel.push('bilden delades inte: ' + JSON.stringify(d1));
+      if(!d2 || d2.filer.length || !d2.text.includes(fore.namn)) fel.push('texten delades inte utan fildelning: ' + JSON.stringify(d2));
+      const png = await p.evaluate((n) => { const m = window.SPEL.S().medl.find(m => m.n === n); return window.SPEL.foreCanvas(m, 320, 3).toDataURL('image/png'); }, fore.namn);
+      fs.writeFileSync(path.join(UT, LANG + '-fore-efter-delad.png'), Buffer.from(png.split(',')[1], 'base64'));
+      await stang();
+      if(await p.evaluate(() => !!window.SPEL.R().tips)) fel.push('tipset om före och efter stod kvar');
+      await p.evaluate(() => window.SPEL.oppna('album')); await p.waitForTimeout(200); await bild('fore-album');
+      if(!(await tryck(/^album-fore-\d+$/))) fel.push('det starka kortet i albumet gick inte att trycka på');
+      if((await S()).modal !== 'fore') fel.push('albumets starka kort öppnade inte före och efter');
+      await stang();
+    }
+    await p.evaluate((spar) => { const s = window.SPEL.S(), R = window.SPEL.R(); for(const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(spar)); s.tips.fore = 1; R.foreM = null; R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.spar); }
 
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();

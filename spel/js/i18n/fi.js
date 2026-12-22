@@ -464,5 +464,14 @@ export default {
   "Brick": "Tiili",
   "Painted": "Maalattu",
   "Arena": "Areena",
-  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Uutta: lattiat ja seinät! Neonia, marmoria tai vanhaa koulua timanteilla. Napauta Rakenna ja katso kohdasta Sisustus."
+  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Uutta: lattiat ja seinät! Neonia, marmoria tai vanhaa koulua timanteilla. Napauta Rakenna ja katso kohdasta Sisustus.",
+  "After": "Jälkeen",
+  "Before": "Ennen",
+  "Before and after": "Ennen ja jälkeen",
+  "Before/after": "Ennen/jälkeen",
+  "Share": "Jaa",
+  "{0} got strong at {1}!": "{0} vahvistui salilla {1}!",
+  "{0} is strong now! See the before and after picture and share it with your friends.": "{0} on nyt vahva! Katso ennen ja jälkeen -kuva ja jaa se kavereillesi.",
+  "{0} started as a beginner in your gym and is strong now. Share the picture with your friends!": "{0} aloitti salillasi aloittelijana ja on nyt vahva. Jaa kuva kavereillesi!",
+  "{0}: from {1} to {2}": "{0}: ennen {1}, nyt {2}"
 };

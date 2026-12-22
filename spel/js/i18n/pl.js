@@ -464,5 +464,14 @@ export default {
   "Brick": "Cegła",
   "Painted": "Malowana",
   "Arena": "Arena",
-  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Nowość: podłogi i ściany! Neon, marmur lub stara szkoła za diamenty. Dotknij Buduj i zajrzyj do Dekor."
+  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Nowość: podłogi i ściany! Neon, marmur lub stara szkoła za diamenty. Dotknij Buduj i zajrzyj do Dekor.",
+  "After": "Po",
+  "Before": "Przed",
+  "Before and after": "Przed i po",
+  "Before/after": "Przed/po",
+  "Share": "Udostępnij",
+  "{0} got strong at {1}!": "{0} stał się silny w {1}!",
+  "{0} is strong now! See the before and after picture and share it with your friends.": "{0} jest teraz silny! Zobacz zdjęcie przed i po i udostępnij je znajomym.",
+  "{0} started as a beginner in your gym and is strong now. Share the picture with your friends!": "{0} zaczynał jako początkujący w twojej siłowni, a teraz jest silny. Udostępnij zdjęcie znajomym!",
+  "{0}: from {1} to {2}": "{0}: z {1} na {2}"
 };

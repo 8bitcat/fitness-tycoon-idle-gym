@@ -464,5 +464,14 @@ export default {
   "Brick": "Baksteen",
   "Painted": "Geverfd",
   "Arena": "Arena",
-  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Nieuw: vloeren en muren! Neon, marmer of old school voor diamanten. Tik op Bouw en kijk bij Decor."
+  "New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.": "Nieuw: vloeren en muren! Neon, marmer of old school voor diamanten. Tik op Bouw en kijk bij Decor.",
+  "After": "Na",
+  "Before": "Voor",
+  "Before and after": "Voor en na",
+  "Before/after": "Voor/na",
+  "Share": "Delen",
+  "{0} got strong at {1}!": "{0} is sterk geworden bij {1}!",
+  "{0} is strong now! See the before and after picture and share it with your friends.": "{0} is nu sterk! Bekijk de voor-en-na-foto en deel hem met je vrienden.",
+  "{0} started as a beginner in your gym and is strong now. Share the picture with your friends!": "{0} begon als beginner in je sportschool en is nu sterk. Deel de foto met je vrienden!",
+  "{0}: from {1} to {2}": "{0}: van {1} naar {2}"
 };
