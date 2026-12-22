@@ -25,6 +25,10 @@ export const SAKER = {
   spin: { w: 4, h: 3, niva: 9, pris: 200000, ink: 32, tid: 10, typ: 'spin', kat: 'ytor', larare: 'spin', ikon: 'lopband', platser: [[0.6, 1.75, 'cykel'], [1.6, 1.75, 'cykel'], [2.6, 1.75, 'cykel'], [1.1, 2.75, 'cykel'], [2.1, 2.75, 'cykel']], larPlats: [3.5, 0.75, 'cykel'], namn: ['Spin studio', 'Spinsal'], text: ['Five bikes and loud music. Needs a spin instructor.', 'Fem cyklar och hög musik. Kräver en spininstruktör.'] },
   pump: { w: 4, h: 3, niva: 10, pris: 400000, ink: 40, tid: 10, typ: 'pump', kat: 'ytor', larare: 'pump', ikon: 'hantel', platser: [[0.85, 1.55, 'pump'], [2.0, 1.55, 'pump'], [3.15, 1.55, 'pump'], [1.4, 2.55, 'pump'], [2.6, 2.55, 'pump']], larPlats: [2, 0.55, 'pump'], namn: ['Pump studio', 'Pump-sal'], text: ['Group class for five. Needs a Pump instructor.', 'Gruppass för fem. Kräver en Pump-instruktör.'] },
   hyrox: { w: 4, h: 2, niva: 11, pris: 900000, ink: 60, tid: 10, typ: 'hyrox', kat: 'ytor', larare: 'hyrox', ikon: 'blixt', platser: [[0.7, 1.2, 'hyrox'], [2.0, 1.55, 'hopp'], [3.2, 1.3, 'hopp']], larPlats: [2.0, 0.6, 'coach'], namn: ['Hybrid lane', 'Hybrid-bana'], text: ['Sled, wall balls and sandbags. Top pay.', 'Släde, wall balls och sandsäckar. Bäst betalt.'] },
+  // mittspelet (s1): en ny maskin för gym 8, 9 och 10
+  klatter: { w: 2, h: 1, niva: 12, pris: 700000, ink: 70, tid: 10, typ: 'klattra', kat: 'fritt', ikon: 'upp', platser: [[0.55, 0.9, 'pullup'], [1.45, 0.9, 'pullup']], namn: ['Climbing wall', 'Klättervägg'], text: ['Colourful holds all the way up. Two climb at once.', 'Färgglada grepp ända upp. Två klättrar samtidigt.'] },
+  isbad: { w: 2, h: 1, niva: 14, pris: 2000000, ink: 120, tid: 12, typ: 'isbad', kat: 'service', ikon: 'svett', platser: [[0.5, 0.75, 'dold'], [1.5, 0.75, 'dold']], namn: ['Ice baths', 'Isbad'], text: ['Two ice-cold tubs after training. Brr – and well paid.', 'Två iskalla kar efter passet. Brr – och bra betalt.'] },
+  boxring: { w: 3, h: 3, niva: 16, pris: 5000000, ink: 150, tid: 10, typ: 'ring', kat: 'ytor', ikon: 'hjarta', platser: [[1.05, 1.75, 'boxa'], [1.95, 1.75, 'boxa', 1]], namn: ['Boxing ring', 'Boxningsring'], text: ['A real ring with ropes. Two members spar at a time.', 'En riktig ring med rep. Två medlemmar sparrar åt gången.'] },
   vaxt: { w: 1, h: 1, niva: 0, pris: 80, trivsel: 1, kat: 'dekor', ikon: 'hjarta', namn: ['Plant', 'Växt'], text: ['A little green makes the gym nicer.', 'Lite grönt gör gymmet trivsammare.'] },
   vatten: { w: 1, h: 1, niva: 1, pris: 300, trivsel: 2, kat: 'dekor', ikon: 'svett', namn: ['Water cooler', 'Vattenautomat'], text: ['Free water. Members like that.', 'Gratis vatten. Det gillar medlemmarna.'] },
   spegel: { w: 1, h: 1, niva: 2, pris: 800, trivsel: 2, kat: 'dekor', ikon: 'stjarna', namn: ['Mirror', 'Spegel'], text: ['For checking your form. And your muscles.', 'För att kolla tekniken. Och musklerna.'] },
@@ -113,15 +117,28 @@ export const MAL = [
   { typ: 'lokal', n: 7, mynt: 250000, dia: 60, namn: ['Move into the old factory', 'Flytta in i gamla fabriken'] },
   { typ: 'har', id: 'hyrox', n: 1, mynt: 300000, namn: ['Build a Hybrid lane', 'Bygg en Hybrid-bana'] },
   { typ: 'anst', id: 'hyrox', n: 1, mynt: 300000, dia: 60, namn: ['Hire a Hybrid coach', 'Anställ en Hybrid-coach'] },
+  { typ: 'har', id: 'klatter', n: 1, mynt: 150000, dia: 30, namn: ['Build a climbing wall', 'Bygg en klättervägg'] },
+  { typ: 'uppg', id: 'yoga', n: 3, mynt: 100000, namn: ['Upgrade the yoga studio to Pro', 'Uppgradera yogasalen till Proffs'] },
+  { typ: 'har', id: 'spin', n: 2, mynt: 150000, dia: 30, namn: ['Build a second spin studio', 'Bygg en andra spinsal'] },
   { typ: 'lokal', n: 8, mynt: 600000, dia: 80, namn: ['Move into the sports hall', 'Flytta in i sporthallen'] },
+  { typ: 'anst', id: 'spin', n: 2, mynt: 250000, namn: ['Hire a second spin instructor', 'Anställ en andra spininstruktör'] },
+  { typ: 'har', id: 'isbad', n: 1, mynt: 400000, dia: 40, namn: ['Put in ice baths', 'Ställ in isbad'] },
   { typ: 'starka', s: 2, n: 12, mynt: 800000, namn: ['Get 12 members really strong', 'Få 12 medlemmar riktigt starka'] },
+  { typ: 'uppg', id: 'hyrox', n: 2, mynt: 600000, dia: 40, namn: ['Upgrade the Hybrid lane', 'Uppgradera Hybrid-banan'] },
   { typ: 'in', n: 5000, mynt: 1000000, dia: 50, namn: ['Check in 5,000 members', 'Blippa in 5 000 medlemmar'] },
+  { typ: 'in', n: 10000, mynt: 1200000, dia: 50, namn: ['Check in 10,000 members', 'Blippa in 10 000 medlemmar'] },
   { typ: 'lokal', n: 9, mynt: 1500000, dia: 100, namn: ['Open the City Arena', 'Öppna stadsarenan'] },
+  { typ: 'har', id: 'boxring', n: 1, mynt: 1500000, dia: 50, namn: ['Build a boxing ring', 'Bygg en boxningsring'] },
+  { typ: 'uppg', id: 'spin', n: 3, mynt: 1500000, namn: ['Upgrade a spin studio to Pro', 'Uppgradera en spinsal till Proffs'] },
+  { typ: 'starka', s: 2, n: 20, mynt: 2000000, dia: 60, namn: ['Get 20 members really strong', 'Få 20 medlemmar riktigt starka'] },
+  { typ: 'in', n: 20000, mynt: 2500000, dia: 50, namn: ['Check in 20,000 members', 'Blippa in 20 000 medlemmar'] },
+  { typ: 'har', id: 'isbad', n: 2, mynt: 2500000, dia: 50, namn: ['Put in a second ice bath', 'Ställ in ett andra isbad'] },
+  { typ: 'in', n: 25000, mynt: 3000000, dia: 60, namn: ['Check in 25,000 members', 'Blippa in 25 000 medlemmar'] },
 ];
 // efter listan: «Tjäna X mynt» i det oändliga
 export function malNr(i){
   if(i < MAL.length) return MAL[i];
-  const k = i - MAL.length + 1, n = Math.round(1e6 * Math.pow(1.8, k - 1));
+  const k = i - MAL.length + 1, n = Math.round(6e6 * Math.pow(1.5, k - 1));   // s1: börjar där mittspelets lista slutar, och 1,5 i stället för 1,8 så att väntan inte växer för fort
   return { typ: 'tjana', n, mynt: Math.round(n / 8), dia: 20, namn: ['Earn {0} coins in total', 'Tjäna {0} mynt totalt'], arg: n };
 }
 export const gymNiva = (klara) => Math.floor(klara / 3);
@@ -135,5 +152,5 @@ export const NAMN = ['Ada', 'Ali', 'Alma', 'Ana', 'Ben', 'Bo', 'Cleo', 'Dan', 'E
 export const STEG_XP = [0, 6, 20];          // xp för steg 1 (i form) och 2 (stark)
 export const STEGNAMN = [['Beginner', 'Nybörjare'], ['In shape', 'I form'], ['Strong', 'Stark']];
 // önskan → ikon i pratbubblan
-export const TYPIKON = { spring: 'lopband', bank: 'hantel', cykel: 'lopband', curl: 'hantel', rodd: 'lopband', boxa: 'hjarta', pullup: 'upp', knaboj: 'hantel', kabel: 'hantel', rigg: 'upp', yoga: 'yoga', pump: 'hantel', hyrox: 'blixt', spin: 'lopband' };
-export const TYPNAMN = { spring: ['run on the treadmill', 'springa på löpbandet'], bank: ['bench press', 'köra bänkpress'], cykel: ['ride a spin bike', 'cykla'], curl: ['lift dumbbells', 'lyfta hantlar'], rodd: ['row', 'ro'], boxa: ['box', 'boxas'], pullup: ['do pull-ups', 'göra pull-ups'], knaboj: ['squat', 'köra knäböj'], kabel: ['use the cable machine', 'köra kabelmaskinen'], rigg: ['train on the rig', 'träna i riggen'], yoga: ['do yoga', 'köra yoga'], pump: ['do Pump', 'köra Pump'], hyrox: ['do hybrid training', 'köra hybridträning'], spin: ['join a spin class', 'köra spin'] };
+export const TYPIKON = { klattra: 'upp', isbad: 'svett', ring: 'hjarta', spring: 'lopband', bank: 'hantel', cykel: 'lopband', curl: 'hantel', rodd: 'lopband', boxa: 'hjarta', pullup: 'upp', knaboj: 'hantel', kabel: 'hantel', rigg: 'upp', yoga: 'yoga', pump: 'hantel', hyrox: 'blixt', spin: 'lopband' };
+export const TYPNAMN = { klattra: ['climb the wall', 'klättra'], isbad: ['take an ice bath', 'isbada'], ring: ['box in the ring', 'boxas i ringen'], spring: ['run on the treadmill', 'springa på löpbandet'], bank: ['bench press', 'köra bänkpress'], cykel: ['ride a spin bike', 'cykla'], curl: ['lift dumbbells', 'lyfta hantlar'], rodd: ['row', 'ro'], boxa: ['box', 'boxas'], pullup: ['do pull-ups', 'göra pull-ups'], knaboj: ['squat', 'köra knäböj'], kabel: ['use the cable machine', 'köra kabelmaskinen'], rigg: ['train on the rig', 'träna i riggen'], yoga: ['do yoga', 'köra yoga'], pump: ['do Pump', 'köra Pump'], hyrox: ['do hybrid training', 'köra hybridträning'], spin: ['join a spin class', 'köra spin'] };

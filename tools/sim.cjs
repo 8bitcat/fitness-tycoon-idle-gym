@@ -2,6 +2,7 @@
 // node tools/sim.cjs [dagar=14] [pass per dag=3] [minuter per pass=8] [dia]
 //   dia = provspelaren använder diamanterna (myntpåsar och resten vid väggen, p4). Klockan (Date.now) går fram med
 //   passen och tiden borta, så att det som räknas per dag (myntpåsarna) börjar om varje speldag.
+// SIM_DETALJ=1 skriver också ut, per dag: inblippade totalt, besvikna (ledsen), pölar, sakerna och var de står.
 // Spelaren trycker själv i passen och är borta mellan dem (offlineintäkten räknas som i spelet: ips × min(borta, kassaskåp) × 0,5).
 const fs = require('fs'), path = require('path'), http = require('http');
 const { stubbaServern } = require('./serverstub.cjs');
@@ -19,7 +20,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.evaluate(() => { window.SPEL.R().modal = null; window.SPEL.guideHoppa(); window.SPEL.R().modal = null;
     const nu0 = Date.now.bind(Date); let off = 0; window.__tid = (ms) => { off += ms; }; Date.now = () => nu0() + off; });
   const borta = [4, 4, 16].slice(0, PASS); while(borta.length < PASS) borta.unshift(3);
-  let aktiv = 0, sistNiva = -1, sistLokal = -1;
+  let aktiv = 0, sistNiva = -1, sistLokal = -1, sistMal = -1;
   const t0 = Date.now();
   for(let d = 1; d <= DAGAR; d++){
     for(let ps = 0; ps < PASS; ps++){
@@ -28,14 +29,14 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
         const r = await p.evaluate((dia) => { window.SPEL.spola(5); window.SPEL.bot({ tryck: true, dia }); const S = window.SPEL.S(); return { mal: S.mal, lokal: S.lokal, mynt: Math.floor(S.mynt), ips: S.ips || 0 }; }, DIA);
         aktiv += 5;
         const niva = Math.floor(r.mal / 3);
-        if(niva !== sistNiva || r.lokal !== sistLokal){ console.log(`dag ${d} pass ${ps + 1} · ${(aktiv / 60).toFixed(1)} min spelat · nivå ${niva} · gym ${r.lokal + 1} · mål ${r.mal} · mynt ${r.mynt} · ${r.ips.toFixed(1)}/s`); sistNiva = niva; sistLokal = r.lokal; }
+        if(niva !== sistNiva || r.lokal !== sistLokal || r.mal !== sistMal){ sistMal = r.mal; console.log(`dag ${d} pass ${ps + 1} · ${(aktiv / 60).toFixed(1)} min spelat · nivå ${niva} · gym ${r.lokal + 1} · mål ${r.mal} · mynt ${r.mynt} · ${r.ips.toFixed(1)}/s`); sistNiva = niva; sistLokal = r.lokal; }
       }
       // borta
       const h = borta[ps];
       await p.evaluate((ms) => window.__tid(ms), (h * 3600 + MIN * 60) * 1000);
       const off = await p.evaluate((h) => { const S = window.SPEL.S(); const KT = [2, 4, 6, 8, 12][S.kassa || 0] * (S.guldkort ? 2 : 1); const m = Math.round((S.ips || 0) * Math.min(h, KT) * 3600 * 0.5); window.SPEL.ge(m); return m; }, h);
-      if(ps === PASS - 1){ const r = await p.evaluate(() => { const S = window.SPEL.S(); return { mal: S.mal, lokal: S.lokal, mynt: Math.floor(S.mynt), ips: S.ips || 0, saker: S.saker.length, dia: S.dia, pers: JSON.stringify(S.personal), betyg: window.SPEL.R().betyg.toFixed(1) }; });
-        console.log(`  ⇒ slut dag ${d}: nivå ${Math.floor(r.mal / 3)}, gym ${r.lokal + 1}, mål ${r.mal}, ${r.saker} saker, personal ${r.pers}, betyg ${r.betyg}, ${r.ips.toFixed(1)}/s, mynt ${r.mynt}, dia ${r.dia} (offline senast +${off})`); }
+      if(ps === PASS - 1){ const r = await p.evaluate(() => { const S = window.SPEL.S(); return { mal: S.mal, lokal: S.lokal, mynt: Math.floor(S.mynt), ips: S.ips || 0, saker: S.saker.length, dia: S.dia, pers: JSON.stringify(S.personal), betyg: window.SPEL.R().betyg.toFixed(1), led: window.SPEL.R().ledsen, pol: S.pol.length, ids: S.saker.reduce((a, s) => (a[s.id] = (a[s.id] || 0) + 1, a), {}), inT: S.inTotal, modal: window.SPEL.R().modal && window.SPEL.R().modal.typ, place: JSON.stringify(window.SPEL.R().place), tips: window.SPEL.R().tips && window.SPEL.R().tips.id, gr: JSON.stringify(window.SPEL.gymRuta()), lay: S.saker.map(s => s.id + "@" + s.x + "," + s.y).join(" ") }; });
+        console.log(`  ⇒ slut dag ${d}: nivå ${Math.floor(r.mal / 3)}, gym ${r.lokal + 1}, mål ${r.mal}, ${r.saker} saker, personal ${r.pers}, betyg ${r.betyg}, ${r.ips.toFixed(1)}/s, mynt ${r.mynt}, dia ${r.dia} (offline senast +${off})`); if(process.env.SIM_DETALJ) console.log(`     inTotal ${r.inT}, ledsen ${r.led}, pölar ${r.pol}, saker ${JSON.stringify(r.ids)}, modal ${r.modal}, place ${r.place}, tips ${r.tips}\n     ${r.lay}`); }
     }
   }
   console.log(await p.evaluate(() => { const S = window.SPEL.S(), R = window.SPEL.R(); const m = S.mal; return 'mål ' + m + ' lokal ' + S.lokal + '\n' + S.saker.map(s => s.id + '@' + s.x + ',' + s.y).join(' ') + '\npump ' + JSON.stringify(window.SPEL.forstaPlats('pump')) + ' spin ' + JSON.stringify(window.SPEL.forstaPlats('spin')); }));

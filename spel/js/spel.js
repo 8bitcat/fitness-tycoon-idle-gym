@@ -12,7 +12,7 @@ const Q = (() => { try { return new URLSearchParams(location.search); } catch { 
 const cv = document.getElementById('spel'), g = cv.getContext('2d');
 const FONT = '"Pix", system-ui, sans-serif';
 const TS = 32;                         // en ruta i CSS-pixlar
-const YTOR = ['yoga', 'pump', 'hyrox', 'omkl', 'spin'];
+const YTOR = ['yoga', 'pump', 'hyrox', 'omkl', 'spin', 'boxring'];
 const LOT_C = 24, LOT_R = 26, IX = 4, IY = 4, TROTT = 22;
 let W = 390, H = 844, DPR = 1, ST = 0, SB = 0;
 const saDiv = document.createElement('div');
@@ -407,7 +407,7 @@ function malKlart(m){
     case 'har': return antal(m.id) >= m.n;
     case 'anst': return (S.personal[m.id] || 0) + (m.id === 'pt' ? S.gratisPT || 0 : 0) >= m.n;
     case 'lokal': return S.lokal >= m.n;
-    case 'uppg': return S.saker.some(s => s.n >= m.n);
+    case 'uppg': return S.saker.some(s => (!m.id || s.id === m.id) && s.n >= m.n);   // med id: just den saken (s1)
     case 'starka': return S.medl.filter(x => steg(x) >= m.s).length >= m.n;
     case 'betyg': return R.betyg >= m.n - 0.05;
     case 'tjana': return S.tjanat >= m.n;
@@ -573,7 +573,8 @@ function ritaVarld(){
   R.pilar = 0;
   if(S.guide.klar && !R.place){ const alla = S.saker.filter(s => SAKER[s.id].ink && !s.trasig && s.n < 3).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n)), kan = alla.filter(s => S.mynt >= uppPris(s.id, s.n));
     // när målet är att uppgradera pekar pilen på den billigaste även innan mynten räcker, så att spelaren vet var det görs (m10)
-    const malUpp = malNr(S.mal).typ === 'uppg', visa = malUpp ? (kan.length ? kan : alla.slice(0, 1)) : kan.slice(0, 1), hopp = Math.sin(R.t * 5) > 0 ? 2 : 0;
+    const mu = malNr(S.mal), malUpp = mu.typ === 'uppg' && !malKlart(mu), malAlla = malUpp && mu.id ? alla.filter(s => s.id === mu.id) : alla, malKan = malAlla.filter(s => kan.includes(s));
+    const visa = malUpp ? (malKan.length ? malKan : malAlla.slice(0, 1)) : kan.slice(0, 1), hopp = Math.sin(R.t * 5) > 0 ? 2 : 0;
     R.pilar = visa.length;
     for(const s of visa){ const d = SAKER[s.id]; rit(G.ikon('upp'), r2(sx(s.x + d.w / 2) - 16), sy(s.y) - 54 - hopp); } }
   // bastuånga
@@ -634,6 +635,7 @@ function skylt(cx, y, text){
 // maskiner som rör sig när någon tränar på dem (a6): löpbandet rullar, cykelhjulen snurrar, rodden glider och säcken gungar
 const RORLIG = { lopband: 1, cykel: 1, rodd: 1, sack: 1, spin: 1 };
 function sakBild(s){
+  if(s.id === 'isbad'){ let b = 0; for(const f of R.folk) if(f.sak === s && f.ts === 'tranar' && f.plats >= 0) b |= 1 << f.plats; return b; }   // vem som sitter i karen (s1)
   if(!RORLIG[s.id] || s.trasig) return 0;
   const f = R.folk.find(f => f.sak === s && f.ts === 'tranar'); if(!f) return 0;
   return s.id === 'rodd' ? [0, 1, 2, 1][Math.floor(f.fi) % 4] : s.id === 'sack' ? Math.floor(R.t * 5) % 4 : Math.floor(R.t * 10) % 4;   // rodden i takt med roddaren
@@ -660,7 +662,7 @@ function ritaFolk(f){
   let pose = 'sta', sp = false;
   if(f.jubel > 0) pose = 'jubel';
   else if(f.ledsenT > 0) pose = 'ledsen';
-  else if(f.ts === 'tranar'){ const pl = platser(f.sak)[f.plats]; pose = pl[2]; sp = pose === 'rodd' || pose === 'cykel' || pose === 'boxa' || pose === 'hyrox' ? false : false; }
+  else if(f.ts === 'tranar'){ const pl = platser(f.sak)[f.plats]; pose = pl[2]; sp = !!pl[3]; }   // fjärde fältet: speglad (den högra boxaren i ringen, s1)
   else if(f.vag.length && f.dir === 1 && turboPa() && (f.ts === 'in' || f.ts === 'tillKo' || f.ts === 'tillBlipp')) pose = 'spring';   // springer in under turbo (a10)
   else if(f.vag.length || (f.ts === 'ko' && f.koGar)){ pose = f.dir === 1 ? 'gaUpp' : f.dir >= 2 ? 'gaSida' : 'ga'; sp = f.dir === 2; }
   else if(f.ts === 'ko' || f.ts === 'blipp' || f.ts === 'service') { pose = 'sta'; }
@@ -1173,7 +1175,8 @@ const MODAL = {
     // tips för mål som inte går att köpa sig till direkt
     const tips = m.typ === 'betyg' ? ['Plants, water coolers, mirrors, speakers, a locker room, a cleaner and a dry floor raise the rating.', 'Växter, vattenautomater, speglar, högtalare, omklädningsrum, en städare och torrt golv höjer betyget.']
       : m.typ === 'starka' ? ['Members get stronger with every session. A personal trainer doubles the progress.', 'Medlemmarna blir starkare för varje pass. En personlig tränare dubblar framstegen.']
-      : m.typ === 'tjana' ? ['Upgrade machines and build more stations to earn faster.', 'Uppgradera maskiner och bygg fler stationer för att tjäna snabbare.'] : null;
+      : m.typ === 'tjana' ? ['Upgrade machines and build more stations to earn faster.', 'Uppgradera maskiner och bygg fler stationer för att tjäna snabbare.']
+      : m.typ === 'uppg' && m.id ? ['Tap it in the gym and upgrade it. The arrow shows where.', 'Tryck på den i gymmet och uppgradera den. Pilen visar var.'] : null;
     if(tips){ lapp(r.x, y, r.w, 62, { nal: '#a874d0' }); stycke(L(tips), r.x + 14, y + 20, r.w - 28, { size: 12, lh: 15 }); y += 74; }
     else {   // betyget förklarat (m9): vad som höjer och sänker det, och vad det ger
       const t = L(['Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.', 'Betyget {0}: dekor, en städare och torrt golv höjer det. Pölar och medlemmar som går besvikna sänker det. Högre betyg ger fler medlemmar.'], R.betyg.toFixed(1));
@@ -1833,7 +1836,7 @@ function kompisAnslut(){
 // testkrokar (Playwright): tryckytor, läget och snabbspolning
 window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), S: () => S, R: () => R, T: R,
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
-  kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla,
+  kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla, nyttGolv: () => { OCC = occ(); },
   gymRuta: () => ({ x0: zsx(IX) - 16 * R.zoom, x1: zsx(IX + IC()) + 16 * R.zoom, y0: zsy(IY) - 64 * R.zoom, y1: zsy(IY + IR()) + 16 * R.zoom }),
   zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
@@ -1842,20 +1845,20 @@ function bot(o = {}){
   if(o.tryck){ const f = R.folk.find(f => f.ts === 'ko'); if(f) blippaIn(f); }
   const kop = (id) => { const d = SAKER[id]; if(!d || d.niva > niva()) return false; const pris = id === 'reception' ? 0 : d.dia ? d.dia : prisFor(id, antal(id)); if(d.dia ? S.dia < pris : S.mynt < pris) return false; if(d.max && antal(id) >= d.max) return false;
     const p = forstaPlats(id); if(!p) return false; R.place = { id, x: p.x, y: p.y }; placera(); return !R.place; };
-  const m = malNr(S.mal);
+  const m = malNr(S.mal); let salt = false;
   if(!malKlart(m)){
     if(m.typ === 'laga'){ for(const s of S.saker) if(s.trasig && S.mynt >= 40){ S.mynt -= 40; s.trasig = 0; } }
-    else if(m.typ === 'har'){ if(!kop(m.id) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id)){ const s = S.saker.filter(s => s.id !== 'reception' && !YTOR.includes(s.id) && s.id !== 'bastu').sort((a, b) => (SAKER[a.id].ink || 0) * a.n - (SAKER[b.id].ink || 0) * b.n)[0]; if(s) saljSak(s); } }
+    else if(m.typ === 'har'){ if(!kop(m.id) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id)){ const s = S.saker.filter(s => s.id !== 'reception' && !YTOR.includes(s.id) && s.id !== 'bastu').sort((a, b) => (SAKER[a.id].ink || 0) * a.n - (SAKER[b.id].ink || 0) * b.n)[0]; if(s){ saljSak(s); salt = true; kop(m.id); } } }   // s1: platsen som blev ledig går till målets sak, inte till en ny cykel (provspelaren fastnade annars på spinsalen)
     else if(m.typ === 'anst'){ if(PERSONAL[m.id].niva <= niva()) anstall(m.id); }
     else if(m.typ === 'lokal'){ if(o.dia && S.mynt < (LOKALER[S.lokal + 1] || {}).pris){ const d = vaggDia(); if(d && S.dia >= d) byggUtDia(); else if(S.dia >= 25 && kopMyntpase()) R.toast = null; } byggUt(); R.modal = null; }
     else if(m.typ === 'betyg'){ if(PERSONAL.stad.niva <= niva() && !(S.personal.stad)) anstall('stad'); S.pol.length = 0;
       const dek = Object.keys(SAKER).filter(id => SAKER[id].trivsel && !SAKER[id].dia && SAKER[id].niva <= niva() && !(SAKER[id].max && antal(id) >= SAKER[id].max)).sort((a, b) => prisFor(a, antal(a)) / SAKER[a].trivsel - prisFor(b, antal(b)) / SAKER[b].trivsel);
       for(const id of dek) if(kop(id)) break; }
-    else if(m.typ === 'uppg'){ const s = S.saker.filter(s => SAKER[s.id].ink && s.n < m.n).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n))[0]; if(s && S.mynt >= uppPris(s.id, s.n)){ S.mynt -= uppPris(s.id, s.n); s.n++; } }
+    else if(m.typ === 'uppg'){ const s = S.saker.filter(s => SAKER[s.id].ink && s.n < m.n && (!m.id || s.id === m.id)).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n))[0]; if(s && S.mynt >= uppPris(s.id, s.n)){ S.mynt -= uppPris(s.id, s.n); s.n++; } }
   }
   // överskott: fler stationer, uppgraderingar, städare, PT, kassaskåp
   const reserv = (() => { const nx = LOKALER[S.lokal + 1]; return m.typ === 'lokal' && nx ? nx.pris : 0; })();
-  const blockerad = m.typ === 'har' && !malKlart(m) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id);
+  const blockerad = m.typ === 'har' && !malKlart(m) && SAKER[m.id].niva <= niva() && (salt || !forstaPlats(m.id));
   for(let i = 0; i < 3 && !blockerad; i++){
     const fri = S.mynt - reserv - (m.typ === 'har' && !malKlart(m) ? prisFor(m.id, antal(m.id)) : 0);
     const kand = Object.keys(SAKER).filter(id => SAKER[id].ink && !SAKER[id].dia && SAKER[id].niva <= niva() && (!SAKER[id].larare || (S.personal[SAKER[id].larare] || 0) > 0)).map(id => ({ id, pris: prisFor(id, antal(id)), v: SAKER[id].ink * (SAKER[id].platser || [1]).length / SAKER[id].tid / (SAKER[id].w * SAKER[id].h) })).filter(k => k.pris * 2 < fri).sort((a, b) => b.v - a.v);

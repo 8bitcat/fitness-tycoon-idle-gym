@@ -624,6 +624,78 @@ const RITA = {
     box(P, x + 3, y + 21, 6, 7, [r[0], r[1], r[3]]); P.rect(x + 3, y + 23, 6, 1, STAL[3]); P.rect(x + 3, y + 26, 6, 1, STAL[3]); P.rect(x + 4, y + 21, 4, 1, GLAS[2]); P.linje(x + 7, y + 20, x + 9, y + 15, r[2]); P.px(x + 6, y + 20, r[2]);
     if(t.n >= 2){ P.rect(x, y - 20, 32, 1, t.f[1]); }
   },
+  // ---- mittspelet (s1): klätterväggen (gym 8), isbaden (gym 9) och boxningsringen (gym 10) ----
+  // klätterväggen: plywoodskivor med färgade grepp, ram i nivåns färg, ett rep och en tjock matta. Klättrarna står på
+  // mattan med händerna uppe (pose pullup), så att de ser ut att hänga i greppen.
+  klatter(P, x, y, w, h, t){
+    const f = t.f, ply = [0xf2dca0, 0xe2c27e, 0xc8a062, 0xa07c48], gm = [GUMMI[0], GUMMI[1], GUMMI[2]];
+    sk(P, x + 1, y + 12, 31, 5);
+    box(P, x + 2, y - 36, 28, 44, ply);
+    for(const sy of [-22, -8]) P.rect(x + 3, y + sy, 26, 1, ply[2]);
+    P.rect(x + 16, y - 35, 1, 42, ply[2]); P.rect(x + 17, y - 35, 1, 42, ply[0]);
+    // greppen: 3×2 med ljus kant uppe till vänster, i alla regnbågens varma färger
+    const GR = [ORANGE, TURK, GULD, PAL.lila, GRON, PAL.rod];
+    const H = [[5, -33, 0], [11, -30, 1], [22, -34, 2], [26, -28, 3], [6, -25, 4], [14, -24, 5], [20, -21, 0], [25, -17, 1], [4, -16, 2], [10, -12, 3], [18, -13, 4], [24, -7, 5], [7, -5, 0], [14, -2, 1], [21, 1, 2], [4, 3, 5], [27, 3, 3]];
+    for(const [hx, hy, c] of H){ const r = GR[c]; P.rect(x + hx, y + hy, 3, 2, r[1]); P.px(x + hx, y + hy, r[0]); P.px(x + hx + 2, y + hy + 1, r[2] ?? r[1]); }
+    // ramen och toppen i nivåns färg
+    stolpe(P, x, y - 37, 2, 46, f); stolpe(P, x + 30, y - 37, 2, 46, f); balk(P, x, y - 38, 32, 3, f);
+    // repet med karbinhake ner till vänster
+    P.rect(x + 9, y - 35, 1, 22, ORANGE[2]); P.rect(x + 10, y - 35, 1, 22, ORANGE[3]); P.rect(x + 8, y - 13, 3, 3, STAL[1]); P.px(x + 9, y - 12, STAL[3]);
+    // tjock landningsmatta
+    kloss(P, x + 1, y + 8, 30, 3, 4, [0x7ab8c8, 0x5a98ac, 0x3e7890, 0x2a5a70]); P.rect(x + 15, y + 8, 1, 7, 0x3e7890);
+    rost(P, t, [[x + 1, y - 20], [x + 31, y - 5], [x + 6, y - 37]]); glans(P, t, [[x, y - 36], [x, y - 35], [x + 30, y - 36], [x + 4, y - 38]]);
+  },
+  // isbaden: två träkar med isvatten och isbitar, och en liten skylt med en snöflinga. fr = vilka kar som har en
+  // badare (bit 0 vänster, bit 1 höger): då syns huvud och axlar i vattnet med en badmössa.
+  isbad(P, x, y, w, h, t, _, fr = 0){
+    const r = TRA, f = t.f, hud = PAL.hud[1];
+    sk(P, x + 1, y + 12, 31, 5);
+    for(const [i, bx] of [[0, x + 1], [1, x + 17]]){
+      // karet: vattenyta överst, staver framtill och två band i nivåns färg
+      P.rect(bx, y - 4, 14, 3, r[3]); P.rect(bx + 1, y - 3, 12, 2, PAL.vatten[0]); P.rect(bx + 1, y - 2, 12, 1, PAL.vatten[1]);
+      P.rect(bx + 3, y - 3, 2, 1, KRAM); P.px(bx + 10, y - 2, KRAM); P.px(bx + 7, y - 3, VITT[1]);
+      P.rect(bx, y - 1, 14, 13, r[1]); P.rect(bx, y - 1, 1, 13, r[0]); P.rect(bx + 13, y - 1, 1, 13, r[3]);
+      for(let k = 1; k < 4; k++) P.rect(bx + k * 3 + 1, y, 1, 11, r[2]);
+      P.rect(bx, y + 1, 14, 1, f[1]); P.rect(bx, y + 8, 14, 1, f[2]); P.rect(bx, y + 11, 14, 1, r[3]);
+      if(fr & (1 << i)){   // badaren: axlar i vattnet, huvud och badmössa
+        P.rect(bx + 3, y - 4, 8, 2, hud[1]); P.rect(bx + 3, y - 4, 8, 1, hud[0]);
+        P.rect(bx + 5, y - 9, 4, 5, hud[1]); P.rect(bx + 5, y - 9, 1, 5, hud[0]); P.rect(bx + 8, y - 8, 1, 4, hud[2]);
+        P.rect(bx + 5, y - 11, 4, 3, i ? PAL.rod[1] : TURK[1]); P.px(bx + 5, y - 11, i ? PAL.rod[0] : TURK[0]);
+        P.px(bx + 6, y - 7, SVART[2]); P.px(bx + 8, y - 7, SVART[2]); P.rect(bx + 6, y - 5, 2, 1, hud[2]);
+        P.rect(bx + 2, y - 3, 1, 1, KRAM); P.rect(bx + 11, y - 2, 1, 1, KRAM);   // stänk
+      }
+    }
+    // skylten med snöflingan på en pinne mellan karen
+    stolpe(P, x + 15, y - 14, 2, 14, [r[1], r[3]]); box(P, x + 12, y - 21, 9, 9, [VITT[0], VITT[1], VITT[3]]);
+    { const cx = x + 16, cy = y - 17, v = PAL.vatten;   // snöflingan: sex armar
+      P.rect(cx, cy - 3, 1, 7, v[2]); P.linje(cx - 3, cy - 2, cx + 3, cy + 2, v[2]); P.linje(cx - 3, cy + 2, cx + 3, cy - 2, v[2]);
+      P.px(cx, cy, v[1]); P.px(cx - 1, cy - 3, v[1]); P.px(cx + 1, cy - 3, v[1]); P.px(cx - 1, cy + 3, v[3]); P.px(cx + 1, cy + 3, v[3]); }
+    glans(P, t, [[x + 1, y + 1], [x + 17, y + 1]]);
+  },
+  // boxningsringen: golv av duk på en plattform, fyra hörnstolpar med dynor (rött och blått) och tre rep runt.
+  // Repen fram ligger lågt, under boxarnas fötter, så att de inte skär genom figurerna.
+  boxring(P, x, y, w, h, t){
+    const f = t.f, duk = [0xf0e4cc, 0xe0d0b0, 0xc8b490, 0xa8946c];
+    sk(P, x + 1, y + 44, 47, 5);
+    // plattformen: duken uppifrån och kjolen framtill i nivåns färg
+    P.rect(x + 2, y + 2, 44, 36, duk[1]); P.rect(x + 2, y + 2, 44, 1, duk[0]); P.rect(x + 2, y + 2, 1, 36, duk[0]); P.rect(x + 45, y + 3, 1, 35, duk[2]);
+    for(let k = 0; k < 6; k++) P.rect(x + 6 + k * 7, y + 6 + (k % 2) * 13, 2, 1, duk[2]);
+    P.rect(x + 18, y + 16, 12, 8, duk[0]); P.ram(x + 18, y + 16, 12, 8, duk[2]); P.rect(x + 22, y + 19, 4, 2, t.n >= 3 ? GULD[1] : ORANGE[2]);   // mittlogga
+    P.rect(x + 2, y + 38, 44, 6, f[1]); P.rect(x + 2, y + 38, 44, 1, f[0]); P.rect(x + 2, y + 43, 44, 1, f[2]); for(let k = 1; k < 6; k++) P.rect(x + 2 + k * 8, y + 39, 1, 4, f[2]);
+    // repen bak och på sidorna
+    // tre rep (rött, vitt, blått) tätt ihop, så att inga genomskinliga glipor får mörk kontur
+    const REP = [PAL.rod, [VITT[0], VITT[1], VITT[2]], PAL.bla];
+    REP.forEach((c, i) => { P.rect(x + 4, y - 9 + i * 2, 40, 1, c[0]); P.rect(x + 4, y - 8 + i * 2, 40, 1, c[2]); });
+    for(const sx0 of [x + 3, x + 45]) REP.forEach((c, i) => P.linje(sx0, y - 8 + i * 2, sx0, y + 26 + i * 2, c[1]));
+    // hörnstolparna bak
+    for(const [px, c] of [[x + 1, PAL.rod], [x + 44, PAL.bla]]){ stolpe(P, px, y - 13, 3, 16, [STAL[1], STAL[2], STAL[3]]); P.rect(px, y - 11, 3, 10, c[1]); P.rect(px, y - 11, 1, 10, c[0]); }
+    // repen fram (låga) och hörnstolparna fram
+    REP.forEach((c, i) => { P.rect(x + 4, y + 30 + i * 2, 40, 1, c[0]); P.rect(x + 4, y + 31 + i * 2, 40, 1, c[2]); });
+    for(const [px, c] of [[x + 1, PAL.bla], [x + 44, PAL.rod]]){ stolpe(P, px, y + 26, 3, 14, [STAL[1], STAL[2], STAL[3]]); P.rect(px, y + 28, 3, 8, c[1]); P.rect(px, y + 28, 1, 8, c[0]); }
+    // trappan till höger
+    kloss(P, x + 40, y + 42, 7, 2, 3, [STAL[0], STAL[1], STAL[2], STAL[3]]);
+    rost(P, t, [[x + 2, y - 4], [x + 45, y + 31]]); glans(P, t, [[x + 1, y - 13], [x + 44, y - 13], [x + 6, y + 38]]);
+  },
   vaxt(P, x, y, w, h){ sk(P, x + 3, y + 10, 11, 4); vaxt(P, x + 8, y + 12, true); },
   staty(P, x, y, w, h){
     sk(P, x + 2, y + 10, 14, 4);

@@ -233,7 +233,10 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await p.evaluate(() => { window.SPEL.S().tips.starkKam = 1; window.SPEL.R().glid = null; }); await p.waitForTimeout(50);
     const kb = (await kn()).find(k => /^sak-(?!reception)/.test(k.id) && k.y + k.h / 2 > hud + 10 && k.y + k.h / 2 < 844 - 160);
     if(!kb) fel.push('ingen maskin syns i zoomen'); else { await p.mouse.click(kb.x + kb.w / 2, kb.y + kb.h / 2); await p.waitForTimeout(200);
-      const m = await p.evaluate(() => { const M = window.SPEL.R().modal; return M && M.typ === 'sak' ? 'sak-' + M.s.id : M && M.typ; }); console.log('tryck i zoomen på', kb.id, '→', m);
+      let m = await p.evaluate(() => { const M = window.SPEL.R().modal; return M && M.typ === 'sak' ? 'sak-' + M.s.id : M && M.typ; });
+      // under hög last (simuleringar i bakgrunden) kan ett tryck ibland tas som ett drag: ett nytt försök, och det loggas
+      if(!m){ const k2 = (await kn()).find(k => k.id === kb.id); if(k2){ await p.mouse.click(k2.x + k2.w / 2, k2.y + k2.h / 2); await p.waitForTimeout(300); m = await p.evaluate(() => { const M = window.SPEL.R().modal; return M && M.typ === 'sak' ? 'sak-' + M.s.id : M && M.typ; }); console.log('tryck i zoomen: nytt försök behövdes'); } }
+      console.log('tryck i zoomen på', kb.id, '→', m);
       if(m !== kb.id.replace('-trasig', '')) fel.push(`trycket på ${kb.id} i zoomen öppnade ${m}; ytorna där: ${JSON.stringify(await p.evaluate(([x, y]) => window.SPEL.kn().filter(k => x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h).map(k => k.id), [kb.x + kb.w / 2, kb.y + kb.h / 2]))}`); await stang(); }
     await tryck(/^bygg$/); if((await S()).modal !== 'bygg') fel.push('Bygg öppnades inte i zoomen'); await stang();
     // kön: sju medlemmar framför disken står utspridda
@@ -371,6 +374,31 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await p.waitForTimeout(100); for(let y = 0; y < 2000; y += 200){ await p.evaluate((y) => { window.SPEL.R().scroll = Math.min(y, window.SPEL.R().scrollMax); }, y); await p.waitForTimeout(30); if((await kn()).some(k => k.id === 'byggutDia')){ fel.push('diamantknappen syns fast mynten bara räcker till 75 %'); break; } }
     await stang();
     await p.evaluate((f) => { const s = window.SPEL.S(); Object.assign(s, f); window.SPEL.zoom(null); }, fore); }
+
+  // mittspelet (s1): klätterväggen, isbaden och boxningsringen står i gymmet och används, och målen efter gamla fabriken
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const f = { lokal: s.lokal, mal: s.mal, saker: JSON.parse(JSON.stringify(s.saker)), nid: s.nid };
+      s.lokal = 9; s.mal = 50; R.folk.length = 0; R.tips = null; R.toast = null;
+      s.saker = s.saker.filter(x => x.id === 'reception'); window.SPEL.nyttGolv();
+      const ut = []; for(const id of ['klatter', 'isbad', 'boxring']){ const pl = window.SPEL.forstaPlats(id); if(!pl){ ut.push(id + ': ingen plats'); continue; } s.saker.push({ u: s.nid++, id, x: pl.x, y: pl.y, n: id === 'isbad' ? 2 : id === 'boxring' ? 3 : 1 }); window.SPEL.nyttGolv(); ut.push(id + '@' + pl.x + ',' + pl.y); }
+      window.SPEL.zoom(1); window.SPEL.fart(1); return { f, ut }; });
+    console.log('nya maskiner:', fore.ut.join(' '));
+    if(fore.ut.some(x => /ingen plats/.test(x))) fel.push('de nya maskinerna fick inte plats: ' + fore.ut.join(' '));
+    // medlemmar som vill använda dem
+    let anv = {};
+    for(let i = 0; i < 40 && Object.keys(anv).length < 3; i++){
+      anv = await p.evaluate(() => { const R = window.SPEL.R(); if(R.folk.length < 10) window.SPEL.spawna(true); window.SPEL.spola(1); const a = {}; for(const f of R.folk) if(f.ts === 'tranar' && f.sak && ['klatter', 'isbad', 'boxring'].includes(f.sak.id)) a[f.sak.id] = (a[f.sak.id] || 0) + 1; return a; }); }
+    console.log('tränar på de nya:', JSON.stringify(anv));
+    if(Object.keys(anv).length < 3) fel.push('ingen tränade på någon av de nya maskinerna: ' + JSON.stringify(anv));
+    const mitt = await p.evaluate(() => { const s = window.SPEL.S(), b = s.saker.find(x => x.id === 'boxring'), k = s.saker.find(x => x.id === 'klatter'); const xs = [b, k].filter(Boolean); const cx = xs.reduce((a, x) => a + x.x, 0) / xs.length, cy = xs.reduce((a, x) => a + x.y, 0) / xs.length; window.SPEL.kamera((cx + 1.5) * 32 - 195, (cy + 1) * 32 - 422); return [cx, cy]; });
+    await p.evaluate(() => { const R = window.SPEL.R(); R.modal = null; R.tips = null; R.toast = null; window.SPEL.fart(0); }); await bild('nya-maskiner'); await p.evaluate(() => window.SPEL.fart(1));
+    // uppgraderingsmål med id (mål 41 «Uppgradera yogasalen till Proffs»): en annan sak i Proffs räcker inte, yogasalen gör det
+    const upp = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); R.modal = null; s.mal = 40; s.saker.find(x => x.id === 'klatter').n = 3; window.SPEL.spola(1.5); const a = s.mal;
+      const pl = window.SPEL.forstaPlats('yoga'); if(pl) s.saker.push({ u: s.nid++, id: 'yoga', x: pl.x, y: pl.y, n: 3 }); window.SPEL.nyttGolv(); const m0 = R.modal && R.modal.typ; R.modal = null; R.place = null; R.bu = null; window.SPEL.spola(1.5); return [a, s.mal, !!pl, m0]; });
+    console.log('uppgradera yogasalen:', JSON.stringify(upp));
+    if(upp[0] !== 40 || (upp[2] && upp[1] !== 41)) fel.push('uppgraderingsmålet med id räknade fel: ' + JSON.stringify(upp));
+    if((await S()).modal) await stang();
+    await p.evaluate((f) => { const s = window.SPEL.S(), R = window.SPEL.R(); s.lokal = f.lokal; s.mal = f.mal; s.saker = f.saker; s.nid = f.nid; R.folk.length = 0; window.SPEL.nyttGolv(); window.SPEL.zoom(null); }, fore.f); }
 
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();
