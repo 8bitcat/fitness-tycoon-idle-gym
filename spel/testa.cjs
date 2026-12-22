@@ -179,7 +179,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   { if((await S()).modal) await stang();
     await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); delete s.tips.pol; s.tips.vantar = 1; R.tips = null; s.pol.length = 0; s.pol.push({ x: 9, y: 9 }); window.SPEL.fart(0); window.SPEL.tipsKoll(); });
     await p.waitForTimeout(150); const t = await tips(); await bild('tips-pol'); console.log('tips pöl:', t && t.text);
-    if(!t || t.id !== 'pol') fel.push('ingen lapp vid första pölen'); else { await tryck(/^pol$/); if(await tips()) fel.push('pöllappen försvann inte'); if(await p.evaluate(() => window.SPEL.S().pol.length)) fel.push('pölen torkades inte'); }
+    if(!t || t.id !== 'pol') fel.push('ingen lapp vid första pölen'); else { await tryck(/^pol$/); if(await tips()) fel.push('pöllappen försvann inte'); if(await p.evaluate(() => window.SPEL.S().pol.some(q => q.x === 9 && q.y === 9))) fel.push('pölen torkades inte: ' + JSON.stringify(await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(), k = R.kn.find(k => k.id === 'pol'); return { pol: s.pol, fart: R.fart, kn: k && R.kn.filter(q => q.x < k.x + k.w && q.x + q.w > k.x && q.y < k.y + k.h && q.y + q.h > k.y).map(q => q.id), modal: R.modal && R.modal.typ }; }))); }
     await p.evaluate(() => window.SPEL.fart(1)); await tryck(/^mal$/); await bild('mal-betyg'); await stang(); }
 
   // målet «Uppgradera en maskin»: pilen pekar på den billigaste även innan mynten räcker (m10)
@@ -427,15 +427,50 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
       // målet nås: ett pass kvar, sedan spola tills medlemmen är klar
       const d0 = await p.evaluate(() => { const s = window.SPEL.S(); s.stj.har = s.stj.krav - 1; window.SPEL.fart(1); return s.dia; });
       let klar = null;
-      for(let i = 0; i < 160 && !klar; i++){ klar = await p.evaluate(() => { window.SPEL.spola(0.5); const s = window.SPEL.S(), R = window.SPEL.R();
+      for(let i = 0; i < 480 && !klar; i++){ klar = await p.evaluate(() => { window.SPEL.spola(0.5); const s = window.SPEL.S(), R = window.SPEL.R();
         if(R.modal && !(R.modal.typ === 'belon' && R.modal.ik === 'stjarna')) R.modal = null; if(R.tips) R.tips = null;
         return R.modal && R.modal.typ === 'belon' && R.modal.ik === 'stjarna' ? { stj: !!s.stj, kort: s.stjKort.length, dia: s.dia, titel: R.modal.titel, text: R.modal.text } : null; }); }
       console.log('stjärnmedlem klar:', JSON.stringify(klar), 'diamanter före', d0);
+      if(!klar) console.log('stjärnmedlemmen fastnade:', await p.evaluate(() => { const s = window.SPEL.S(), f = window.SPEL.R().folk.find(f => f.m === s.stj); return JSON.stringify({ stj: s.stj, ts: f && f.ts, sak: f && f.sak && f.sak.id, rec: s.personal.rec, ko: window.SPEL.R().folk.filter(f => f.ts === 'ko').length }); }));
       if(!klar || klar.stj || klar.kort !== 1 || klar.dia < d0 + 10) fel.push('stjärnmedlemmens mål: ' + JSON.stringify(klar));
       await p.evaluate(() => window.SPEL.fart(0)); await p.waitForTimeout(600); await bild('stjarnmedlem-klar'); await stang();
       await p.evaluate(() => window.SPEL.oppna('album')); await p.waitForTimeout(200); await bild('album-stjarnkort'); await stang();
     }
     await p.evaluate((f) => { const s = window.SPEL.S(), R = window.SPEL.R(); s.mal = f.mal; s.tips = JSON.parse(f.tips); s.stj = null; s.stjNasta = Date.now() + 3600e3; R.tips = null; R.modal = null; window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.f); }
+
+  // passen i salarna (s3): en full yogasal med lärare får knappen «Starta passet», tipset pekar på den, trycket ger ett pass
+  // där alla i salen får dubbelt betalt, och sedan visar salen när nästa pass går
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const f = { lokal: s.lokal, saker: JSON.parse(JSON.stringify(s.saker)), nid: s.nid, personal: JSON.parse(JSON.stringify(s.personal)), tips: JSON.stringify(s.tips), pol: s.pol.slice() };
+      s.lokal = 6; R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; s.pol.length = 0; delete s.tips.klass;
+      s.saker = s.saker.filter(x => x.id === 'reception'); window.SPEL.nyttGolv();
+      const pl = window.SPEL.forstaPlats('yoga'); s.saker.push({ u: s.nid++, id: 'yoga', x: pl.x, y: pl.y, n: 1 }); window.SPEL.nyttGolv();
+      s.personal = { rec: 1, yoga: 1 }; window.SPEL.personal(); window.SPEL.zoom(1); window.SPEL.fart(1); return f; });
+    let l = null;
+    for(let i = 0; i < 120 && l !== 'redo'; i++) l = await p.evaluate(() => { const R = window.SPEL.R(), s = window.SPEL.S(); if(R.folk.length < 6) window.SPEL.spawna(true); window.SPEL.spola(0.5);
+      if(R.modal) R.modal = null; if(R.tips && R.tips.id !== 'klass') R.tips = null; return window.SPEL.passLage(s.saker.find(x => x.id === 'yoga')); });
+    if(l !== 'redo') fel.push('yogasalen blev aldrig redo för ett pass: ' + l);
+    else {
+      await p.evaluate(() => { const s = window.SPEL.S(), y = s.saker.find(x => x.id === 'yoga'); window.SPEL.spola(1.1); window.SPEL.fart(0); window.SPEL.kamera((y.x + 1.5) * 32 - 195, (y.y + 1.5) * 32 - 400); });
+      await p.waitForTimeout(150); await bild('pass-redo');
+      const t = await p.evaluate(() => window.SPEL.tips()); console.log('tips pass:', t && t.text);
+      if(!t || t.id !== 'klass' || !/^pass-/.test(t.mal || '')) fel.push('tipset om passet: ' + JSON.stringify(t));
+      const bas = await p.evaluate(() => { const s = window.SPEL.S(); return Math.round(20 * ((s.kop.guldkort || s.kop.vip) ? 2 : 1) * (s.turbo > Date.now() ? 2 : 1)); });
+      if(!(await tryck(/^pass-\d+$/))) fel.push('knappen Starta passet gick inte att trycka på');
+      const efter = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(), y = s.saker.find(x => x.id === 'yoga'); return { lage: window.SPEL.passLage(y), klass: R.folk.filter(f => f.klass).length, tips: !!R.tips }; });
+      console.log('passet startat:', JSON.stringify(efter));
+      if(efter.lage !== 'pagar' || efter.klass < 3) fel.push('passet startade inte: ' + JSON.stringify(efter));
+      if(efter.tips) fel.push('tipset om passet stod kvar efter trycket');
+      await p.evaluate(() => window.SPEL.spola(1)); await p.waitForTimeout(100); await bild('pass-pagar');
+      const pop = await p.evaluate(() => { const R = window.SPEL.R(), ut = []; R.pop.length = 0; for(let i = 0; i < 24; i++){ window.SPEL.spola(0.5); for(const q of R.pop) if(/^\+/.test(q.text || '')) ut.push(q.text); R.pop.length = 0; } return ut; });
+      const tal = pop.map(x => parseInt(x.replace(/\D/g, ''), 10));
+      console.log('passets betalning:', tal.join(' '), 'vanligt', bas);
+      if(tal.filter(v => v === bas * 2).length < 3) fel.push(`passet betalade inte dubbelt (${bas * 2}): ` + tal.join(' '));
+      const schema = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(), y = s.saker.find(x => x.id === 'yoga'); for(let i = 0; i < 30 && window.SPEL.passLage(y) !== 'vila'; i++){ if(R.folk.length < 6) window.SPEL.spawna(true); window.SPEL.spola(0.5); } return window.SPEL.passLage(y); });
+      console.log('efter passet:', schema); if(schema === 'redo' || schema === 'pagar') fel.push('salen vilade inte efter passet: ' + schema);
+      if(schema === 'vila'){ await p.evaluate(() => window.SPEL.fart(0)); await p.waitForTimeout(100); await bild('pass-schema'); }
+    }
+    await p.evaluate((f) => { const s = window.SPEL.S(), R = window.SPEL.R(); Object.assign(s, { lokal: f.lokal, saker: f.saker, nid: f.nid, personal: f.personal, tips: JSON.parse(f.tips), pol: f.pol }); R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore); }
 
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();

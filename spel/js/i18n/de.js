@@ -384,5 +384,10 @@ export default {
   "finish a hybrid race": "ein Hybrid-Rennen beenden",
   "do a muscle-up": "einen Muscle-up schaffen",
   "climb to the top": "ganz nach oben klettern",
-  "win a sparring round": "eine Sparringsrunde gewinnen"
+  "win a sparring round": "eine Sparringsrunde gewinnen",
+  "Class! ×2": "Kurs! ×2",
+  "Start class": "Kurs starten",
+  "Class ×2 · {0}": "Kurs ×2 · {0}",
+  "Next class in {0}": "Nächster Kurs in {0}",
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Der Raum ist voll! Tippe auf Kurs starten und die Trainerin oder der Trainer leitet einen Kurs, der doppelt zahlt."
 };

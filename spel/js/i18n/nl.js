@@ -384,5 +384,10 @@ export default {
   "finish a hybrid race": "een hybride race uitlopen",
   "do a muscle-up": "een muscle-up halen",
   "climb to the top": "helemaal naar boven klimmen",
-  "win a sparring round": "een sparringronde winnen"
+  "win a sparring round": "een sparringronde winnen",
+  "Class! ×2": "Les! ×2",
+  "Start class": "Start les",
+  "Class ×2 · {0}": "Les ×2 · {0}",
+  "Next class in {0}": "Volgende les over {0}",
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "De zaal is vol! Tik op Start les en de instructeur geeft een les die dubbel betaalt."
 };

@@ -384,5 +384,10 @@ export default {
   "finish a hybrid race": "gennemføre et hybridløb",
   "do a muscle-up": "klare en muscle-up",
   "climb to the top": "klatre helt til tops",
-  "win a sparring round": "vinde en sparringsrunde"
+  "win a sparring round": "vinde en sparringsrunde",
+  "Class! ×2": "Hold! ×2",
+  "Start class": "Start holdet",
+  "Class ×2 · {0}": "Hold ×2 · {0}",
+  "Next class in {0}": "Næste hold om {0}",
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Salen er fuld! Tryk på Start holdet, så leder instruktøren et hold, der betaler dobbelt."
 };

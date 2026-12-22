@@ -384,5 +384,10 @@ export default {
   "finish a hybrid race": "bir hibrit yarışı bitirmek",
   "do a muscle-up": "bir muscle-up yapmak",
   "climb to the top": "en tepeye tırmanmak",
-  "win a sparring round": "bir sparring raundu kazanmak"
+  "win a sparring round": "bir sparring raundu kazanmak",
+  "Class! ×2": "Ders! ×2",
+  "Start class": "Dersi başlat",
+  "Class ×2 · {0}": "Ders ×2 · {0}",
+  "Next class in {0}": "Sonraki ders: {0}",
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Salon dolu! Dersi başlat'a dokun, eğitmen iki kat kazandıran bir ders yönetsin."
 };

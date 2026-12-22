@@ -384,5 +384,10 @@ export default {
   "finish a hybrid race": "menyelesaikan lomba hybrid",
   "do a muscle-up": "bisa satu muscle-up",
   "climb to the top": "memanjat sampai puncak",
-  "win a sparring round": "menang satu ronde sparring"
+  "win a sparring round": "menang satu ronde sparring",
+  "Class! ×2": "Kelas! ×2",
+  "Start class": "Mulai kelas",
+  "Class ×2 · {0}": "Kelas ×2 · {0}",
+  "Next class in {0}": "Kelas berikutnya {0}",
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Ruangan penuh! Ketuk Mulai kelas dan instruktur memimpin kelas yang bayarannya dua kali lipat."
 };

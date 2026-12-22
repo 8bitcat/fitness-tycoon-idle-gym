@@ -384,5 +384,10 @@ export default {
   "finish a hybrid race": "selvitä hybridikisasta",
   "do a muscle-up": "tehdä muscle-up",
   "climb to the top": "kiivetä huipulle asti",
-  "win a sparring round": "voittaa sparrauserä"
+  "win a sparring round": "voittaa sparrauserä",
+  "Class! ×2": "Tunti! ×2",
+  "Start class": "Aloita tunti",
+  "Class ×2 · {0}": "Tunti ×2 · {0}",
+  "Next class in {0}": "Seuraava tunti {0}",
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Sali on täynnä! Paina Aloita tunti, niin ohjaaja vetää tunnin, joka maksaa tuplasti."
 };

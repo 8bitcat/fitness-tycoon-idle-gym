@@ -249,7 +249,8 @@ function dagRakna(){ if(S.idagDag !== idag()){ S.idagDag = idag(); S.idagIn = 0;
 function passKlart(f){
   const s = f.sak, d = SAKER[s.id];
   const pt = f.ptBonus ? 1.5 : 1;
-  const m = Math.max(1, Math.round(d.ink * NIVA_INK[s.n] * pt * inkMult()));
+  const klass = f.klass ? 2 : 1; f.klass = false;   // passet som spelaren startade betalar dubbelt (s3)
+  const m = Math.max(1, Math.round(d.ink * NIVA_INK[s.n] * pt * klass * inkMult()));
   ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); myntFlyg(f.x, f.y - 1.5, m); ljud('mynt');
   const fore = steg(f.m);
   f.m.xp += f.ptBonus ? 2 : 1;
@@ -628,6 +629,7 @@ function ritaVarld(){
   ritaDamm();
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   ritaStangdaSalar();
+  ritaPassKnappar();
   R.skyltNasta = null;
   if(skyltNasta && S.guide.klar) skyltNasta();
 }
@@ -671,6 +673,46 @@ function ritaStangdaSalar(){
     txt(t1, x + w / 2, y + 14, { size: 13, bold: 1, farg: '#a02c28', align: 'center' });
     txt(t2, x + w / 2, y + 30, { size: 11, bold: 1, align: 'center', max: w - 12 });
     R.salSkyltar.push({ id: 'salStangd-' + s.id, x, y, w, h, roll: d.larare }); }
+}
+// ---------- passen i salarna (s3) ----------
+// Salarna har ett schema: när salen är full (alla platser utom en tagna) och läraren står där visas «Starta passet».
+// Ett tryck: läraren leder ett pass där alla i salen börjar samtidigt och får dubbelt betalt. Sedan vilar salen 90 s
+// (speltid) innan nästa pass, och skylten visar när nästa pass går. Inget av det sparas (s._pass/_nasta).
+const PASS_PAUS = 90;
+const iSalen = (s) => R.folk.filter(f => f.sak === s && (f.ts === 'tranar' || f.ts === 'gar'));
+const salFull = (s) => iSalen(s).length >= Math.max(2, platser(s).length - 1);
+function passLage(s){   // null · 'redo' · 'pagar' · 'vila'
+  if(!SAKER[s.id].larare || salUtanLarare(s)) return null;
+  if(s._pass) return 'pagar';
+  if(!salFull(s)) return null;
+  return R.t >= (s._nasta || 0) ? 'redo' : 'vila';
+}
+function startaPass(s){
+  if(passLage(s) !== 'redo') return false;
+  const d = SAKER[s.id], dur = d.tid * NIVA_TID[s.n || 1];
+  for(const f of iSalen(s)){ f.klass = true; if(f.ts === 'tranar') f.t = dur; }
+  s._pass = { t: 0, dur }; s._nasta = R.t + dur + PASS_PAUS;
+  ljud('fanfar'); popText(s.x + d.w / 2, s.y + 0.4, L(['Class! ×2', 'Pass! ×2']), '#fff0a0', 'blixt');
+  R.fyrverk.push({ t: 0, x: s.x + d.w / 2 - 1, y: s.y + d.h / 2, liten: 1 });
+  S.passStartade = (S.passStartade || 0) + 1; PL.h('pass_startat', { plats: s.id });
+  return true;
+}
+function passTick(dt){ for(const s of S.saker) if(s._pass){ s._pass.t += dt; if(s._pass.t >= s._pass.dur + 0.3) delete s._pass; } }
+const minSek = (sek) => { sek = Math.max(0, Math.ceil(sek)); return `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')}`; };
+// knappen och schemat ritas i skärmens skala mitt på salen; tryckytan registreras i varldsYtor efter sakerna
+function ritaPassKnappar(){
+  R.passKn = [];
+  if(R.place || !S.guide.klar || R.bu) return;
+  for(const s of S.saker){ const l = passLage(s); if(!l) continue;
+    const d = SAKER[s.id], cx = zsx(s.x + d.w / 2), cy = zsy(s.y + d.h / 2);
+    if(l === 'redo'){ const t = L(['Start class', 'Starta passet']), w = r2(Math.min(W - 12, textBredd(t, 14, true) + 64)), h = 44;
+      const x = r2(Math.max(6, Math.min(W - 6 - w, cx - w / 2))), y = r2(cy - h / 2); if(y + h < 0 || y > H) continue;
+      knapp('pass-' + s.u, x, y, w, h, t, null, { farg: 'gul', ik: 'blixt', size: 14 });
+      R.passKn.push({ id: 'pass-' + s.u, x, y, w, h, s }); continue; }
+    const t = l === 'pagar' ? L(['Class ×2 · {0}', 'Pass ×2 · {0}'], minSek(s._pass.dur - s._pass.t)) : L(['Next class in {0}', 'Nästa pass om {0}'], minSek(s._nasta - R.t));
+    const w = r2(textBredd(t, 12, true) + 24), h = 26, x = r2(Math.max(6, Math.min(W - 6 - w, cx - w / 2))), y = r2(zsy(s.y + d.h) - h / 2); if(y + h < 0 || y > H) continue;   // vid salens nederkant, så att passet syns
+    lapp(x, y, w, h, { nal: false, farg: l === 'pagar' ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
+    txt(t, x + w / 2, y + 13, { size: 12, bold: 1, align: 'center', farg: l === 'pagar' ? '#6e4a10' : '#52301e' }); }
 }
 function skylt(cx, y, text){
   g.font = `700 13px ${FONT}`; const w = Math.round((g.measureText(text).width + 20) / 2) * 2, x = Math.round((cx - w / 2) / 2) * 2;
@@ -941,6 +983,7 @@ function varldsYtor(){
   const Z = R.zoom;   // ytorna ligger i skärmens punkter
   for(const s of S.saker){ const d = SAKER[s.id], t = s.trasig ? 24 : 0; yta('sak-' + s.id + (s.trasig ? '-trasig' : ''), zsx(s.x), (sy(s.y) - t) * Z, d.w * TS * Z, (d.h * TS + t) * Z, () => oppna('sak', { s })); }
   for(const p of S.pol){ const m = Math.max(0, (44 - TS * Z) / 2); yta('pol', zsx(p.x) - m, zsy(p.y) - m, TS * Z + m * 2, TS * Z + m * 2, () => { const i = S.pol.indexOf(p); if(i >= 0){ S.pol.splice(i, 1); ge(3); popText(p.x + 0.5, p.y, '+3'); ljud('stad'); } }); }
+  for(const k of R.passKn || []) yta(k.id, k.x, k.y, k.w, k.h, () => startaPass(k.s));   // «Starta passet» (s3)
   for(const k of R.salSkyltar || []) yta(k.id, k.x, k.y - 4, k.w, k.h + 4, () => { oppna('personal'); R.scrollMal = Object.keys(PERSONAL).indexOf(k.roll) * 110; });
   // stjärnmedlemmen går att trycka på (s2): rutan med målet
   { const f = R.folk.find(f => f.m === S.stj && !f.dold); if(f){ const h = Math.max(48, 76 * Z), w = Math.max(44, 40 * Z); yta('stjarnmedlem', zsx(f.x) - w / 2, zsy(f.y) + 4 * Z - h, w, h, () => oppna('stjarna')); } }
@@ -1739,7 +1782,7 @@ function uppdatera(dt){
   for(const f of R.folk) folkTick(f, dt);
   R.folk = R.folk.filter(f => f.ts !== 'borta');
   for(const p of R.pers) persTick(p, dt);
-  buTick(dt); dammTick(dt); glidTick(dt); landTick(dt);
+  buTick(dt); dammTick(dt); glidTick(dt); landTick(dt); passTick(dt);
   if(turboPa() !== !!R.turboPa){ R.turboPa = turboPa(); musikFart(R.turboPa ? 1.12 : 1); }   // musiken går fortare under turbo (a10)
   for(const o of R.spoken) o.t += dt; R.spoken = R.spoken.filter(o => o.t < 0.5);
   R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
@@ -1828,6 +1871,9 @@ function tipsKoll(){
   // första pölen: vad den gör och vad man gör åt den (m9)
   if(!S.tips.pol && S.pol.length){ visaTips('pol', L(['Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.', 'Svett på golvet sänker betyget. Tryck för att torka, eller anställ en städare.']),
     { ik: 'svett', ytor: ['pol'], varld: () => S.pol[0] ? { x: S.pol[0].x + 0.5, y: S.pol[0].y + 0.3 } : null }); return; }
+  // första gången en sal är full: knappen och vad den ger (s3)
+  if(!S.tips.klass){ const s = S.saker.find(s => passLage(s) === 'redo');
+    if(s){ visaTips('klass', L(['The studio is full! Tap Start class and the instructor leads a class that pays double.', 'Salen är full! Tryck på Starta passet så leder instruktören ett pass med dubbel betalning.']), { mal: 'pass-' + s.u, ik: 'blixt', giltig: () => passLage(s) === 'redo' }); return; } }
   // en stjärnmedlem har kommit in (s2): vem, vad och vad det ger, med en pil över medlemmen
   if(S.stj && !S.tips.stj){ const f = R.folk.find(f => f.m === S.stj && f.ts !== 'in' && f.ts !== 'ut');
     if(f){ const m = S.stj; visaTips('stj', L(['Star member! {0} wants to {1} and needs {2} sessions. Reward: {3} diamonds and a gold card in the album.', 'Stjärnmedlem! {0} vill {1} och behöver {2} pass. Belöning: {3} diamanter och ett guldkort i albumet.'], m.n, L(STJARNMAL[m.mal].namn), m.krav, STJ_DIA),
@@ -1934,11 +1980,11 @@ window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: 
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla, nyttGolv: () => { OCC = occ(); },
   gymRuta: () => ({ x0: zsx(IX) - 16 * R.zoom, x1: zsx(IX + IC()) + 16 * R.zoom, y0: zsy(IY) - 64 * R.zoom, y1: zsy(IY + IR()) + 16 * R.zoom }),
-  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }
-  if(o.tryck){ const f = R.folk.find(f => f.ts === 'ko'); if(f) blippaIn(f); }
+  if(o.tryck){ const f = R.folk.find(f => f.ts === 'ko'); if(f) blippaIn(f); for(const s of S.saker) if(passLage(s) === 'redo') startaPass(s); }   // en aktiv spelare startar passen (s3)
   const kop = (id) => { const d = SAKER[id]; if(!d || d.niva > niva()) return false; const pris = id === 'reception' ? 0 : d.dia ? d.dia : prisFor(id, antal(id)); if(d.dia ? S.dia < pris : S.mynt < pris) return false; if(d.max && antal(id) >= d.max) return false;
     const p = forstaPlats(id); if(!p) return false; R.place = { id, x: p.x, y: p.y }; placera(); return !R.place; };
   const m = malNr(S.mal); let salt = false;
