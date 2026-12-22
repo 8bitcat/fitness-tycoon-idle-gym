@@ -8,6 +8,7 @@ const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.a
 const LANG = arg('--lang') || 'sv', SNABB = process.argv.includes('--snabb');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
 setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 480000);
+const T0 = Date.now();
 const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port; fs.mkdirSync(UT, { recursive: true });
@@ -310,7 +311,11 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     for(const n of ['turbo', 'myntpase', 'offline_x2', 'gava_hamtad']) if(!namn.includes(n)) fel.push('ingen händelse ' + n);
     if(!e.some(x => x.n === 'butik_oppnad' && x.plats === 'dia_brist_offline_x2')) fel.push('för lite diamanter öppnade butiken utan plats'); }
 
-  console.log(`vänservern gym.8bitcat.io: ${serverAnrop.length} anrop (${[...new Set(serverAnrop.map(a => a.vag))].join(', ')}), ${serverFel} fel ignorerade`);
+  // anropen till vänservern: /reg en gång per session, /dag högst var 10:e minut (testet tar några minuter)
+  { const min = (Date.now() - T0) / 60e3, per = (v) => serverAnrop.filter(a => a.vag === v).length;
+    console.log(`vänservern gym.8bitcat.io: ${serverAnrop.length} anrop på ${min.toFixed(1)} min (/reg ${per('/reg')}, /dag ${per('/dag')}, /vanner ${per('/vanner')}), ${serverFel} fel ignorerade`);
+    if(per('/reg') > 3) fel.push(`för många /reg: ${per('/reg')} på ${min.toFixed(1)} min (högst en per session)`);
+    if(per('/dag') > 2 + Math.ceil(min / 10)) fel.push(`för många /dag: ${per('/dag')} på ${min.toFixed(1)} min (högst en per 10 min)`); }
   console.log(fel.length ? 'FEL:\n' + [...new Set(fel)].join('\n') : 'inga fel');
   await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
 });

@@ -180,14 +180,34 @@ async function schemalagg(){
 let serverInfo = () => ({});
 // «jag är här» till gym.8bitcat.io: språk, pushkod (null = notiser av), betyg och svit. Servern skickar
 // kom tillbaka-push efter 3/7/14 dagar och «din kompis tränar nu» till kompisarna. Kastar aldrig.
-let senastDag = '';
-export function tillServern(){
+// Varje /reg och /dag är en skrivning på servern, så de glesas ut (21 dec: /reg + /dag var 10:e sekund medan någon
+// spelade gav 54 645 skrivningar på en dag och drog kontot över Cloudflares gratisgräns):
+//   /reg  en gång per sessionsstart (appstart, eller tillbaka efter minst 30 minuter), direkt när namn, språk eller
+//         pushkod ändrats, och högst var 10:e minut när bara rang (betyget, som kan vippa 2,9 ↔ 3,0) eller svit ändrats
+//         (de följer också med /dag). Misslyckas det försöker den igen tidigast om 10 minuter.
+//   /dag  högst en gång per 10 minuter, och när appen göms, om dagens tal ändrats. En ny dag skickas direkt.
+const DAG_PAUS = 10 * 60e3, REG_OMFORSOK = 10 * 60e3, NY_SESSION = 30 * 60e3;
+let regSkickad = null, regId = null, regT = 0, regFel = 0, regPagar = false, dagSkickad = { dag: '', idag: 0, t: 0 }, gomdSedan = 0;
+export const serverRaknare = { reg: 0, dag: 0 };   // för testet: så många gånger tillServern skickat
+export function tillServern(o = {}){
   try {
-    const i = serverInfo() || {};
-    vanner.reg({ namn: i.namn, sprak: LANG, token: N.token && !N.av ? N.token : null, rang: i.stjarnor | 0, streak: i.svit | 0 }).then(() => {
-      if(i.idag > 0){ const d = new Date(), dag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const nyckel = dag + ':' + i.idag; if(nyckel !== senastDag){ senastDag = nyckel; vanner.rapportera({ dag, stjarnor: Math.min(99, i.idag), streak: i.svit | 0, rang: i.stjarnor | 0 }); } }
-    }).catch(() => {});
+    const i = serverInfo() || {}, nu = Date.now();
+    const reg = { namn: i.namn, sprak: LANG, token: N.token && !N.av ? N.token : null, rang: i.stjarnor | 0, streak: i.svit | 0 };
+    const nyckel = JSON.stringify(reg), id = JSON.stringify([reg.namn, reg.sprak, reg.token]);
+    const dagen = () => {
+      if(!(i.idag > 0)) return;
+      const d = new Date(), dag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const nyDag = dag !== dagSkickad.dag, andrad = i.idag !== dagSkickad.idag;
+      if(!nyDag && !(andrad && (o.gomd || nu - dagSkickad.t >= DAG_PAUS))) return;
+      dagSkickad = { dag, idag: i.idag, t: nu }; serverRaknare.dag++;
+      vanner.rapportera({ dag, stjarnor: Math.min(99, i.idag), streak: i.svit | 0, rang: i.stjarnor | 0 });
+    };
+    const skickaReg = regSkickad === null || id !== regId || (nyckel !== regSkickad && nu - regT >= DAG_PAUS);
+    if(skickaReg && !regPagar && nu - regFel >= REG_OMFORSOK){
+      regPagar = true; serverRaknare.reg++;
+      vanner.reg(reg).then((r) => { if(r){ regSkickad = nyckel; regId = id; regT = Date.now(); } else regFel = Date.now(); }).catch(() => { regFel = Date.now(); })
+        .finally(() => { regPagar = false; dagen(); });
+    } else dagen();
   } catch { /* inget nät */ }
 }
 async function registreraPush(){ const pn = PN(); if(!pn) return; try { const p = await pn.checkPermissions(); if(p?.receive === 'prompt') await pn.requestPermissions(); if((await pn.checkPermissions())?.receive === 'granted') await pn.register(); } catch { /* ok */ } }
@@ -210,7 +230,10 @@ export function startaNotiser(o){
     pn.addListener('pushNotificationActionPerformed', () => { h('notis_oppnad'); o.oppnad?.(); });
     if(N.fragad && !N.av) registreraPush();
   }
-  document.addEventListener('visibilitychange', () => { if(document.hidden) schemalagg(); else { rensa(); tillServern(); } });
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ gomdSedan = Date.now(); schemalagg(); tillServern({ gomd: true }); }
+    else { if(gomdSedan && Date.now() - gomdSedan >= NY_SESSION) regSkickad = null;   // tillbaka efter en paus = ny session: «jag är här» igen
+      rensa(); tillServern(); } });
   rensa(); tillServern();
 }
 
