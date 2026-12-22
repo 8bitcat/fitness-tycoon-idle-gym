@@ -1083,7 +1083,9 @@ const MODAL = {
         stycke(text, r.x + 72, y + 40 + ty, r.w - 196, { size: 12, lh: 15 });
         if(o.marke){ const mw = textBredd(o.marke, 11, true) + 12; g.fillStyle = '#c23e3a'; g.fillRect(r2(r.x + r.w - mw - 12), y + 4, r2(mw), 16); txt(o.marke, r.x + r.w - 12 - mw / 2, y + 12, { size: 11, bold: 1, farg: '#fff8ec', align: 'center' }); }
         if(knappText) knapp(id, r.x + r.w - 116, y + h / 2 - 22, 106, 40, knappText, fn, { farg: o.kfarg || 'orange', size: 14, av: o.av, avFn: o.avFn, ik: o.kik });
+        if(M.fokus && id === 'kop-' + M.fokus && modalTid() < 4){ const p = Math.sin(R.t * 6) > 0 ? 2 : 0; g.strokeStyle = '#f6d050'; g.lineWidth = 4; g.strokeRect(r.x - p, y - 2 - p, r.w + p * 2, h - 4 + p * 2); }
       }
+      if(M.fokus && id === 'kop-' + M.fokus && !M.fokusSatt){ M.fokusSatt = 1; R.scroll = Math.max(0, y + R.scroll - r.y - 14); }   // köpet butiken öppnades för syns överst
       y += h;
     };
     if(startpaketAktivt()){   // hela namnet, och nedräkningen på en egen rad under det
@@ -1095,7 +1097,7 @@ const MODAL = {
         if(synligKnapp(r, y, h)){ lapp(r.x + 2, y, r.w - 4, h - 6, { nal: false, farg: ['#e4f6fa', '#c8e8f0', '#7ab8c8'] }); rit(G.ikon('diamant'), r.x + 10, y + (h - 6) / 2 - 16); stycke(t, r.x + 50, y + 15, r.w - 72, { size: 12, lh: 15, bold: 1, farg: '#1e5a58' }); }
         y += h + 4; continue; }
       const p = PL.PRODUKTER[k], agt = p.once && S.kop[k];
-      rad('kop-' + k, k === 'vip' ? 114 : 96, L(p.namn), L(p.text), p.ikon, agt ? '✓' : PL.prisText(k), () => { if(!agt) kopa(k, 'butik'); }, { marke: p.marke ? L(p.marke) : '', kfarg: agt ? 'gra' : k === 'vip' ? 'gul' : 'orange', farg: k === 'vip' ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
+      rad('kop-' + k, k === 'vip' ? 114 : 96, L(p.namn), L(p.text), p.ikon, agt ? '✓' : PL.prisText(k), () => { if(!agt) kopa(k, M.plats || 'butik'); }, { marke: p.marke ? L(p.marke) : '', kfarg: agt ? 'gra' : k === 'vip' ? 'gul' : 'orange', farg: k === 'vip' ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
     }
     txt(L(['Use diamonds', 'Använd diamanter']), r.x + 4, y + 14, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' }); y += 30;
     const turboPa = S.turbo > Date.now();
@@ -1689,23 +1691,44 @@ function tipsKoll(){
       visaTips('vantar', L(['{0} wants to {1} – put out another one! The bubble shows what a member is waiting for.', '{0} vill {1} – ställ ut en till! Bubblan visar vad medlemmen väntar på.'], f.m.n, L(TYPNAMN[typ])),
         { mal: 'bygg', ik: TYPIKON[typ] || 'hantel', varld: () => R.folk.includes(f) && f.ts === 'vantar' ? { x: f.x, y: f.y - (G.FAY * 2 + 30) / TS } : null,
           efter: () => { if(kat && R.modal && R.modal.typ === 'bygg') R.flik = kat; } }); return; } }
+  // Guldkortet vid väggen: en gång per gym, när det som fattas till nästa gym är mer än 2 timmars intäkt (p3)
+  { const v = vaggInfo(); if(v && !S.tips['vagg' + S.lokal]){
+    visaTips('vagg' + S.lokal, v.med === 1 ? L(['With the Gold Card you reach {0} in 1 day instead of {1}.', 'Med Guldkortet når du {0} på 1 dag i stället för {1}.'], v.namn, v.utan)
+      : L(['With the Gold Card you reach {0} in {1} days instead of {2}.', 'Med Guldkortet når du {0} på {1} dagar i stället för {2}.'], v.namn, v.med, v.utan),
+      { ik: PL.PRODUKTER.guldkort.ikon, farg: ['#fff0a0', '#f6d050', '#c8962c'], giltig: () => !!vaggInfo(),
+        knapp: { id: 'vaggGuld', text: L(['See the Gold Card', 'Visa Guldkortet']), f: () => oppna('butik', { plats: 'vagg', fokus: 'guldkort' }) } }); return; } }
   // första pölen: vad den gör och vad man gör åt den (m9)
   if(!S.tips.pol && S.pol.length){ visaTips('pol', L(['Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.', 'Svett på golvet sänker betyget. Tryck för att torka, eller anställ en städare.']),
     { ik: 'svett', ytor: ['pol'], varld: () => S.pol[0] ? { x: S.pol[0].x + 0.5, y: S.pol[0].y + 0.3 } : null }); return; }
 }
+// Väggen (p3): nästa gym är öppet på nivån men mynten fattas. Hur många dagar det tar räknas på en vanlig speldag
+// (3 pass à 8 minuter och kassan full mellan passen, som provspelaren i rapporten) med och utan Guldkortet. Guldkortet
+// räknas bara som dubbla intäkter, fast den dubbla kassan ger mer när spelaren är borta: hellre för lite än för mycket.
+function vaggInfo(){
+  const nasta = LOKALER[S.lokal + 1];
+  if(!nasta || kopt('guldkort') || niva() < nasta.niva || !(S.ips > 0)) return null;
+  const kvar = nasta.pris - S.mynt, ips = S.ips / (turboPa() ? 2 : 1);
+  if(kvar <= ips * 7200) return null;
+  const perDag = ips * (3 * 8 * 60 + 3 * KASSA[S.kassa].tim * 3600 * 0.5);
+  const utan = Math.ceil(kvar / perDag), med = Math.max(1, Math.ceil(kvar / perDag / 2));
+  const namn = L(nasta.namn).replace(/^(The|Die|Der|Das|La|Le|Les|El|Il|Lo|O|A|De|Het) /, (a) => a.toLowerCase());   // mitt i meningen: «reach the Sports Hall», «die Sporthalle»
+  return utan >= 2 ? { namn, utan, med } : null;
+}
 function ritaTips(){
   const T = R.tips; if(!T || R.modal || guideAktiv()) return;
+  if(T.giltig && !T.giltig()){ R.tips = null; return; }   // t.ex. mynten räcker nu till nästa gym: lappen sparas till nästa gång
   T.t += 1 / 60;
-  const ky = H - SB - 66, bh = 34 + rader(T.text, W - 128, 13).length * 17, by = r2(ky - 80 - bh);
+  const ky = H - SB - 66, bh = 34 + rader(T.text, W - 128, 13).length * 17 + (T.knapp ? 52 : 0), by = r2(ky - 80 - bh);
   // pilen och ramen: en knapp (T.mal) eller en plats på golvet (T.varld)
   const p = Math.sin(R.t * 6) > 0 ? 2 : 0;
   const mal = T.mal ? R.kn.find(k => k.id === T.mal) : null;
   if(mal){ g.strokeStyle = '#f6d050'; g.lineWidth = 4; g.strokeRect(mal.x - 4 - p, mal.y - 4 - p, mal.w + 8 + p * 2, mal.h + 8 + p * 2);
     const ovan = mal.y > H / 2; (ovan ? ritNed : rit)(G.ikon('pil'), r2(mal.x + mal.w / 2 - 16), ovan ? mal.y - 40 - p * 2 : mal.y + mal.h + 6 + p * 2); }
   if(T.varld){ const v = T.varld(); if(v) ritNed(G.ikon('pil'), r2(zsx(v.x) - 16), r2(zsy(v.y) - 40 - p * 2)); }
-  lapp(12, by, W - 24, bh, { nal: '#e8604c' });
+  lapp(12, by, W - 24, bh, { nal: T.farg ? '#c8962c' : '#e8604c', farg: T.farg });
   rit(G.ikon(T.ik || 'info'), 22, by + 12);
   stycke(T.text, 64, by + 22, W - 128, { size: 13, lh: 17 });   // slutar före ✕
+  if(T.knapp) knapp(T.knapp.id, 64, by + bh - 56, W - 128, 44, T.knapp.text, () => { const f = T.knapp.f; tipsKlar(); f(); }, { farg: 'gul', size: 14, ik: T.knapp.ik });
   knapp('tipsStang', W - 56, by + 6, 40, 40, '', tipsKlar, { farg: 'rod', ik: 'kryss', platt: 1 });
 }
 

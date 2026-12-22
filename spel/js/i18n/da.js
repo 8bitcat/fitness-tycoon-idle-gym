@@ -327,5 +327,8 @@ export default {
   "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Alt: Guldkortet, 500 diamanter, to guldhåndvægte og en personlig træner inkluderet.",
   "Connecting…": "Forbinder…",
   "Not connected – try again later": "Ikke forbundet – prøv igen senere",
-  "That is your own code.": "Det er din egen kode."
+  "That is your own code.": "Det er din egen kode.",
+  "With the Gold Card you reach {0} in 1 day instead of {1}.": "Med Guldkortet når du {0} på 1 dag i stedet for {1}.",
+  "With the Gold Card you reach {0} in {1} days instead of {2}.": "Med Guldkortet når du {0} på {1} dage i stedet for {2}.",
+  "See the Gold Card": "Se Guldkortet"
 };

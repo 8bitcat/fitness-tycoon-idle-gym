@@ -327,5 +327,8 @@ export default {
   "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Alles: die Gold-Karte, 500 Diamanten, zwei goldene Hanteln und ein Personal Trainer inklusive.",
   "Connecting…": "Verbinde…",
   "Not connected – try again later": "Nicht verbunden – versuch es später",
-  "That is your own code.": "Das ist dein eigener Code."
+  "That is your own code.": "Das ist dein eigener Code.",
+  "With the Gold Card you reach {0} in 1 day instead of {1}.": "Mit der Gold-Karte erreichst du {0} in 1 Tag statt in {1}.",
+  "With the Gold Card you reach {0} in {1} days instead of {2}.": "Mit der Gold-Karte erreichst du {0} in {1} Tagen statt in {2}.",
+  "See the Gold Card": "Zur Gold-Karte"
 };

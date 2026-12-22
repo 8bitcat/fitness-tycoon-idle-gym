@@ -327,5 +327,8 @@ export default {
   "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Alles: de Gouden pas, 500 diamanten, twee gouden dumbbells en een personal trainer inbegrepen.",
   "Connecting…": "Verbinden…",
   "Not connected – try again later": "Geen verbinding – probeer het later",
-  "That is your own code.": "Dat is je eigen code."
+  "That is your own code.": "Dat is je eigen code.",
+  "With the Gold Card you reach {0} in 1 day instead of {1}.": "Met de Gouden pas bereik je {0} in 1 dag in plaats van {1}.",
+  "With the Gold Card you reach {0} in {1} days instead of {2}.": "Met de Gouden pas bereik je {0} in {1} dagen in plaats van {2}.",
+  "See the Gold Card": "Bekijk de Gouden pas"
 };

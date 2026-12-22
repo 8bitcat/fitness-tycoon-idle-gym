@@ -327,5 +327,8 @@ export default {
   "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Kaikki: Kultakortti, 500 timanttia, kaksi kultaista käsipainoa ja henkilökohtainen valmentaja mukana.",
   "Connecting…": "Yhdistetään…",
   "Not connected – try again later": "Ei yhteyttä – yritä myöhemmin",
-  "That is your own code.": "Se on oma koodisi."
+  "That is your own code.": "Se on oma koodisi.",
+  "With the Gold Card you reach {0} in 1 day instead of {1}.": "Kultakortilla pääset kohteeseen {0} 1 päivässä {1} päivän sijaan.",
+  "With the Gold Card you reach {0} in {1} days instead of {2}.": "Kultakortilla pääset kohteeseen {0} {1} päivässä {2} päivän sijaan.",
+  "See the Gold Card": "Katso Kultakortti"
 };

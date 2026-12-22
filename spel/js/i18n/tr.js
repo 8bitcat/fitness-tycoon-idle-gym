@@ -327,5 +327,8 @@ export default {
   "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Hepsi: Altın Kart, 500 elmas, iki altın dambıl ve kişisel antrenör dahil.",
   "Connecting…": "Bağlanıyor…",
   "Not connected – try again later": "Bağlantı yok – daha sonra dene",
-  "That is your own code.": "Bu senin kendi kodun."
+  "That is your own code.": "Bu senin kendi kodun.",
+  "With the Gold Card you reach {0} in 1 day instead of {1}.": "Altın Kart ile {0} hedefine {1} gün yerine 1 günde ulaşırsın.",
+  "With the Gold Card you reach {0} in {1} days instead of {2}.": "Altın Kart ile {0} hedefine {2} gün yerine {1} günde ulaşırsın.",
+  "See the Gold Card": "Altın Kartı gör"
 };

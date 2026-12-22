@@ -311,6 +311,28 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     for(const n of ['turbo', 'myntpase', 'offline_x2', 'gava_hamtad']) if(!namn.includes(n)) fel.push('ingen händelse ' + n);
     if(!e.some(x => x.n === 'butik_oppnad' && x.plats === 'dia_brist_offline_x2')) fel.push('för lite diamanter öppnade butiken utan plats'); }
 
+  // Guldkortet vid väggen: en gång per gym, med gymmets namn och dagarna, och knappen öppnar butiken vid Guldkortet (p3)
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const f = { lokal: s.lokal, mal: s.mal, mynt: s.mynt, ips: s.ips, kop: { ...s.kop }, turbo: s.turbo };
+      R.toast = null; s.lokal = 7; s.mal = 39; s.mynt = 100000; s.ips = 130; s.kop = {}; s.turbo = 0; delete s.tips.vagg7; delete s.tips.vagg8; R.tips = null; window.SPEL.zoom(null); window.SPEL.tipsKoll(); return f; });
+    await p.waitForTimeout(200); const t = await p.evaluate(() => window.SPEL.tips()); await bild('vagg-guldkort');
+    console.log('väggen:', t && t.text);
+    if(!t || t.id !== 'vagg7' || !/Sporthallen|Sports Hall|Sporthalle/.test(t.text) || !/\d/.test(t.text)) fel.push('ingen Guldkort-lapp vid väggen: ' + JSON.stringify(t));
+    else { await p.evaluate(() => window.__h.splice(0)); await tryck(/^vaggGuld$/); await p.waitForTimeout(200); await bild('vagg-butik');
+      const m = await p.evaluate(() => { const M = window.SPEL.R().modal; return M && { typ: M.typ, fokus: M.fokus }; }), e = await p.evaluate(() => window.__h.filter(x => x.n === 'butik_oppnad'));
+      if(!m || m.typ !== 'butik' || m.fokus !== 'guldkort') fel.push('lappen öppnade inte butiken vid Guldkortet: ' + JSON.stringify(m));
+      if(e.length !== 1 || e[0].plats !== 'vagg') fel.push('butik_oppnad från väggen: ' + JSON.stringify(e));
+      if(!(await kn()).some(k => k.id === 'kop-guldkort')) fel.push('Guldkortet syns inte när butiken öppnas från väggen');
+      await stang(); }
+    const igen = await p.evaluate(() => { window.SPEL.R().tips = null; window.SPEL.tipsKoll(); return window.SPEL.tips(); });
+    if(igen && igen.id === 'vagg7') fel.push('Guldkort-lappen kom igen i samma gym');
+    const med = await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 8; s.mal = 42; s.kop.guldkort = true; window.SPEL.R().tips = null; window.SPEL.tipsKoll(); const a = window.SPEL.tips(); s.kop = {}; window.SPEL.tipsKoll(); return [a, window.SPEL.tips()]; });
+    if(med[0]) fel.push('Guldkort-lappen visades fast spelaren har Guldkortet: ' + JSON.stringify(med[0]));
+    if(!med[1] || med[1].id !== 'vagg8') fel.push('ingen lapp vid nästa gym: ' + JSON.stringify(med[1]));
+    await p.evaluate(() => { window.SPEL.S().mynt = 2e7; }); await p.waitForTimeout(200);
+    if(await p.evaluate(() => window.SPEL.tips())) fel.push('Guldkort-lappen stod kvar fast mynten räcker');
+    await p.evaluate((f) => { const s = window.SPEL.S(); Object.assign(s, f); window.SPEL.R().tips = null; window.SPEL.zoom(null); }, fore); }
+
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();
     const reg0 = stub.per('/reg');

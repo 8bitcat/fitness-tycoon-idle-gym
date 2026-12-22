@@ -327,5 +327,8 @@ export default {
   "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Semuanya: Kad Emas, 500 berlian, dua dumbbell emas dan jurulatih peribadi disertakan.",
   "Connecting…": "Menyambung…",
   "Not connected – try again later": "Tiada sambungan – cuba lagi nanti",
-  "That is your own code.": "Itu kod anda sendiri."
+  "That is your own code.": "Itu kod anda sendiri.",
+  "With the Gold Card you reach {0} in 1 day instead of {1}.": "Dengan Kad Emas anda sampai ke {0} dalam 1 hari, bukan {1}.",
+  "With the Gold Card you reach {0} in {1} days instead of {2}.": "Dengan Kad Emas anda sampai ke {0} dalam {1} hari, bukan {2}.",
+  "See the Gold Card": "Lihat Kad Emas"
 };
