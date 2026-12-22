@@ -161,6 +161,18 @@ export const STJARNMAL = [
   { typ: 'hyrox', namn: ['finish a hybrid race', 'klara ett hybridlopp'] }, { typ: 'rigg', namn: ['do a muscle-up', 'klara en muscle-up'] },
   { typ: 'klattra', namn: ['climb to the top', 'klättra hela vägen upp'] }, { typ: 'ring', namn: ['win a sparring round', 'vinna en sparringrunda'] },
 ];
+// Veckans händelse (s5): ett tema i 7 dagar. Nyårslöftet 1–7 januari, annars byter temat varje vecka (ISO-veckan % 3).
+// typer = träningen som ger +50 % och räknas i första målet (null = allt, och fler medlemmar kommer in i stället).
+// Varje tema har en sak som finns från nivå 0–1 (löpband, bänk, hantlar), så att första målet alltid går att klara.
+export const HANDELSER = {
+  nyar: { namn: ['New Year\'s resolution', 'Nyårslöftet'], kort: ['New Year', 'Nyår'], text: ['Everyone wants to start training! More members come in this week.', 'Alla vill börja träna! Fler medlemmar kommer in den här veckan.'], typer: null, farg: ['gul', 'rod'] },
+  maraton: { namn: ['Marathon week', 'Maratonveckan'], kort: ['Marathon', 'Maraton'], text: ['Cardio pays +50% this week.', 'Kondition ger +50 % den här veckan.'], typer: ['spring', 'cykel', 'rodd', 'spin', 'hyrox', 'klattra'], farg: ['turk', 'orange'] },
+  styrka: { namn: ['Strength week', 'Styrkeveckan'], kort: ['Strength', 'Styrka'], text: ['Weights pay +50% this week.', 'Vikter ger +50 % den här veckan.'], typer: ['bank', 'curl', 'knaboj', 'kabel', 'pullup', 'rigg', 'pump'], farg: ['rod', 'gul'] },
+  sommar: { namn: ['Summer body', 'Sommarkroppen'], kort: ['Summer', 'Sommar'], text: ['Arms, classes and boxing pay +50% this week.', 'Armar, pass och boxning ger +50 % den här veckan.'], typer: ['curl', 'yoga', 'pump', 'spin', 'hyrox', 'boxa', 'ring'], farg: ['gul', 'turk'] },
+};
+export const HAND_ROTATION = ['maraton', 'styrka', 'sommar'];
+export const HAND_DIA = 50;
+
 export const STEG_XP = [0, 6, 20];          // xp för steg 1 (i form) och 2 (stark)
 export const STEGNAMN = [['Beginner', 'Nybörjare'], ['In shape', 'I form'], ['Strong', 'Stark']];
 // önskan → ikon i pratbubblan

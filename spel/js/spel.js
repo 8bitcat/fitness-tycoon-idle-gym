@@ -5,7 +5,7 @@ import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { ljudStart, ljud, musik, musikFart, installning, satt as sattLjud } from './ljud.js';
 import { VERSION } from './config.js';
 import * as G from './grafik.js';
-import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL, STJARNMAL } from './data.js';
+import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL, STJARNMAL, HANDELSER, HAND_ROTATION, HAND_DIA } from './data.js';
 import * as PL from './plattform.js';
 
 const Q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
@@ -39,7 +39,7 @@ function nyttSpel(){
     sist: Date.now(), ips: 0, turbo: 0, kop: {}, tx: [], sessioner: 0, speldagar: 0, forstaDag: idag(), sistDag: '',
     startpaket: { visad: 0 }, notisFragad: false, glad: 0, gymNamn: 'Pump Club', smek: SMEK_A[Math.floor(Math.random() * 10)] + ' ' + SMEK_B[Math.floor(Math.random() * 10)],
     utmKlara: 0, idagIn: 0, idagDag: '', gratisStaty: 0, gratisPT: 0, nyttMarke: {}, tips: {},
-    stj: null, stjKort: [], stjNasta: 0, stjDag: { dag: '', n: 0 }, kedja: 0 };
+    stj: null, stjKort: [], stjNasta: 0, stjDag: { dag: '', n: 0 }, kedja: 0, hand: null, pokaler: [] };
 }
 let S;
 const befintlig = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
@@ -240,7 +240,7 @@ function blippaIn(f){
   const avg = 4 + niva() * 2 + S.lokal * 3;
   const m = Math.round(avg * inkMult());
   ge(m, 0, 'drift'); popText(f.x, f.y - 1.4, '+' + fmt(m)); myntFlyg(f.x, f.y - 1.4, m); ljud('blipp'); ljud('mynt');
-  S.inTotal++; f.m.b++; dagRakna();
+  S.inTotal++; f.m.b++; dagRakna(); handRakna(1);
   if(S.utm && S.utm.typ === 'in' && !S.utm.klar){ S.utm.har++; }
   f.ts = 'inne';
   if(!S.guide.klar && S.guide.steg === 3) guideNasta();
@@ -251,12 +251,13 @@ function passKlart(f){
   const s = f.sak, d = SAKER[s.id];
   const pt = f.ptBonus ? 1.5 : 1;
   const klass = f.klass ? 2 : 1; f.klass = false;   // passet som spelaren startade betalar dubbelt (s3)
-  const m = Math.max(1, Math.round(d.ink * NIVA_INK[s.n] * pt * klass * inkMult()));
+  const m = Math.max(1, Math.round(d.ink * NIVA_INK[s.n] * pt * klass * handBonus(d.typ) * inkMult()));   // veckans tema +50 % (s5)
+  if(iTemat(d.typ)) handRakna(0);
   ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); myntFlyg(f.x, f.y - 1.5, m); ljud('mynt');
   const fore = steg(f.m);
   f.m.xp += f.ptBonus ? 2 : 1;
   if(steg(f.m) > fore){ f.jubel = 1.4; f.stark = 0; starkKamera(f); popText(f.x, f.y - 2.1, L(STEGNAMN[steg(f.m)]) + '!', '#a8ece0', 'stjarna'); ljud('fanfar'); S.glad++;
-    if(steg(f.m) === 2) gladtOgonblick('stark'); }
+    if(steg(f.m) === 2) gladtOgonblick('stark'); handRakna(2); }
   s.smuts = (s.smuts || 0) + 1;
   if(s.smuts >= 6){ s.smuts = 0; const t = tillgang(s); if(t.length){ const [px, py] = t[Math.floor(Math.random() * t.length)]; if(!S.pol.some(p => p.x === px && p.y === py) && S.pol.length < 6) S.pol.push({ x: px, y: py }); } }
   if(S.utm && S.utm.typ === d.typ && !S.utm.klar) S.utm.har++;
@@ -598,6 +599,7 @@ function ritaVarld(){
   if(turboPa()){ const b = Math.floor(R.t * 6) % 4, dx = sx(DX()), dy = by + bh - 6, bl = G.ikon('blixt');
     if(b === 0 || b === 1) rit(bl, dx - 30, dy - (b === 1 ? 2 : 0)); if(b === 2 || b === 3) rit(bl, dx + 30, dy - (b === 3 ? 2 : 0)); }
   // skylt över dörren / på väggen
+  ritaPokaler(bx, by, bw); ritaVimplar(bx, by, bw);   // s5
   skylt(bx + bw / 2, by - 72, S.gymNamn);
   // träd och cykelställ ute
   for(const [tx, ty, v] of [[1, 3, 0], [2, 9, 1], [0, 15, 2], [22, 4, 1], [21, 11, 0], [22, 18, 3], [1, 20, 1], [10, 0, 2], [16, 1, 0]]){ const t = G.trad(v); if(tx >= IX - 1 && tx < IX + IC() + 1 && ty >= IY - 3 && ty <= IY + IR() + 1) continue; rit(t, tx * TS - R.cam.x - 8, ty * TS - R.cam.y - 30); }
@@ -958,6 +960,7 @@ function ritaHud(){
     txt(hamta ? L(['Done! Collect', 'Klar! Hämta']) : `${Math.min(u.har, u.n)}/${u.n} ${vad}`, ux + 36, gy + 24, { size: 12, bold: 1, max: uw - 40, farg: u.tagen ? '#386c2e' : undefined });
     if(hamta){ g.fillStyle = '#2a1c1e'; g.fillRect(r2(ux + uw - 12), r2(gy - 4), 14, 14); g.fillStyle = '#e8604c'; g.fillRect(r2(ux + uw - 10), r2(gy - 2), 10, 10); g.fillStyle = '#ff9a84'; g.fillRect(r2(ux + uw - 10), r2(gy - 2), 4, 2); }
     yta('utmHud', ux, gy, uw, gh, () => oppna('mal')); }
+  if(S.guide.klar) handKnapp(gy + gh + 10);   // veckans händelse (s5)
   // zoomknappar (u8) till höger under toppen, när gymmet är större än skärmen eller zoomen är ändrad
   if(S.guide.klar && ((IC() + 1) * TS > W - 8 || R.zoom !== 1)){ const zy = gy + gh + 10, st = zoomSteg(), i = st.indexOf(R.zoom);
     knapp('zoomIn', W - 104, zy, 44, 44, '', () => stegZoom(1), { farg: 'tra', ik: 'plus', platt: 1, av: i >= st.length - 1, avFn: () => {} });
@@ -1080,6 +1083,49 @@ const MODAL = {
     y += kedjaKort(r, y);   // gymkedjan (s4)
     klippSlut(r, y + R.scroll - r.y);
     if(sistaGym() && !M._rullad){ M._rullad = true; R.scroll = Math.max(0, y + R.scroll - r.y - r.h); }   // i stadsarenan: rulla ner till kedjans kort
+  },
+  handelse(M){
+    if(!handAktiv()){ R.modal = null; return; }
+    const T = handTema(), HD = S.hand, r = modalRam(L(T.namn));
+    klippStart(r);
+    let y = r.y + 4 - R.scroll;
+    // temat: vad som ger +50 % och hur länge veckan håller på
+    const saker = T.typer ? Object.keys(SAKER).filter(k => T.typer.includes(SAKER[k].typ) && SAKER[k].niva <= niva()).map(k => L(SAKER[k].namn)) : [];
+    const lista = saker.length ? L(['+50%: {0}', '+50 %: {0}'], saker.join(', ')) : '';
+    const tw = r.w - 84, nT = rader(L(T.text), tw, 13).length, nL = lista ? rader(lista, tw, 12).length : 0, hh = 44 + nT * 16 + nL * 15;
+    lapp(r.x + 2, y, r.w - 4, hh, { nal: FARG[T.farg[0]][1], farg: ['#fff0a0', '#f6d050', '#c8962c'] });
+    g.drawImage(G.ikon('pokal'), r.x + 12, y + 14, 48, 48);
+    stycke(L(T.text), r.x + 70, y + 18, tw, { size: 13, lh: 16, bold: 1 });
+    if(lista) stycke(lista, r.x + 70, y + 20 + nT * 16, tw, { size: 12, lh: 15, farg: '#6e4a10' });
+    const k = dagarKvar(); txt(k <= 1 ? L(['Last day!', 'Sista dagen!']) : L(['{0} days left', '{0} dagar kvar'], k), r.x + 70, y + hh - 16, { size: 12, bold: 1, farg: k <= 1 ? '#c23e3a' : '#7c4a2a', max: tw });
+    y += hh + 8;
+    // de tre målen
+    for(let i = 0; i < 3; i++){ const h = 84, klar = handKlar(i), tagen = HD.tagna[i];
+      if(synligKnapp(r, y, h)){
+        lapp(r.x + 2, y, r.w - 4, h - 8, { nal: tagen ? '#86c04a' : '#3fa7a0' });
+        txt(handMalNamn(i), r.x + 14, y + 20, { size: 14, bold: 1, max: r.w - 140 });
+        txt(`${fmt(Math.min(HD.r[i], HD.n[i]))}/${fmt(HD.n[i])}`, r.x + 14, y + 42, { size: 12, bold: 1, farg: '#6e6458' });
+        stapel(r.x + 14, y + 52, r.w - 140, 10, Math.min(1, HD.r[i] / HD.n[i]), tagen ? '#86c04a' : '#3fa7a0');
+        const kx = r.x + r.w - 112;
+        if(tagen) rit(G.ikon('bock'), kx + 36, y + 18);
+        else if(klar) knapp('handHamta' + i, kx, y + 14, 100, 46, L(['Collect', 'Hämta']), () => handHamta(i), { farg: 'gron', size: 14 });
+        else { rit(G.ikon('mynt'), kx + 4, y + 18); txt('+' + fmt(HD.mynt[i]), kx + 40, y + 34, { size: 14, bold: 1, max: 64 }); }
+      }
+      y += h; }
+    // priset för alla tre
+    { const h = 96, alla = HD.tagna.every(Boolean);
+      if(synligKnapp(r, y, h)){
+        lapp(r.x + 2, y, r.w - 4, h - 8, { nal: '#e8604c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
+        rit(G.ikon('diamant'), r.x + 12, y + 12); rit(G.ikon('pokal'), r.x + 12, y + 46);
+        stycke(HD.pris ? L(['The trophy is on the wall!', 'Pokalen står på väggen!']) : L(['All three: {0} diamonds and a trophy for the wall', 'Alla tre: {0} diamanter och en pokal till väggen'], HAND_DIA), r.x + 54, y + 22, r.w - 180, { size: 13, lh: 16, bold: 1 });
+        txt(L(['Trophies: {0}', 'Pokaler: {0}'], (S.pokaler || []).length), r.x + 54, y + 72, { size: 12, farg: '#6e4a10', max: r.w - 180 });
+        const kx = r.x + r.w - 112;
+        if(HD.pris) rit(G.ikon('bock'), kx + 36, y + 26);
+        else if(alla) knapp('handPris', kx, y + 20, 100, 46, L(['Collect', 'Hämta']), handPris, { farg: 'gul', size: 14 });
+        else { rit(G.ikon('las'), kx + 36, y + 26); }
+      }
+      y += h; }
+    klippSlut(r, y + R.scroll - r.y);
   },
   nystad(M){
     const text = L(['Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.', 'Börja om i en källare? Mynt, maskiner, personal, medlemmar och mål börjar om. Diamanter, köp, stjärnkort och bonusen står kvar.']);
@@ -1633,6 +1679,65 @@ function buTick(dt){
     oppna('belon', { titel: L(B.nx.namn), text: L(['The gym is bigger now. More room for machines and members!', 'Gymmet är större nu. Mer plats för maskiner och medlemmar!']), ik: 'bygg' });
     gladtOgonblick('lokal'); spara(); }
 }
+// ---------- veckans händelse (s5) ----------
+// Ett tema i 7 dagar (data.js HANDELSER): träningen i temat ger +50 % (Nyårslöftet: fler medlemmar), tre mål med mynt,
+// och alla tre klara ger 50 diamanter och en pokal på väggen. Vimplar på bakväggen medan veckan pågår. Från nivå 2.
+// Målen fryses när veckan börjar (S.hand), så att de inte växer under veckan. Inget skickas till servern.
+const isoVecka = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+  const v1 = new Date(d.getFullYear(), 0, 4); return { ar: d.getFullYear(), v: 1 + Math.round(((d - v1) / 864e5 - 3 + (v1.getDay() + 6) % 7) / 7) }; };
+function handNu(t = Date.now()){   // { id, nyckel, slut } för veckan som pågår
+  const d = new Date(t);
+  if(R.handTest) return { id: R.handTest, nyckel: 'test-' + R.handTest, slut: t + 3 * 864e5 };
+  if(d.getMonth() === 0 && d.getDate() <= 7) return { id: 'nyar', nyckel: 'nyar-' + d.getFullYear(), slut: new Date(d.getFullYear(), 0, 8).getTime() };
+  const { ar, v } = isoVecka(t), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 - (d.getDay() + 6) % 7);
+  return { id: HAND_ROTATION[v % 3], nyckel: ar + '-v' + v, slut: m.getTime() };
+}
+const handAktiv = () => !!S.hand && S.guide.klar && niva() >= 2 && S.hand.nyckel === handNu().nyckel;
+const handTema = () => HANDELSER[S.hand.id];
+const iTemat = (typ) => handAktiv() && (!handTema().typer || handTema().typer.includes(typ));
+const handBonus = (typ) => handAktiv() && handTema().typer && handTema().typer.includes(typ) ? 1.5 : 1;
+function handKoll(){
+  if(!S.guide.klar || niva() < 2) return;
+  const h = handNu(); if(S.hand && S.hand.nyckel === h.nyckel) return;
+  const n = niva(), m = Math.round(Math.max(dagMynt(n), (S.ips || 0) * 600));   // minst dagens gåva, annars 10 minuters intäkt
+  S.hand = { id: h.id, nyckel: h.nyckel, r: [0, 0, 0], n: [20 + n * 6, 30 + n * 8, 3 + Math.floor(n / 4)], mynt: [m, Math.round(m * 1.5), m * 2], tagna: [false, false, false], pris: false };
+  PL.h('handelse_start', { plats: h.id }); spara();
+}
+function handRakna(i){ if(handAktiv() && S.hand.r[i] < S.hand.n[i]) S.hand.r[i]++; }
+const handKlar = (i) => S.hand.r[i] >= S.hand.n[i];
+const handAttHamta = () => handAktiv() && (S.hand.n.some((_, i) => handKlar(i) && !S.hand.tagna[i]) || (S.hand.tagna.every(Boolean) && !S.hand.pris));
+const handMalNamn = (i) => [S.hand.id === 'nyar' ? L(['Complete {0} sessions', 'Klara {0} pass'], S.hand.n[0]) : L(['Complete {0} sessions with +50%', 'Klara {0} pass med +50 %'], S.hand.n[0]),
+  L(['Check in {0} members', 'Blippa in {0} medlemmar'], S.hand.n[1]), L(['Make {0} members stronger', 'Gör {0} medlemmar starkare'], S.hand.n[2])][i];
+function handHamta(i){
+  if(!handAktiv() || !handKlar(i) || S.hand.tagna[i]) return;
+  S.hand.tagna[i] = true; ge(S.hand.mynt[i]); ljud('kassa'); R.fyrverk.push({ t: 0 });
+  PL.h('handelse_mal', { plats: S.hand.id + (i + 1), mynt: S.hand.mynt[i] }); spara();
+}
+function handPris(){
+  if(!handAktiv() || !S.hand.tagna.every(Boolean) || S.hand.pris) return;
+  S.hand.pris = true; S.pokaler = (S.pokaler || []).concat({ id: S.hand.id, nyckel: S.hand.nyckel }); ge(0, HAND_DIA);
+  PL.h('handelse_klar', { plats: S.hand.id, dia: HAND_DIA }); ljud('fanfar'); spara();
+  R.modal = null; oppna('belon', { titel: L(['Week complete!', 'Veckan klar!']), text: L(['{0}: a new trophy on the wall.', '{0}: en ny pokal på väggen.'], L(handTema().namn)), dia: HAND_DIA, ik: 'pokal' });
+}
+const dagarKvar = () => Math.max(1, Math.ceil((handNu().slut - Date.now()) / 864e5));
+// knappen under gymstegen, till vänster
+function handKnapp(y){
+  if(!handAktiv() || R.place) return;
+  knapp('handelse', 10, y, 56, 44, '', () => oppna('handelse'), { farg: handTema().farg[0], ik: 'pokal', platt: 1, prick: handAttHamta() });
+  txt(L(handTema().kort), 38, y + 55, { size: 11, bold: 1, farg: '#fff8ec', kant: '#2a1c1e', align: 'center', max: 70 });
+  yta('handelse-namn', 10, y + 46, 56, 18, () => oppna('handelse'));
+}
+// vimplarna längs bakväggen och pokalerna på hyllan (i världens skala)
+function ritaVimplar(bx, by, bw){
+  if(!handAktiv()) return;
+  const [a, b] = handTema().farg;
+  for(let x = 8, i = 0; x + 16 <= bw - 8; x += 20, i++) rit(G.vimpel(i % 2 ? b : a), bx + x, by - 60);
+}
+function ritaPokaler(bx, by, bw){
+  const P = S.pokaler || []; if(!P.length) return;
+  const n = Math.min(P.length, Math.max(1, Math.floor((bw / 2 - 70) / 26)));   // vänster om skylten
+  rit(G.pokalHylla(n), bx + 10, by - 44);
+}
 // ---------- gymkedjan (s4) ----------
 // Efter stadsarenan öppnar spelaren gymmet i en ny stad: tillbaka till källaren, men varje gym i kedjan ger +25 % intäkt
 // för alltid (kedjaMult i inkMult). Mynt, saker, personal, medlemmar, mål och kassaskåp börjar om. Diamanter, köp,
@@ -1831,7 +1936,7 @@ function uppdatera(dt){
     if(R.spawn <= 0 && inneNu < tak && !(guideVantar && R.folk.length >= 1)){
       const f = spawna(guideForsta); if(guideForsta) R.guideMedlem = f;
       const bas = Math.max(1.1, 8.5 / (1 + stationer * 0.4));
-      R.spawn = bas / (0.6 + R.betyg * 0.2) / (S.turbo > Date.now() ? 1.6 : 1) * (0.7 + Math.random() * 0.6);
+      R.spawn = bas / (0.6 + R.betyg * 0.2) / (S.turbo > Date.now() ? 1.6 : 1) / (handAktiv() && S.hand.id === 'nyar' ? 1.5 : 1) * (0.7 + Math.random() * 0.6);   // Nyårslöftet: fler kommer in (s5)
     }
   }
   for(const f of R.folk) folkTick(f, dt);
@@ -1842,7 +1947,7 @@ function uppdatera(dt){
   for(const o of R.spoken) o.t += dt; R.spoken = R.spoken.filter(o => o.t < 0.5);
   R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
   R.tick += dt;
-  if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); stjBelonKoll(); nyDagKoll(); stjarnKoll(); tipsKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
+  if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); stjBelonKoll(); nyDagKoll(); handKoll(); stjarnKoll(); tipsKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
   R.ipsT += dt;
   if(R.ipsT >= 10){ const ips = R.ipsAcc / R.ipsT; S.ips = S.ips ? S.ips * 0.7 + ips * 0.3 : ips; R.ipsAcc = 0; R.ipsT = 0; spara(); if(R.serverPing){ R.serverPing = false; PL.tillServern(); } }
   if(R.guideOmstart){ R.guideOmstart = false; }
@@ -1933,6 +2038,9 @@ function tipsKoll(){
   if(S.stj && !S.tips.stj){ const f = R.folk.find(f => f.m === S.stj && f.ts !== 'in' && f.ts !== 'ut');
     if(f){ const m = S.stj; visaTips('stj', L(['Star member! {0} wants to {1} and needs {2} sessions. Reward: {3} diamonds and a gold card in the album.', 'Stjärnmedlem! {0} vill {1} och behöver {2} pass. Belöning: {3} diamanter och ett guldkort i albumet.'], m.n, L(STJARNMAL[m.mal].namn), m.krav, STJ_DIA),
       { ik: 'stjarna', farg: ['#fff0a0', '#f6d050', '#c8962c'], ytor: ['stjarnmedlem'], giltig: () => S.stj === m, varld: () => R.folk.includes(f) && !f.dold && f.ts !== 'ut' ? { x: f.x, y: f.y - (G.FAY * 2 + 30) / TS } : null }); return; } }
+  // veckans händelse (s5): första veckan, en gång
+  if(!S.tips.hand && handAktiv()){ visaTips('hand', L(['This week: {0}! {1} Tap here for the week\'s goals.', 'Den här veckan: {0}! {1} Tryck här för veckans mål.'], L(handTema().namn), L(handTema().text)),
+    { mal: 'handelse', ik: 'pokal', farg: ['#fff0a0', '#f6d050', '#c8962c'], giltig: handAktiv }); return; }
   // gymkedjan (s4): när stadsarenans fasta mål är klara, en gång
   if(!S.tips.kedja && sistaGym() && S.mal >= MAL.length){ visaTips('kedja', L(['You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.', 'Du äger landets största gym! Tryck här för att öppna {0} i en ny stad med +25 % intäkt.'], S.gymNamn),
     { mal: 'gymstege', ik: 'bygg', farg: ['#fff0a0', '#f6d050', '#c8962c'], giltig: kanNyStad }); return; }
@@ -2038,11 +2146,12 @@ window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: 
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla, nyttGolv: () => { OCC = occ(); },
   gymRuta: () => ({ x0: zsx(IX) - 16 * R.zoom, x1: zsx(IX + IC()) + 16 * R.zoom, y0: zsy(IY) - 64 * R.zoom, y1: zsy(IY + IR()) + 16 * R.zoom }),
-  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, inkMult, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, inkMult, handelse: (id) => { R.handTest = id; S.hand = null; if(id) handKoll(); return S.hand; }, handBonus, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }
-  if(o.tryck){ const f = R.folk.find(f => f.ts === 'ko'); if(f) blippaIn(f); for(const s of S.saker) if(passLage(s) === 'redo') startaPass(s); }   // en aktiv spelare startar passen (s3)
+  if(o.tryck){ const f = R.folk.find(f => f.ts === 'ko'); if(f) blippaIn(f); for(const s of S.saker) if(passLage(s) === 'redo') startaPass(s);
+    if(handAktiv()){ for(let i = 0; i < 3; i++) handHamta(i); if(S.hand.tagna.every(Boolean) && !S.hand.pris){ handPris(); R.modal = null; } } }   // en aktiv spelare startar passen (s3) och hämtar veckans mål (s5)
   if(o.kedja && kanNyStad() && S.mal >= MAL.length){ nyStad(); R.modal = null; return; }   // gymkedjan (s4): ny stad när arenans fasta mål är klara
   const kop = (id) => { const d = SAKER[id]; if(!d || d.niva > niva()) return false; const pris = id === 'reception' ? 0 : d.dia ? d.dia : prisFor(id, antal(id)); if(d.dia ? S.dia < pris : S.mynt < pris) return false; if(d.max && antal(id) >= d.max) return false;
     const p = forstaPlats(id); if(!p) return false; R.place = { id, x: p.x, y: p.y }; placera(); return !R.place; };

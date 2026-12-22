@@ -1170,6 +1170,32 @@ export function stjMarke(){
       for(let x = a; x <= b; x++) P.px(x + 1, j + 1, x + j < 9 ? r[0] : x > 6 && j > 5 || j > 8 ? r[2] : r[1]);
     P.px(5, 4, KRAM); P.px(4, 6, KRAM); P.kontur(); return canv(P); });
 }
+// Veckans händelse (s5): pokalen (guld på träsockel), en vimpel i girlangen och hyllan med pokalerna på bakväggen
+function pokal(P, x, y){   // 12×14 med början i (x, y)
+  const r = GULD;
+  P.rect(x, y + 1, 3, 1, r[2]); P.rect(x, y + 1, 1, 4, r[2]); P.rect(x, y + 4, 3, 1, r[2]);           // vänster öra
+  P.rect(x + 9, y + 1, 3, 1, r[2]); P.rect(x + 11, y + 1, 1, 4, r[3]); P.rect(x + 9, y + 4, 3, 1, r[3]);  // höger öra
+  for(const [j, a, b] of [[0, 2, 9], [1, 2, 9], [2, 2, 9], [3, 2, 9], [4, 3, 8], [5, 3, 8], [6, 4, 7]]) for(let i = a; i <= b; i++) P.px(x + i, y + j, i < 4 || j === 0 ? r[0] : i > 7 || j > 4 ? r[2] : r[1]);
+  P.rect(x + 5, y + 7, 2, 2, r[2]); P.px(x + 5, y + 7, r[1]);
+  P.rect(x + 3, y + 9, 6, 1, r[1]); P.rect(x + 3, y + 9, 1, 1, r[0]);
+  box(P, x + 2, y + 10, 8, 4, [TRA[1], TRA[2], TRA[3]]); P.rect(x + 4, y + 11, 4, 1, GULD[1]);
+  P.px(x + 3, y + 1, KRAM); P.px(x + 3, y + 2, KRAM);
+}
+IKON.pokal = (P) => pokal(P, 2, 1);
+const VIMPEL = { gul: GULD, rod: PAL.rod, turk: TURK, orange: ORANGE };
+export function vimpel(farg){
+  return cache('vimp' + farg, () => { const P = Pix(10, 11), r = VIMPEL[farg] || GULD;
+    P.rect(0, 0, 10, 1, TRA[2]);
+    for(let j = 0; j < 9; j++){ const a = 1 + Math.floor(j / 2), b = 8 - Math.floor(j / 2); for(let i = a; i <= b; i++) P.px(i, j + 1, i === a || j === 0 ? r[0] : i === b ? r[2] : r[1]); }
+    P.px(4, 3, KRAM); P.kontur(); return canv(P); });
+}
+export function pokalHylla(n){
+  return cache('pokh' + n, () => { const w = 5 + n * 13, P = Pix(w, 20);
+    for(let k = 0; k < n; k++) pokal(P, 3 + k * 13, 1);
+    P.rect(0, 15, w, 2, TRA[1]); P.rect(0, 15, w, 1, TRA[0]); P.rect(0, 17, w, 1, TRA[3]);
+    P.rect(2, 18, 2, 2, TRA[3]); P.rect(w - 4, 18, 2, 2, TRA[3]);
+    P.kontur(); return canv(P); });
+}
 // Pussel: vattenpöl (smuts) 16×10
 export function pol(){ return cache('pol', () => { const P = Pix(16, 10); P.ellips(8, 5, 6, 3, 0x6cc4e4, 0.85); P.ellips(8, 5, 5, 2, 0x8cd4ec, 0.9); P.rect(4, 4, 3, 1, 0xd8f4f8); P.px(5, 3, 0xd8f4f8); P.px(11, 6, 0xd8f4f8); P.px(13, 2, 0x6cc4e4, 0.85); return canv(P); }); }
 export function stjarnPuff(){ return ikon('stjarna'); }

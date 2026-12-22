@@ -60,7 +60,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if((await S()).modal){ await bild('efter-guiden-modal'); await stang(); }
   await bild('spelet');
   // stjärnmedlemmar (s2) kommer bara i sin egen del av testet, så att deras tips inte står i vägen för de andra tipsen
-  await p.evaluate(() => { window.SPEL.S().stjNasta = Date.now() + 864e5; });
+  await p.evaluate(() => { window.SPEL.S().stjNasta = Date.now() + 864e5; window.SPEL.S().tips.hand = 1; });   // stjärnmedlemmar (s2) och veckans tips (s5) bara i sina egna block
 
   // ---- alla skärmar ----
   await p.evaluate(() => window.SPEL.ge(500000, 500));
@@ -502,6 +502,44 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await p.evaluate(() => { window.SPEL.fart(1); window.SPEL.spola(3); window.SPEL.fart(0); }); await p.waitForTimeout(200); await bild('kedja-kallaren');
     await p.evaluate(() => window.SPEL.oppna('gymstege')); await p.waitForTimeout(200); await bild('kedja-stegen-stad2'); await stang();
     await p.evaluate((spar) => { const s = window.SPEL.S(), R = window.SPEL.R(); for(const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(spar)); R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.spar); }
+
+  // veckans händelse (s5): tipset pekar på knappen under gymstegen, rutan visar temat och tre mål, temat ger +50 %, målen
+  // ger mynt och alla tre 50 diamanter och en pokal på väggen; vimplarna hänger på bakväggen medan veckan pågår
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const spar = JSON.stringify(s);
+      s.mal = Math.max(s.mal, 9); s.pokaler = []; delete s.tips.hand; R.tips = null; R.modal = null; R.folk.length = 0; s.pol.length = 0;
+      const h = window.SPEL.handelse('maraton'); window.SPEL.fart(1); window.SPEL.zoom(null); window.SPEL.tipsKoll();
+      return { spar, h: h && { id: h.id, n: h.n, mynt: h.mynt }, tips: window.SPEL.tips(), bonus: [window.SPEL.handBonus('spring'), window.SPEL.handBonus('bank')] }; });
+    console.log('veckans händelse:', JSON.stringify(fore.h), 'tips:', fore.tips && fore.tips.text);
+    if(!fore.h || fore.h.id !== 'maraton') fel.push('veckans händelse startade inte: ' + JSON.stringify(fore.h));
+    if(!fore.tips || fore.tips.id !== 'hand' || fore.tips.mal !== 'handelse') fel.push('tipset om veckans händelse: ' + JSON.stringify(fore.tips));
+    if(fore.bonus[0] !== 1.5 || fore.bonus[1] !== 1) fel.push('maratonveckans +50 % gäller fel saker: ' + fore.bonus.join(' '));
+    await p.waitForTimeout(150); await bild('hand-tips');
+    if(!(await tryck(/^handelse$/))) fel.push('knappen för veckans händelse gick inte att trycka på');
+    await p.waitForTimeout(200);
+    const ruta = await p.evaluate(() => ({ modal: window.SPEL.R().modal && window.SPEL.R().modal.typ, tips: !!window.SPEL.R().tips }));
+    if(ruta.modal !== 'handelse' || ruta.tips) fel.push('rutan för veckans händelse: ' + JSON.stringify(ruta));
+    await bild('hand-ruta'); await stang();
+    // målen räknas när medlemmarna blippar in och tränar
+    const r = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); s.personal.rec = Math.max(1, s.personal.rec || 0); window.SPEL.personal(); for(let i = 0; i < 120; i++){ window.SPEL.spola(0.5); if(R.modal) R.modal = null; if(R.tips) R.tips = null; } return s.hand.r.slice(); });
+    console.log('veckans mål efter 60 s:', r.join(' '));
+    if(!(r[0] > 0 && r[1] > 0)) fel.push('veckans mål räknades inte: ' + r.join(' '));
+    // alla tre klara: hämta, sedan priset
+    const m0 = await p.evaluate(() => { const s = window.SPEL.S(); s.hand.r = s.hand.n.slice(); window.SPEL.fart(0); window.SPEL.oppna('handelse'); return { mynt: s.mynt, dia: s.dia }; });
+    await p.waitForTimeout(150); await bild('hand-hamta');
+    for(let i = 0; i < 3; i++) if(!(await tryck(new RegExp('^handHamta' + i + '$')))) fel.push('Hämta för veckans mål ' + (i + 1) + ' gick inte att trycka på');
+    await p.waitForTimeout(150);
+    if(!(await tryck(/^handPris$/))) fel.push('Hämta för veckans pris gick inte att trycka på');
+    await p.waitForTimeout(300);
+    const klar = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { mynt: s.mynt, dia: s.dia, pokaler: s.pokaler.length, tagna: s.hand.tagna, pris: s.hand.pris, modal: R.modal && R.modal.typ, ik: R.modal && R.modal.ik, titel: R.modal && R.modal.titel }; });
+    const summa = fore.h ? fore.h.mynt.reduce((a, b) => a + b, 0) : 0;
+    console.log('veckan klar:', JSON.stringify(klar), 'mynt +', Math.round(klar.mynt - m0.mynt), 'av', summa);
+    if(!klar.tagna.every(Boolean) || !klar.pris || klar.pokaler !== 1 || klar.dia !== m0.dia + 50 || klar.mynt - m0.mynt < summa) fel.push('veckans belöningar: ' + JSON.stringify(klar));
+    if(klar.modal !== 'belon' || klar.ik !== 'pokal') fel.push('rutan för klar vecka kom inte: ' + JSON.stringify(klar));
+    await bild('hand-klar'); await stang();
+    await p.evaluate(() => { const R = window.SPEL.R(); R.modal = null; R.tips = null; window.SPEL.zoom(null); }); await p.waitForTimeout(150); await bild('hand-vimplar');
+    await p.evaluate(() => { window.SPEL.handelse('nyar'); window.SPEL.oppna('handelse'); }); await p.waitForTimeout(150); await bild('hand-nyar'); await stang();
+    await p.evaluate((spar) => { const s = window.SPEL.S(), R = window.SPEL.R(); window.SPEL.handelse(null); for(const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(spar)); s.tips.hand = 1; R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.spar); }
 
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();
