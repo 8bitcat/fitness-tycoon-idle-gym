@@ -389,5 +389,15 @@ export default {
   "Start class": "Zacznij zajęcia",
   "Class ×2 · {0}": "Zajęcia ×2 · {0}",
   "Next class in {0}": "Następne zajęcia za {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Sala jest pełna! Dotknij Zacznij zajęcia, a instruktor poprowadzi zajęcia za podwójną stawkę."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Sala jest pełna! Dotknij Zacznij zajęcia, a instruktor poprowadzi zajęcia za podwójną stawkę.",
+  "Gym chain": "Sieć siłowni",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "Otwórz {0} w nowym mieście. Zaczynasz od nowa w piwnicy, ale każda siłownia w sieci daje na zawsze +25% przychodu.",
+  "The chain now: +{0}% income": "Sieć teraz: +{0}% przychodu",
+  "Open in city {0}": "Otwórz w mieście {0}",
+  "Yes, open": "Tak, otwórz",
+  "City {0}!": "Miasto {0}!",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} otwiera się w nowym mieście. Sieć daje +{1}% przychodu.",
+  "City {0} · the chain gives +{1}% income": "Miasto {0} · sieć daje +{1}% przychodu",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "Masz największą siłownię w kraju! Dotknij tutaj, aby otworzyć {0} w nowym mieście z +25% przychodu.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "Zacząć od nowa w piwnicy? Monety, maszyny, personel, członkowie i cele zaczynają się od nowa. Diamenty, zakupy, karty gwiazd i bonus zostają."
 };

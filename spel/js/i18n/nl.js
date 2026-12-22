@@ -389,5 +389,15 @@ export default {
   "Start class": "Start les",
   "Class ×2 · {0}": "Les ×2 · {0}",
   "Next class in {0}": "Volgende les over {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "De zaal is vol! Tik op Start les en de instructeur geeft een les die dubbel betaalt."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "De zaal is vol! Tik op Start les en de instructeur geeft een les die dubbel betaalt.",
+  "Gym chain": "Sportschoolketen",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "Open {0} in een nieuwe stad. Je begint opnieuw in een kelder, maar elke sportschool in de keten geeft voorgoed +25% inkomsten.",
+  "The chain now: +{0}% income": "De keten nu: +{0}% inkomsten",
+  "Open in city {0}": "Open in stad {0}",
+  "Yes, open": "Ja, open",
+  "City {0}!": "Stad {0}!",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} is geopend in een nieuwe stad. De keten geeft +{1}% inkomsten.",
+  "City {0} · the chain gives +{1}% income": "Stad {0} · de keten geeft +{1}% inkomsten",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "Jij hebt de grootste sportschool van het land! Tik hier om {0} te openen in een nieuwe stad met +25% inkomsten.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "Opnieuw beginnen in een kelder? Munten, toestellen, personeel, leden en doelen beginnen opnieuw. Diamanten, aankopen, sterkaarten en de bonus blijven."
 };

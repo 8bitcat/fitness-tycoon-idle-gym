@@ -389,5 +389,15 @@ export default {
   "Start class": "Kurs starten",
   "Class ×2 · {0}": "Kurs ×2 · {0}",
   "Next class in {0}": "Nächster Kurs in {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Der Raum ist voll! Tippe auf Kurs starten und die Trainerin oder der Trainer leitet einen Kurs, der doppelt zahlt."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Der Raum ist voll! Tippe auf Kurs starten und die Trainerin oder der Trainer leitet einen Kurs, der doppelt zahlt.",
+  "Gym chain": "Gym-Kette",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "Eröffne {0} in einer neuen Stadt. Du fängst wieder im Keller an, aber jedes Gym der Kette bringt dauerhaft +25 % Einnahmen.",
+  "The chain now: +{0}% income": "Kette jetzt: +{0} % Einnahmen",
+  "Open in city {0}": "In Stadt {0} eröffnen",
+  "Yes, open": "Ja, eröffnen",
+  "City {0}!": "Stadt {0}!",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} hat in einer neuen Stadt eröffnet. Die Kette bringt +{1} % Einnahmen.",
+  "City {0} · the chain gives +{1}% income": "Stadt {0} · die Kette bringt +{1} % Einnahmen",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "Dir gehört das größte Gym des Landes! Tippe hier, um {0} in einer neuen Stadt mit +25 % Einnahmen zu eröffnen.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "Wieder im Keller anfangen? Münzen, Geräte, Team, Mitglieder und Ziele fangen neu an. Diamanten, Käufe, Star-Karten und der Bonus bleiben."
 };

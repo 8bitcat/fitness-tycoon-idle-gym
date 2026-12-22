@@ -389,5 +389,15 @@ export default {
   "Start class": "Start holdet",
   "Class ×2 · {0}": "Hold ×2 · {0}",
   "Next class in {0}": "Næste hold om {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Salen er fuld! Tryk på Start holdet, så leder instruktøren et hold, der betaler dobbelt."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Salen er fuld! Tryk på Start holdet, så leder instruktøren et hold, der betaler dobbelt.",
+  "Gym chain": "Fitnesskæden",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "Åbn {0} i en ny by. Du starter forfra i en kælder, men hvert fitnesscenter i kæden giver +25 % indtægt for altid.",
+  "The chain now: +{0}% income": "Kæden nu: +{0} % indtægt",
+  "Open in city {0}": "Åbn i by {0}",
+  "Yes, open": "Ja, åbn",
+  "City {0}!": "By {0}!",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} er åbnet i en ny by. Kæden giver +{1} % indtægt.",
+  "City {0} · the chain gives +{1}% income": "By {0} · kæden giver +{1} % indtægt",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "Du ejer landets største fitnesscenter! Tryk her for at åbne {0} i en ny by med +25 % indtægt.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "Starte forfra i en kælder? Mønter, maskiner, personale, medlemmer og mål starter forfra. Diamanter, køb, stjernekort og bonussen bliver."
 };

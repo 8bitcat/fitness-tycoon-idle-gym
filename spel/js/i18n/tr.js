@@ -389,5 +389,15 @@ export default {
   "Start class": "Dersi başlat",
   "Class ×2 · {0}": "Ders ×2 · {0}",
   "Next class in {0}": "Sonraki ders: {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Salon dolu! Dersi başlat'a dokun, eğitmen iki kat kazandıran bir ders yönetsin."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Salon dolu! Dersi başlat'a dokun, eğitmen iki kat kazandıran bir ders yönetsin.",
+  "Gym chain": "Spor salonu zinciri",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "{0} salonunu yeni bir şehirde aç. Yeniden bir bodrumda başlarsın ama zincirdeki her salon kalıcı olarak +%25 gelir verir.",
+  "The chain now: +{0}% income": "Zincir şu an: +%{0} gelir",
+  "Open in city {0}": "{0}. şehirde aç",
+  "Yes, open": "Evet, aç",
+  "City {0}!": "{0}. şehir!",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} yeni bir şehirde açıldı. Zincir +%{1} gelir veriyor.",
+  "City {0} · the chain gives +{1}% income": "{0}. şehir · zincir +%{1} gelir veriyor",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "Ülkenin en büyük spor salonu senin! {0} salonunu +%25 gelirle yeni bir şehirde açmak için buraya dokun.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "Bir bodrumda yeniden mi başlıyorsun? Paralar, aletler, personel, üyeler ve hedefler sıfırlanır. Elmaslar, satın almalar, yıldız kartları ve bonus kalır."
 };

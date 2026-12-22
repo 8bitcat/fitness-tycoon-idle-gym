@@ -427,7 +427,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
       // målet nås: ett pass kvar, sedan spola tills medlemmen är klar
       const d0 = await p.evaluate(() => { const s = window.SPEL.S(); s.stj.har = s.stj.krav - 1; window.SPEL.fart(1); return s.dia; });
       let klar = null;
-      for(let i = 0; i < 480 && !klar; i++){ klar = await p.evaluate(() => { window.SPEL.spola(0.5); const s = window.SPEL.S(), R = window.SPEL.R();
+      for(let i = 0; i < 480 && !klar; i++){ klar = await p.evaluate(() => { window.SPEL.R().stjTillbaka = 0; window.SPEL.spola(0.5); const s = window.SPEL.S(), R = window.SPEL.R();   // stjTillbaka räknas i riktig tid: medlemmen som gick hem kommer tillbaka direkt
         if(R.modal && !(R.modal.typ === 'belon' && R.modal.ik === 'stjarna')) R.modal = null; if(R.tips) R.tips = null;
         return R.modal && R.modal.typ === 'belon' && R.modal.ik === 'stjarna' ? { stj: !!s.stj, kort: s.stjKort.length, dia: s.dia, titel: R.modal.titel, text: R.modal.text } : null; }); }
       console.log('stjärnmedlem klar:', JSON.stringify(klar), 'diamanter före', d0);
@@ -471,6 +471,37 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
       if(schema === 'vila'){ await p.evaluate(() => window.SPEL.fart(0)); await p.waitForTimeout(100); await bild('pass-schema'); }
     }
     await p.evaluate((f) => { const s = window.SPEL.S(), R = window.SPEL.R(); Object.assign(s, { lokal: f.lokal, saker: f.saker, nid: f.nid, personal: f.personal, tips: JSON.parse(f.tips), pol: f.pol }); R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore); }
+
+  // gymkedjan (s4): i stadsarenan med alla fasta mål klara pekar ett tips på gymstegen, kortet längst ner öppnar frågan,
+  // och «Ja, öppna» börjar om i källaren i stad 2 med +25 % intäkt; diamanter, köp och stjärnkort står kvar
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(async () => { const s = window.SPEL.S(), R = window.SPEL.R(), D = await import('./js/data.js'); const spar = JSON.stringify(s);
+      Object.assign(s, { lokal: D.LOKALER.length - 1, mal: D.MAL.length, mynt: 5e6, kedja: 0, stj: null }); s.pol.length = 0; delete s.tips.kedja;
+      R.folk.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.fart(0); window.SPEL.zoom(null); window.SPEL.tipsKoll();
+      return { spar, dia: s.dia, kort: s.stjKort.length, kop: JSON.stringify(s.kop), ink: window.SPEL.inkMult(), tips: window.SPEL.tips() }; });
+    console.log('kedjans tips:', fore.tips && fore.tips.text);
+    if(!fore.tips || fore.tips.id !== 'kedja' || fore.tips.mal !== 'gymstege') fel.push('tipset om gymkedjan: ' + JSON.stringify(fore.tips));
+    await p.waitForTimeout(150); await bild('kedja-tips');
+    if(!(await tryck(/^gymstege$/))) fel.push('gymstegen gick inte att trycka på');
+    await p.waitForTimeout(250);
+    const stege = await p.evaluate(() => ({ modal: window.SPEL.R().modal && window.SPEL.R().modal.typ, tips: !!window.SPEL.R().tips, kn: window.SPEL.kn().some(k => k.id === 'nyStad') }));
+    if(stege.modal !== 'gymstege' || stege.tips || !stege.kn) fel.push('gymstegen med kedjans kort: ' + JSON.stringify(stege));
+    await bild('kedja-stegen');
+    if(!(await tryck(/^nyStad$/))) fel.push('knappen Öppna i stad 2 gick inte att trycka på');
+    await p.waitForTimeout(250); await bild('kedja-fraga');
+    if((await S()).modal !== 'nystad') fel.push('frågan om ny stad kom inte');
+    if(!(await tryck(/^nyStadJa$/))) fel.push('Ja, öppna gick inte att trycka på');
+    await p.waitForTimeout(300);
+    const efter = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { kedja: s.kedja, lokal: s.lokal, mal: s.mal, mynt: Math.floor(s.mynt), dia: s.dia, saker: s.saker.map(x => x.id).sort().join(','), personal: JSON.stringify(s.personal), medl: s.medl.length, kort: s.stjKort.length, kop: JSON.stringify(s.kop), ink: window.SPEL.inkMult(), modal: R.modal && R.modal.typ, titel: R.modal && R.modal.titel, text: R.modal && R.modal.text }; });
+    console.log('ny stad:', JSON.stringify(efter));
+    if(efter.kedja !== 1 || efter.lokal !== 0 || efter.mal !== 0 || efter.mynt !== 150 || efter.saker !== 'bank,lopband,reception' || efter.personal !== '{}' || efter.medl !== 0) fel.push('ny stad började inte om: ' + JSON.stringify(efter));
+    if(efter.dia !== fore.dia || efter.kort !== fore.kort || efter.kop !== fore.kop) fel.push('ny stad tog diamanter, köp eller stjärnkort: ' + JSON.stringify(efter));
+    if(Math.abs(efter.ink / fore.ink - 1.25) > 0.001) fel.push(`kedjan gav inte +25 %: ${fore.ink} → ${efter.ink}`);
+    if(efter.modal !== 'belon' || !/2/.test(efter.titel || '')) fel.push('belöningen för ny stad kom inte: ' + JSON.stringify(efter));
+    await p.waitForTimeout(400); await bild('kedja-ny-stad'); await stang();
+    await p.evaluate(() => { window.SPEL.fart(1); window.SPEL.spola(3); window.SPEL.fart(0); }); await p.waitForTimeout(200); await bild('kedja-kallaren');
+    await p.evaluate(() => window.SPEL.oppna('gymstege')); await p.waitForTimeout(200); await bild('kedja-stegen-stad2'); await stang();
+    await p.evaluate((spar) => { const s = window.SPEL.S(), R = window.SPEL.R(); for(const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(spar)); R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.spar); }
 
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();

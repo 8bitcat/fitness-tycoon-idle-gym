@@ -389,5 +389,15 @@ export default {
   "Start class": "Aloita tunti",
   "Class ×2 · {0}": "Tunti ×2 · {0}",
   "Next class in {0}": "Seuraava tunti {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Sali on täynnä! Paina Aloita tunti, niin ohjaaja vetää tunnin, joka maksaa tuplasti."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Sali on täynnä! Paina Aloita tunti, niin ohjaaja vetää tunnin, joka maksaa tuplasti.",
+  "Gym chain": "Kuntosaliketju",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "Avaa {0} uuteen kaupunkiin. Aloitat taas kellarista, mutta jokainen ketjun sali antaa +25 % tuloja pysyvästi.",
+  "The chain now: +{0}% income": "Ketju nyt: +{0} % tuloja",
+  "Open in city {0}": "Avaa kaupunkiin {0}",
+  "Yes, open": "Kyllä, avaa",
+  "City {0}!": "Kaupunki {0}!",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} on avattu uuteen kaupunkiin. Ketju antaa +{1} % tuloja.",
+  "City {0} · the chain gives +{1}% income": "Kaupunki {0} · ketju antaa +{1} % tuloja",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "Omistat maan suurimman kuntosalin! Paina tästä ja avaa {0} uuteen kaupunkiin +25 % tuloilla.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "Aloitetaanko taas kellarista? Kolikot, laitteet, henkilökunta, jäsenet ja tavoitteet alkavat alusta. Timantit, ostot, tähtikortit ja bonus säilyvät."
 };

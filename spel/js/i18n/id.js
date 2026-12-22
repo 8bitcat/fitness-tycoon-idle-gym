@@ -389,5 +389,15 @@ export default {
   "Start class": "Mulai kelas",
   "Class ×2 · {0}": "Kelas ×2 · {0}",
   "Next class in {0}": "Kelas berikutnya {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Ruangan penuh! Ketuk Mulai kelas dan instruktur memimpin kelas yang bayarannya dua kali lipat."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Ruangan penuh! Ketuk Mulai kelas dan instruktur memimpin kelas yang bayarannya dua kali lipat.",
+  "Gym chain": "Jaringan gym",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "Buka {0} di kota baru. Kamu mulai lagi dari ruang bawah tanah, tapi setiap gym dalam jaringan memberi +25% pendapatan selamanya.",
+  "The chain now: +{0}% income": "Jaringan sekarang: +{0}% pendapatan",
+  "Open in city {0}": "Buka di kota {0}",
+  "Yes, open": "Ya, buka",
+  "City {0}!": "Kota {0}!",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} sudah buka di kota baru. Jaringan memberi +{1}% pendapatan.",
+  "City {0} · the chain gives +{1}% income": "Kota {0} · jaringan memberi +{1}% pendapatan",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "Kamu punya gym terbesar di negeri ini! Ketuk di sini untuk membuka {0} di kota baru dengan +25% pendapatan.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "Mulai lagi dari ruang bawah tanah? Koin, mesin, staf, anggota, dan target dimulai dari awal. Berlian, pembelian, kartu bintang, dan bonus tetap ada."
 };

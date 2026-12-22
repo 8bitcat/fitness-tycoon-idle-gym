@@ -389,5 +389,15 @@ export default {
   "Start class": "Start timen",
   "Class ×2 · {0}": "Time ×2 · {0}",
   "Next class in {0}": "Neste time om {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Salen er full! Trykk på Start timen, så leder instruktøren en time som gir dobbelt betalt."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "Salen er full! Trykk på Start timen, så leder instruktøren en time som gir dobbelt betalt.",
+  "Gym chain": "Treningskjeden",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "Åpne {0} i en ny by. Du begynner på nytt i en kjeller, men hvert treningssenter i kjeden gir +25 % inntekt for alltid.",
+  "The chain now: +{0}% income": "Kjeden nå: +{0} % inntekt",
+  "Open in city {0}": "Åpne i by {0}",
+  "Yes, open": "Ja, åpne",
+  "City {0}!": "By {0}!",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} har åpnet i en ny by. Kjeden gir +{1} % inntekt.",
+  "City {0} · the chain gives +{1}% income": "By {0} · kjeden gir +{1} % inntekt",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "Du eier landets største treningssenter! Trykk her for å åpne {0} i en ny by med +25 % inntekt.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "Begynne på nytt i en kjeller? Mynter, maskiner, personale, medlemmer og mål begynner på nytt. Diamanter, kjøp, stjernekort og bonusen blir med."
 };

@@ -39,7 +39,7 @@ function nyttSpel(){
     sist: Date.now(), ips: 0, turbo: 0, kop: {}, tx: [], sessioner: 0, speldagar: 0, forstaDag: idag(), sistDag: '',
     startpaket: { visad: 0 }, notisFragad: false, glad: 0, gymNamn: 'Pump Club', smek: SMEK_A[Math.floor(Math.random() * 10)] + ' ' + SMEK_B[Math.floor(Math.random() * 10)],
     utmKlara: 0, idagIn: 0, idagDag: '', gratisStaty: 0, gratisPT: 0, nyttMarke: {}, tips: {},
-    stj: null, stjKort: [], stjNasta: 0, stjDag: { dag: '', n: 0 } };
+    stj: null, stjKort: [], stjNasta: 0, stjDag: { dag: '', n: 0 }, kedja: 0 };
 }
 let S;
 const befintlig = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
@@ -59,7 +59,8 @@ const antal = (id) => S.saker.filter(s => s.id === id).length;
 const har = (id) => S.saker.some(s => s.id === id && !s.trasig);
 const kopt = (k) => !!S.kop[k] || (k === 'guldkort' && !!S.kop.vip);
 const turboPa = () => S.turbo > Date.now();
-const inkMult = () => (kopt('guldkort') ? 2 : 1) * (S.turbo > Date.now() ? 2 : 1);
+const kedjaMult = () => 1 + 0.25 * (S.kedja || 0);   // gymkedjan (s4): +25 % intäkt per gym i kedjan, för alltid
+const inkMult = () => (kopt('guldkort') ? 2 : 1) * (S.turbo > Date.now() ? 2 : 1) * kedjaMult();
 const kassaTim = () => KASSA[S.kassa].tim * (kopt('guldkort') ? 2 : 1);
 
 // ---------- rutnätet ----------
@@ -1054,6 +1055,7 @@ const MODAL = {
     let y = r.y + 4 - R.scroll; const h = 104;
     stycke(L(['Start in a tiny basement and work your way up to the City Arena.', 'Börja i en liten källare och arbeta dig upp till stadsarenan.']), r.x + 4, y + 12, r.w - 8, { size: 13, lh: 16, farg: '#3e2418' });
     y += 44;
+    if(S.kedja){ txt(L(['City {0} · the chain gives +{1}% income', 'Stad {0} · kedjan ger +{1} % intäkt'], S.kedja + 1, Math.round((kedjaMult() - 1) * 100)), r.x + 4, y + 2, { size: 13, bold: 1, farg: '#a87020', max: r.w - 8 }); y += 24; }
     LOKALER.forEach((l, i) => {
       if(synligKnapp(r, y, h)){
         const nu = i === S.lokal, klar = i < S.lokal, nasta = i === S.lokal + 1, las = l.niva > niva();
@@ -1075,7 +1077,21 @@ const MODAL = {
       }
       y += h;
     });
+    y += kedjaKort(r, y);   // gymkedjan (s4)
     klippSlut(r, y + R.scroll - r.y);
+    if(sistaGym() && !M._rullad){ M._rullad = true; R.scroll = Math.max(0, y + R.scroll - r.y - r.h); }   // i stadsarenan: rulla ner till kedjans kort
+  },
+  nystad(M){
+    const text = L(['Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.', 'Börja om i en källare? Mynt, maskiner, personal, medlemmar och mål börjar om. Diamanter, köp, stjärnkort och bonusen står kvar.']);
+    const x = 24, w = W - 48, extra = Math.max(0, rader(text, w - 88, 13).length - 5) * 17, h = 330 + extra, y = r2((H - h) / 2);
+    morkt('rgba(42,28,30,.6)'); yta('modal-bakom', 0, 0, W, H, () => {});
+    kork(x, y, w, h); lapp(x + 20, y + 22, w - 40, h - 44, { nal: '#e8604c' });
+    rit(G.ikon('bygg'), x + w / 2 - 16, y + 38);
+    txt(L(['Open in city {0}', 'Öppna i stad {0}'], (S.kedja || 0) + 2), x + w / 2, y + 94, { size: 18, bold: 1, align: 'center', max: w - 60 });
+    stycke(text, x + 44, y + 120, w - 88, { size: 13, lh: 17 });
+    txt(L(['City {0} · the chain gives +{1}% income', 'Stad {0} · kedjan ger +{1} % intäkt'], (S.kedja || 0) + 2, Math.round(((S.kedja || 0) + 1) * 25)), x + w / 2, y + 214 + extra, { size: 14, bold: 1, align: 'center', farg: '#a87020', max: w - 60 });
+    knapp('nyStadJa', x + 36, y + h - 84, r2(w / 2 - 44), 50, L(['Yes, open', 'Ja, öppna']), () => nyStad(), { farg: 'orange', size: 15 });
+    knapp('nyStadNej', x + r2(w / 2) + 8, y + h - 84, r2(w / 2 - 44), 50, L(['Not now', 'Inte nu']), () => { R.modal = null; }, { farg: 'tra', size: 14 });
   },
   bygg(M){
     const r = modalRam(L(['Build', 'Bygg']));
@@ -1617,6 +1633,45 @@ function buTick(dt){
     oppna('belon', { titel: L(B.nx.namn), text: L(['The gym is bigger now. More room for machines and members!', 'Gymmet är större nu. Mer plats för maskiner och medlemmar!']), ik: 'bygg' });
     gladtOgonblick('lokal'); spara(); }
 }
+// ---------- gymkedjan (s4) ----------
+// Efter stadsarenan öppnar spelaren gymmet i en ny stad: tillbaka till källaren, men varje gym i kedjan ger +25 % intäkt
+// för alltid (kedjaMult i inkMult). Mynt, saker, personal, medlemmar, mål och kassaskåp börjar om. Diamanter, köp,
+// guldkort, tips, dagens gåva, gymmets namn och smeknamn står kvar. Nivåerna och målen ger sina diamanter igen.
+const sistaGym = () => S.lokal === LOKALER.length - 1;
+const kanNyStad = () => sistaGym() && S.guide.klar && !R.bu && !R.place;
+function nyStad(){
+  if(!kanNyStad()) return false;
+  const ny = nyttSpel();
+  for(const k of ['mynt', 'tjanat', 'inTotal', 'lokal', 'mal', 'kassa', 'saker', 'personal', 'medl', 'pol', 'ips', 'nyttMarke', 'stj']) S[k] = ny[k];
+  S.kedja = (S.kedja || 0) + 1; S.zoom = null;
+  OCC = occ();
+  const p = forstaPlats('reception'); if(p){ S.saker.push({ u: S.nid++, id: 'reception', x: p.x, y: p.y, n: 1 }); OCC = occ(); }   // som efter guiden
+  R.folk = []; R.pers = []; R.passKn = []; R.ledsen = 0; R.spawn = 2; R.fokus = null; R.guideMedlem = null; R.tips = null; S.tips.kedja = 1; R.ipsAcc = 0; R.ipsT = 0;
+  personalPa();
+  // dagens utmaning på en sak som inte finns i nya gymmet går inte att klara: den blir inblippningar i stället
+  if(S.utm && !S.utm.klar && !utbud()[S.utm.typ]) S.utm = { ...S.utm, typ: 'in', n: 15 + niva() * 4, har: 0 };
+  R.zoom = zoomPassa(); centrera();
+  R.modal = null; ljud('fanfar'); R.fyrverk.push({ t: 0 }); R.fyrverk.push({ t: -0.4 });
+  PL.h('ny_stad', { plats: 'stad' + (S.kedja + 1) });
+  oppna('belon', { titel: L(['City {0}!', 'Stad {0}!'], S.kedja + 1), text: L(['{0} has opened in a new city. The chain gives +{1}% income.', '{0} har öppnat i en ny stad. Kedjan ger +{1} % intäkt.'], S.gymNamn, Math.round((kedjaMult() - 1) * 100)), ik: 'bygg' });
+  gladtOgonblick('stad'); spara(); return true;
+}
+// kortet längst ner i gymstegen
+function kedjaKort(r, y){
+  const text = L(['Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.', 'Öppna {0} i en ny stad. Du börjar om i en källare, men varje gym i kedjan ger +25 % intäkt för alltid.'], S.gymNamn);
+  const n = rader(text, r.w - 28, 12).length, ky = y + 60 + n * 15, h = ky - y + 58;   // knappen under texten, hur många rader den än blir
+  if(synligKnapp(r, y, h)){
+    lapp(r.x + 2, y, r.w - 4, h - 8, { nal: '#e8604c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
+    rit(G.ikon('bygg'), r.x + 14, y + 12);
+    txt(L(['Gym chain', 'Gymkedjan']), r.x + 54, y + 28, { size: 16, bold: 1, max: r.w - 70 });
+    stycke(text, r.x + 14, y + 56, r.w - 28, { size: 12, lh: 15 });
+    const bw = 190, kx = r.x + r.w - bw - 12;
+    if(S.kedja) txt(L(['The chain now: +{0}% income', 'Kedjan nu: +{0} % intäkt'], Math.round((kedjaMult() - 1) * 100)), r.x + 14, ky + 22, { size: 12, bold: 1, farg: '#a87020', max: r.w - bw - 40 });
+    if(sistaGym()) knapp('nyStad', kx, ky, bw, 44, L(['Open in city {0}', 'Öppna i stad {0}'], (S.kedja || 0) + 2), () => oppna('nystad'), { farg: 'orange', size: 14 });
+    else { rit(G.ikon('las'), kx + 8, ky + 4); txt(L(['Gym {0}', 'Gym {0}'], LOKALER.length), kx + 48, ky + 22, { size: 13, bold: 1, max: bw - 50 }); }
+  }
+  return h;
+}
 // ---------- dammet och kameran ----------
 // Damm (a3, a4, a8): små block i varma ljusa toner, 1–2 bildpunkter, som stiger, saktar in och försvinner. Högst 160 åt gången.
 function damm(x, y, n, o = {}){
@@ -1878,6 +1933,9 @@ function tipsKoll(){
   if(S.stj && !S.tips.stj){ const f = R.folk.find(f => f.m === S.stj && f.ts !== 'in' && f.ts !== 'ut');
     if(f){ const m = S.stj; visaTips('stj', L(['Star member! {0} wants to {1} and needs {2} sessions. Reward: {3} diamonds and a gold card in the album.', 'Stjärnmedlem! {0} vill {1} och behöver {2} pass. Belöning: {3} diamanter och ett guldkort i albumet.'], m.n, L(STJARNMAL[m.mal].namn), m.krav, STJ_DIA),
       { ik: 'stjarna', farg: ['#fff0a0', '#f6d050', '#c8962c'], ytor: ['stjarnmedlem'], giltig: () => S.stj === m, varld: () => R.folk.includes(f) && !f.dold && f.ts !== 'ut' ? { x: f.x, y: f.y - (G.FAY * 2 + 30) / TS } : null }); return; } }
+  // gymkedjan (s4): när stadsarenans fasta mål är klara, en gång
+  if(!S.tips.kedja && sistaGym() && S.mal >= MAL.length){ visaTips('kedja', L(['You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.', 'Du äger landets största gym! Tryck här för att öppna {0} i en ny stad med +25 % intäkt.'], S.gymNamn),
+    { mal: 'gymstege', ik: 'bygg', farg: ['#fff0a0', '#f6d050', '#c8962c'], giltig: kanNyStad }); return; }
 }
 // Väggen (p3): nästa gym är öppet på nivån men mynten fattas. Hur många dagar det tar räknas på en vanlig speldag
 // (3 pass à 8 minuter och kassan full mellan passen, som provspelaren i rapporten) med och utan Guldkortet. Guldkortet
@@ -1980,11 +2038,12 @@ window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: 
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla, nyttGolv: () => { OCC = occ(); },
   gymRuta: () => ({ x0: zsx(IX) - 16 * R.zoom, x1: zsx(IX + IC()) + 16 * R.zoom, y0: zsy(IY) - 64 * R.zoom, y1: zsy(IY + IR()) + 16 * R.zoom }),
-  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, inkMult, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }
   if(o.tryck){ const f = R.folk.find(f => f.ts === 'ko'); if(f) blippaIn(f); for(const s of S.saker) if(passLage(s) === 'redo') startaPass(s); }   // en aktiv spelare startar passen (s3)
+  if(o.kedja && kanNyStad() && S.mal >= MAL.length){ nyStad(); R.modal = null; return; }   // gymkedjan (s4): ny stad när arenans fasta mål är klara
   const kop = (id) => { const d = SAKER[id]; if(!d || d.niva > niva()) return false; const pris = id === 'reception' ? 0 : d.dia ? d.dia : prisFor(id, antal(id)); if(d.dia ? S.dia < pris : S.mynt < pris) return false; if(d.max && antal(id) >= d.max) return false;
     const p = forstaPlats(id); if(!p) return false; R.place = { id, x: p.x, y: p.y }; placera(); return !R.place; };
   const m = malNr(S.mal); let salt = false;

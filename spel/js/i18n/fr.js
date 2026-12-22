@@ -389,5 +389,15 @@ export default {
   "Start class": "Lancer le cours",
   "Class ×2 · {0}": "Cours ×2 · {0}",
   "Next class in {0}": "Prochain cours dans {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "La salle est pleine ! Touche Lancer le cours et le coach anime un cours qui rapporte le double."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "La salle est pleine ! Touche Lancer le cours et le coach anime un cours qui rapporte le double.",
+  "Gym chain": "Chaîne de salles",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "Ouvre {0} dans une nouvelle ville. Tu recommences dans une cave, mais chaque salle de la chaîne rapporte +25 % pour toujours.",
+  "The chain now: +{0}% income": "La chaîne : +{0} % de revenus",
+  "Open in city {0}": "Ouvrir en ville {0}",
+  "Yes, open": "Oui, ouvrir",
+  "City {0}!": "Ville {0} !",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} a ouvert dans une nouvelle ville. La chaîne rapporte +{1} %.",
+  "City {0} · the chain gives +{1}% income": "Ville {0} · la chaîne rapporte +{1} %",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "Tu as la plus grande salle du pays ! Touche ici pour ouvrir {0} dans une nouvelle ville avec +25 % de revenus.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "Recommencer dans une cave ? Les pièces, les machines, le personnel, les membres et les objectifs repartent de zéro. Les diamants, les achats, les cartes stars et le bonus restent."
 };

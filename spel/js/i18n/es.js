@@ -389,5 +389,15 @@ export default {
   "Start class": "Empezar clase",
   "Class ×2 · {0}": "Clase ×2 · {0}",
   "Next class in {0}": "Próxima clase en {0}",
-  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "¡La sala está llena! Toca Empezar clase y el monitor dará una clase que paga el doble."
+  "The studio is full! Tap Start class and the instructor leads a class that pays double.": "¡La sala está llena! Toca Empezar clase y el monitor dará una clase que paga el doble.",
+  "Gym chain": "Cadena de gimnasios",
+  "Open {0} in a new city. You start again in a basement, but every gym in the chain gives +25% income for good.": "Abre {0} en una nueva ciudad. Empiezas otra vez en un sótano, pero cada gimnasio de la cadena da +25 % de ingresos para siempre.",
+  "The chain now: +{0}% income": "La cadena ahora: +{0} % de ingresos",
+  "Open in city {0}": "Abrir en ciudad {0}",
+  "Yes, open": "Sí, abrir",
+  "City {0}!": "¡Ciudad {0}!",
+  "{0} has opened in a new city. The chain gives +{1}% income.": "{0} ha abierto en una nueva ciudad. La cadena da +{1} % de ingresos.",
+  "City {0} · the chain gives +{1}% income": "Ciudad {0} · la cadena da +{1} % de ingresos",
+  "You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.": "¡Tienes el gimnasio más grande del país! Toca aquí para abrir {0} en una nueva ciudad con +25 % de ingresos.",
+  "Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.": "¿Empezar otra vez en un sótano? Las monedas, las máquinas, el personal, los socios y los objetivos se reinician. Los diamantes, las compras, las cartas estrella y el bonus se quedan."
 };
