@@ -90,6 +90,13 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     console.log('flygande mynt:', JSON.stringify(m)); if(m.i > 6) fel.push('för många mynt i luften: ' + m.i);
     if(m.efter === 0 && Math.abs(m.vis - m.mynt) > 1) fel.push('räknaren visar fel tal efter mynten: ' + JSON.stringify(m)); }
 
+  // turbon syns: läget slås på och av i takt med S.turbo, och medlemmarna på väg in går fortare (a10)
+  { const t = await p.evaluate(() => { const S = window.SPEL.S(), R = window.SPEL.R(), gammal = S.turbo; S.turbo = Date.now() + 6e4; window.SPEL.spola(0.05); const pa = R.turboPa;
+      const f = window.SPEL.spawna(true); let fart = 0; if(f){ const y0 = f.y; window.SPEL.spola(0.2); fart = (y0 - f.y) / 0.2; R.folk = R.folk.filter(x => x !== f); }
+      S.turbo = gammal; window.SPEL.spola(0.05); return { pa, av: R.turboPa, fart: +fart.toFixed(2) }; });
+    console.log('turbo:', JSON.stringify(t)); if(!t.pa || t.av) fel.push('turboläget följer inte S.turbo: ' + JSON.stringify(t));
+    if(t.fart && t.fart < 3) fel.push('medlemmarna springer inte in under turbo: ' + JSON.stringify(t)); }
+
   // butiken: ✕ ligger aldrig bakom en köpknapp, inte heller när listan är rullad (u5)
   { if((await S()).modal) await stang();
     await p.evaluate(() => window.SPEL.oppna('butik')); await p.waitForTimeout(150);

@@ -4,7 +4,7 @@
 const K = 'fitnesstycoon.ljud';
 const INST = (() => { try { return { musik: true, effekter: true, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch { return { musik: true, effekter: true }; } })();
 const sparaInst = () => { try { localStorage.setItem(K, JSON.stringify(INST)); } catch { /* ok */ } };
-let AC = null, MAN = null, musikGain = null, effektGain = null, spelar = null, onskad = null;
+let FART = 1, AC = null, MAN = null, musikGain = null, effektGain = null, spelar = null, onskad = null;
 const BUF = new Map(), LADDAR = new Map();
 
 async function hamta(url){
@@ -49,8 +49,13 @@ export function musik(namn, tvinga = false){
   if(spelar?.namn === namn) return;
   const nu = AC.currentTime;
   if(spelar){ const g0 = spelar.g; g0.gain.setValueAtTime(g0.gain.value, nu); g0.gain.linearRampToValueAtTime(0, nu + 0.8); const s0 = spelar.s; setTimeout(() => { try { s0.stop(); } catch { /* ok */ } }, 900); }
-  const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.loop = true; s.connect(g); g.connect(musikGain);
+  const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.loop = true; s.playbackRate.value = FART; s.connect(g); g.connect(musikGain);
   g.gain.setValueAtTime(0, nu); g.gain.linearRampToValueAtTime(1, nu + 1); s.start(); spelar = { namn, s, g };
+}
+// musikens tempo (a10: turbon spelar slingan 12 % fortare); glider dit på ungefär en halv sekund
+export function musikFart(r){
+  FART = r; if(!AC || !spelar) return;
+  try { spelar.s.playbackRate.setTargetAtTime(r, AC.currentTime, 0.15); } catch { spelar.s.playbackRate.value = r; }
 }
 export const installning = () => INST;
 export function satt(typ, pa){

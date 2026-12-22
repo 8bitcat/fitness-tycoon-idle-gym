@@ -2,7 +2,7 @@
 // ytorna på golvet. Medlemmarna blippar in, tränar, betalar och blir synligt starkare. Lokalen byggs ut i steg.
 // Allt ritas i Drömgården-stilen (grafik.js): 1 bildpunkt = 2×2 CSS-pixlar.
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
-import { ljudStart, ljud, musik, installning, satt as sattLjud } from './ljud.js';
+import { ljudStart, ljud, musik, musikFart, installning, satt as sattLjud } from './ljud.js';
 import { VERSION } from './config.js';
 import * as G from './grafik.js';
 import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL } from './data.js';
@@ -57,6 +57,7 @@ const fmt = (n) => { n = Math.floor(n); if(n >= 1e9) return (n / 1e9).toFixed(n 
 const antal = (id) => S.saker.filter(s => s.id === id).length;
 const har = (id) => S.saker.some(s => s.id === id && !s.trasig);
 const kopt = (k) => !!S.kop[k] || (k === 'guldkort' && !!S.kop.vip);
+const turboPa = () => S.turbo > Date.now();
 const inkMult = () => (kopt('guldkort') ? 2 : 1) * (S.turbo > Date.now() ? 2 : 1);
 const kassaTim = () => KASSA[S.kassa].tim * (kopt('guldkort') ? 2 : 1);
 
@@ -287,13 +288,14 @@ function rorelse(f, dt, fart = 2.3){
   f.x += dx / d * st; f.y += dy / d * st; return false;
 }
 function folkTick(f, dt){
-  f.fi += dt * 7;
+  const rusar = turboPa() && (f.ts === 'in' || f.ts === 'tillKo' || f.ts === 'tillBlipp');   // a10: under turbo springer de in
+  f.fi += dt * (rusar ? 11 : 7);
   if(f.jubel > 0) f.jubel -= dt;
   if(f.stark != null){ f.stark += dt; if(f.stark > 1.3) f.stark = null; }
   if(f.ledsenT > 0) f.ledsenT -= dt;
   switch(f.ts){
     case 'in': {
-      if(rorelse(f, dt)){
+      if(rorelse(f, dt, rusar ? 3.8 : 2.3)){
         const blipp = S.saker.find(s => s.id === 'blipp');
         const rec = S.saker.find(s => s.id === 'reception');
         if(blipp){ const t = tillgang(blipp, bfs(Math.floor(f.x), Math.floor(f.y))); if(t.length && gaTill(f, t[0][0], t[0][1])){ f.ts = 'tillBlipp'; break; } }
@@ -302,9 +304,9 @@ function folkTick(f, dt){
       }
       break;
     }
-    case 'tillBlipp': if(rorelse(f, dt)){ f.ts = 'blipp'; f.t = 0.7; f.dir = 1; } break;
+    case 'tillBlipp': if(rorelse(f, dt, rusar ? 3.8 : 2.3)){ f.ts = 'blipp'; f.t = 0.7; f.dir = 1; } break;
     case 'blipp': f.t -= dt; if(f.t <= 0) blippaIn(f); break;
-    case 'tillKo': if(rorelse(f, dt)){ f.ts = 'ko'; f.t = 0; f.dir = 1; } break;
+    case 'tillKo': if(rorelse(f, dt, rusar ? 3.8 : 2.3)){ f.ts = 'ko'; f.t = 0; f.dir = 1; } break;
     case 'ko': {
       f.t += dt;
       // köplats: framför disken, de som kom senare bakom
@@ -544,6 +546,9 @@ function ritaVarld(){
     if(IR() > B.r0) for(let i = 0; i < B.c0; i++){ if(IX + i === DX()) continue; rit(vt, bx + i * TS, by + B.r0 * TS + ned); rit(vt, bx + i * TS + 16, by + B.r0 * TS + ned); }
     g.globalAlpha = 1; }
   rit(G.dorr(R.folk.some(f => Math.abs(f.x - (DX() + 0.5)) < 0.6 && Math.abs(f.y - (IY + IR() + 0.2)) < 0.9)), sx(DX()), by + bh);
+  // turbo (a10): blixtar som blinkar på var sin sida om dörren, växelvis
+  if(turboPa()){ const b = Math.floor(R.t * 6) % 4, dx = sx(DX()), dy = by + bh - 6, bl = G.ikon('blixt');
+    if(b === 0 || b === 1) rit(bl, dx - 30, dy - (b === 1 ? 2 : 0)); if(b === 2 || b === 3) rit(bl, dx + 30, dy - (b === 3 ? 2 : 0)); }
   // skylt över dörren / på väggen
   skylt(bx + bw / 2, by - 72, S.gymNamn);
   // träd och cykelställ ute
@@ -656,6 +661,7 @@ function ritaFolk(f){
   if(f.jubel > 0) pose = 'jubel';
   else if(f.ledsenT > 0) pose = 'ledsen';
   else if(f.ts === 'tranar'){ const pl = platser(f.sak)[f.plats]; pose = pl[2]; sp = pose === 'rodd' || pose === 'cykel' || pose === 'boxa' || pose === 'hyrox' ? false : false; }
+  else if(f.vag.length && f.dir === 1 && turboPa() && (f.ts === 'in' || f.ts === 'tillKo' || f.ts === 'tillBlipp')) pose = 'spring';   // springer in under turbo (a10)
   else if(f.vag.length || (f.ts === 'ko' && f.koGar)){ pose = f.dir === 1 ? 'gaUpp' : f.dir >= 2 ? 'gaSida' : 'ga'; sp = f.dir === 2; }
   else if(f.ts === 'ko' || f.ts === 'blipp' || f.ts === 'service') { pose = 'sta'; }
   if(pose === 'dold') return;
@@ -1597,6 +1603,7 @@ function uppdatera(dt){
   R.folk = R.folk.filter(f => f.ts !== 'borta');
   for(const p of R.pers) persTick(p, dt);
   buTick(dt); dammTick(dt); glidTick(dt); landTick(dt);
+  if(turboPa() !== !!R.turboPa){ R.turboPa = turboPa(); musikFart(R.turboPa ? 1.12 : 1); }   // musiken går fortare under turbo (a10)
   for(const o of R.spoken) o.t += dt; R.spoken = R.spoken.filter(o => o.t < 0.5);
   R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
   R.tick += dt;
