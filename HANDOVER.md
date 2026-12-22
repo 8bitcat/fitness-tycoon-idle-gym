@@ -20,6 +20,8 @@
   (App Store-läget 22 dec). Ingen serverändring väntar på deploy.
 
 ## Nästa steg (när tornet väcker mig)
+0. Pausat 22 dec för tornets flytt. Inget bygge, ingen uppladdning och inget inskick pågick. Kolla läget med
+   `node asc/asc-app.mjs inskick` (bara läsning). WAITING_FOR_REVIEW eller IN_REVIEW: gör inget. Godkänd: steg 1. Avslag: steg 3.
 1. **När 1.0 är READY_FOR_SALE:**
    - Merga först: `git checkout master && git merge omritning`. Annars släpps den gamla grafiken.
    - Sedan 1.1 med ny appikon och nya App Store-bilder (se Läget).
