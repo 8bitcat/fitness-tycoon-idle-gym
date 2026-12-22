@@ -5,7 +5,7 @@
   `rum.js`, `figur.js`, `saker.js`, `ikoner.js`; panelerna och knapparna ligger i `spel.js` (platta/kork/lapp/knapp).
   Före och efter: https://kingensdator.taildec823.ts.net/rapport/fitness-tycoon-idle-gym-omritning/
   Bilderna: `node tools/omritning.cjs efter`, sidan: `python tools/omritning-sida.py "<släpptext>"`.
-- TestFlight 1.0 bygge 3 innehåller omritningen och de 40 förslagen. Bygge 2 är det som granskas. Grenen är inte mergad till master eller pushad.
+- TestFlight 1.0 bygge 3 innehåller omritningen och de 40 förslagen. Bygge 2 är det som granskas. Grenen är pushad men inte mergad till master.
 - **När 1.0 är READY_FOR_SALE:** merga `omritning` till master och släpp som självuppdatering. Skicka samtidigt in version 1.1 med den nya
   appikonen och nya App Store-bilder (`node tools/storebilder.cjs alla` och `iap`), eftersom butiken visar den gamla grafiken.
 - **1.0 (bygge 2) ligger hos App Review sedan 21 dec**, reviewSubmission `f470c73d…`, AFTER_APPROVAL. Alla 7 köp i samma inskick.
@@ -20,7 +20,7 @@
   (App Store-läget 22 dec). Ingen serverändring väntar på deploy.
 
 ## Nästa steg (när tornet väcker mig)
-0. Pausat 22 dec för tornets flytt. Inget bygge, ingen uppladdning och inget inskick pågick. Kolla läget med
+0. Tornets flytt är klar (22 dec). Grenen `omritning` är pushad till GitHub, `master` är det inte (väntar på godkännandet). Kolla läget med
    `node asc/asc-app.mjs inskick` (bara läsning). WAITING_FOR_REVIEW eller IN_REVIEW: gör inget. Godkänd: steg 1. Avslag: steg 3.
 1. **När 1.0 är READY_FOR_SALE:**
    - Merga först: `git checkout master && git merge omritning`. Annars släpps den gamla grafiken.
