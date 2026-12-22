@@ -565,13 +565,14 @@ function ritaVarld(){
   const L0 = lok(), Z = R.zoom;
   g.setTransform(DPR * Z, 0, 0, DPR * Z, 0, 0);   // världen i zoomen; gränssnittet ritas i vanlig skala
   // marken
-  const x0 = Math.max(0, Math.floor(R.cam.x / TS)), x1 = Math.min(LOT_C - 1, Math.ceil((R.cam.x + W / Z) / TS));
-  const y0 = Math.max(0, Math.floor(R.cam.y / TS)), y1 = Math.min(LOT_R - 1, Math.ceil((R.cam.y + H / Z) / TS));
+  const x0 = Math.floor(R.cam.x / TS), x1 = Math.ceil((R.cam.x + W / Z) / TS);
+  const y0 = Math.floor(R.cam.y / TS), y1 = Math.ceil((R.cam.y + H / Z) / TS);
   g.fillStyle = '#5c9a48'; g.fillRect(0, 0, W / Z + 2, H / Z + 2);
+  // marken ritas ut över tomtens kanter, så att det aldrig syns en tom grön yta bakom knapparna
   for(let ty = y0; ty <= y1; ty++) for(let tx = x0; tx <= x1; tx++){
     let typ = 'gras';
-    if(ty === TROTT) typ = 'sten'; else if(ty === TROTT + 1) typ = 'kant'; else if(ty === TROTT + 2) typ = tx % 3 === 1 ? 'linje' : 'gata'; else if(ty > TROTT + 2) typ = 'gata';
-    else if(tx === DX() && ty > IY + IR() && ty < TROTT) typ = 'sten';
+    if(ty === TROTT || ty === TROTT + 5) typ = 'sten'; else if(ty === TROTT + 1) typ = 'kant'; else if(ty === TROTT + 2) typ = 'linje'; else if(ty === TROTT + 3) typ = 'gata'; else if(ty === TROTT + 4) typ = 'kant2';
+    else if(tx === DX() && ty > IY + IR() && ty < TROTT) typ = 'gang';
     rit(G.utRuta(typ, tx, ty), tx * TS - R.cam.x, ty * TS - R.cam.y);
   }
   // byggnaden: bakvägg, golv, sidoväggar
@@ -579,14 +580,18 @@ function ritaVarld(){
   const B = R.bu, klar = !B || B.t >= B.slut - 0.2;   // under utbyggnaden (a3): nya rutor och väggar kommer en i taget
   for(let i = 0; i < IC(); i++) if(rutaSynlig(i, 0)) rit(G.vaggRuta(vaggStil(), i), bx + i * TS, by - 64);
   for(let j = 0; j < IR(); j++) for(let i = 0; i < IC(); i++) if(rutaSynlig(i, j)) rit(G.golvRuta(golvTyp(), IX + i, IY + j), bx + i * TS, by + j * TS);
+  for(let i = 0; i < IC(); i++) if(rutaSynlig(i, 0)) rit(G.golvSkugga(0), bx + i * TS, by);   // väggarnas skugga på golvet
+  for(let j = 0; j < IR(); j++) if(rutaSynlig(0, j)) rit(G.golvSkugga(1), bx, by + j * TS);
   // rutnät på golvet under placeringen, så att man ser rutorna
   if(R.place){ g.fillStyle = 'rgba(42,28,30,.22)';
     for(let i = 1; i < IC(); i++) g.fillRect(bx + i * TS - 1, by, 2, bh);
     for(let j = 1; j < IR(); j++) g.fillRect(bx, by + j * TS - 1, bw, 2); }
   // vägghörnens ovansida
   const vt = G.vaggTopp(vaggStil());
-  for(let j = -2; j < IR() + 1; j++){ for(let k = 0; k < 2; k++){ if(klar || j < B.r0) rit(vt, bx - 16, by + j * TS + k * 16); else if(rutaSynlig(0, Math.min(j, IR() - 1))) rit(vt, bx - 16, by + j * TS + k * 16); if(klar) rit(vt, bx + bw, by + j * TS + k * 16); } }
-  if(klar) for(let i = 0; i < IC(); i++){ if(IX + i === DX()) continue; rit(vt, bx + i * TS, by + bh); rit(vt, bx + i * TS + 16, by + bh); }
+  for(let j = -2; j < IR() + 1; j++){ for(let k = 0; k < 2; k++){ if(j === IR() && k) continue; if(klar || j < B.r0) rit(vt, bx - 16, by + j * TS + k * 16); else if(rutaSynlig(0, Math.min(j, IR() - 1))) rit(vt, bx - 16, by + j * TS + k * 16); if(klar) rit(vt, bx + bw, by + j * TS + k * 16); } }
+  if(klar) for(let i = 0; i < IC(); i++){ if(IX + i === DX()) continue; rit(vt, bx + i * TS, by + bh); rit(vt, bx + i * TS + 16, by + bh); rit(G.fasad(vaggStil(), i), bx + i * TS, by + bh + 16); }
+  if(klar){ rit(G.fasad(vaggStil(), 0, -1), bx - 16, by + bh + 16); rit(G.fasad(vaggStil(), 0, 1), bx + bw, by + bh + 16);   // fasaden mot gatan och buskarna
+    for(let i = 0; i < IC(); i++){ const h = A.hash(i, IC(), 17); if(Math.abs(IX + i - DX()) > 1 && h < 0.34) rit(G.buske(Math.floor(h * 9)), bx + i * TS - 4, by + bh + 22); } }
   for(let i = -1; i <= IC(); i++){ if(B && !klar && i >= B.c0 && !rutaSynlig(Math.min(i, IC() - 1), 0)) continue; rit(vt, bx + i * TS, by - 64 - 16 + 0); rit(vt, bx + i * TS + 16, by - 64 - 16); }
   // den gamla väggen faller: sjunker, bleknar och dammar när den slår i golvet (a3)
   if(B && B.t < 0.7){ const a = Math.max(0, Math.min(1, (B.t - 0.25) / 0.4)), ned = r2(a * a * 22);
@@ -602,7 +607,8 @@ function ritaVarld(){
   ritaPokaler(bx, by, bw); ritaVimplar(bx, by, bw);   // s5
   skylt(bx + bw / 2, by - 72, S.gymNamn);
   // träd och cykelställ ute
-  for(const [tx, ty, v] of [[1, 3, 0], [2, 9, 1], [0, 15, 2], [22, 4, 1], [21, 11, 0], [22, 18, 3], [1, 20, 1], [10, 0, 2], [16, 1, 0]]){ const t = G.trad(v); if(tx >= IX - 1 && tx < IX + IC() + 1 && ty >= IY - 3 && ty <= IY + IR() + 1) continue; rit(t, tx * TS - R.cam.x - 8, ty * TS - R.cam.y - 30); }
+  for(const [tx, ty, v] of [[1, 3, 0], [2, 9, 1], [0, 15, 2], [22, 4, 1], [21, 11, 0], [22, 18, 3], [1, 20, 1], [10, 0, 2], [16, 1, 0], [5, -2, 3], [14, -4, 1], [20, -3, 2], [-2, 6, 1], [-3, 12, 3], [25, 7, 3], [25, 14, 2], [3, 29, 3], [9, 28, 0], [15, 30, 1], [21, 29, 2]]){ const t = G.trad(v); if(tx >= IX - 1 && tx < IX + IC() + 1 && ty >= IY - 3 && ty <= IY + IR() + 1) continue; rit(t, tx * TS - R.cam.x - 16, ty * TS - R.cam.y - 46); }
+  for(const tx of [2, 11, 20]) rit(G.lyktstolpe(), tx * TS - R.cam.x, TROTT * TS - R.cam.y - 58);
   rit(G.cykelstall(), (DX() + 1.2) * TS - R.cam.x, (TROTT - 1) * TS - R.cam.y + 4);
   // nästa gym: streckad markering på gräset och en skylt, så att spelaren ser vart gymmet växer. Båda ritas i skärmens skala
   // efter världen (strecken 2 punkter breda i alla zoomnivåer), och skylten står alltid under gymmet, utanför golvet.
@@ -654,7 +660,7 @@ function nastaGymSkylt(){
     if(nx.r > IR()) streck(IX - v, IY + nx.r + v, hoger, IY + nx.r + v);
     const t = L(['Gym {0}: {1}', 'Gym {0}: {1}'], S.lokal + 2, L(nx.namn)), tw = r2(textBredd(t, 12, true) + 16), th = 26;
     // under golvet: på den nedre streckade linjen om gymmet växer nedåt, annars strax under nedre väggen
-    const y = r2(nx.r > IR() ? zsy(nere) - th / 2 + 2 : zsy(IY + IR() + v) + 8);
+    const y = r2(nx.r > IR() ? zsy(nere) - th / 2 + 2 : zsy(IY + IR() + v) + 8 + 26 * Z);
     // högerkanten vid nästa gyms högra vägg, men aldrig över gången från dörren
     const gang = zsx(DX() + 1) + 6, x = r2(Math.max(gang, Math.min(W - tw - 6, zsx(hoger) - tw)));
     R.skyltNasta = { x, y, w: tw, h: th };
@@ -763,11 +769,11 @@ function ritaFolk(f){
   if(f.stark != null) ritaStark(sx(f.x), sy(f.y) - 24, f.stark, 'stralar');
   rit(c, x, y);
   // stjärnmedlemmen (s2): en guldstjärna över huvudet som gungar
-  if(f.m === S.stj){ const b = Math.sin(R.t * 4) > 0 ? 2 : 0, bub = f.ts === 'vantar' && f.onskan; rit(G.stjMarke(), sx(f.x) - (bub ? 40 : 12), y - (bub ? 14 : 8) - b); }
+  if(f.m === S.stj){ const b = Math.sin(R.t * 4) > 0 ? 2 : 0, bub = f.ts === 'vantar' && f.onskan; rit(G.stjMarke(), sx(f.x) - (bub ? 40 : 12), y - (bub ? 6 : 0) - b); }
   // bubbla med önskan / kö
-  if(f.ts === 'vantar' && f.onskan) rit(G.bubbla(TYPIKON[f.onskan] || 'stjarna'), sx(f.x) - 14, y - 32);
-  if(f.ts === 'ko' && !S.personal.rec && R.folk.filter(x => x.ts === 'ko')[0] === f){ const b = Math.sin(R.t * 6) > 0 ? 2 : 0; rit(G.bubbla('kassa'), sx(f.x) - 14, y - 34 - b); }
-  if(f.ts === 'tranar' && f.ptBonus){ rit(G.ikon('hjarta'), sx(f.x) + 8, y + 2); }
+  if(f.ts === 'vantar' && f.onskan) rit(G.bubbla(TYPIKON[f.onskan] || 'stjarna'), sx(f.x) - 14, y - 24);
+  if(f.ts === 'ko' && !S.personal.rec && R.folk.filter(x => x.ts === 'ko')[0] === f){ const b = Math.sin(R.t * 6) > 0 ? 2 : 0; rit(G.bubbla('kassa'), sx(f.x) - 14, y - 26 - b); }
+  if(f.ts === 'tranar' && f.ptBonus){ rit(G.ikon('hjarta'), sx(f.x) + 8, y + 10); }
 }
 // a5: medlemmen som gick upp ett kroppssteg får strålar som snurrar bakom figuren och en ljusring som vidgas ovanpå, i 1,3 s.
 // Ritas med 2×2- och 4×4-block i guld och gräddvitt (inga gradienter), och ringen bleknar i tre steg.

@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#c98e52}canvas{image-rendering:pixelated}</style></head><body>
+<canvas id="c" width="1200" height="1100"></canvas><script src="js/kit.js"></script>
+<script type="module">
+import * as G from './js/grafik.js';
+const g = document.getElementById('c').getContext('2d'); g.imageSmoothingEnabled = false; const Z = 3;
+const looks = [ { hud:0,har:0,frisyr:1,troja:0,byxa:0,linne:0,flicka:1,sko:1 }, { hud:3,har:2,frisyr:3,troja:1,byxa:1,linne:1,flicka:0,sko:0 }, { hud:1,har:3,frisyr:2,troja:2,byxa:2,linne:0,flicka:1,sko:2 }, { hud:4,har:6,frisyr:4,troja:5,byxa:0,linne:1,flicka:0,sko:1 }, { hud:2,har:1,frisyr:0,troja:3,byxa:3,linne:0,flicka:0,sko:1 }, { hud:0,har:4,frisyr:5,troja:7,byxa:4,linne:0,flicka:1,sko:1 }, { hud:1,har:5,frisyr:0,troja:4,byxa:2,linne:0,flicka:1,sko:0 } ];
+const dr = (c, x, y) => g.drawImage(c, x, y, c.width * Z, c.height * Z);
+let y = 0; const rad = (l) => { l.forEach((c, i) => dr(c, i * 98, y)); y += 120; };
+rad([...looks.map((l, i) => G.figur(l, i % 3, 'sta', 0)), ...['pt', 'rec', 'stad', 'yoga', 'spin'].map(r => G.figur(looks[4], 1, r === 'stad' ? 'moppa' : r === 'pt' ? 'coach' : 'sta', r === 'pt' ? 0 : 1, false, r))]);
+rad([...looks.map((l, i) => G.figur(l, i % 3, 'gaUpp', 1)), ...['pump', 'hyrox'].map(r => G.figur(looks[0], 1, 'sta', 1, false, r)), ...['pt', 'rec', 'stad'].map(r => G.figur(looks[1], 1, 'gaUpp', 0, false, r))]);
+rad([...looks.map((l, i) => G.figur(l, i % 3, 'gaSida', i)), ...['pt', 'rec', 'stad', 'spin', 'hyrox'].map(r => G.figur(looks[1], 1, 'gaSida', 0, false, r))]);
+const po = ['bank', 'curl', 'rodd', 'cykel', 'knaboj', 'kabel', 'boxa', 'pullup', 'yoga', 'pump', 'hyrox', 'hopp'];
+rad(po.map((p, i) => G.figur(looks[i % 7], 2, p, 2))); rad(po.map((p, i) => G.figur(looks[(i + 3) % 7], 0, p, 1)));
+rad(['sitta', 'jubel', 'ledsen', 'moppa', 'disk', 'coach', 'lyft', 'spring', 'spring', 'yoga', 'yoga', 'bank'].map((p, i) => G.figur(looks[(i + 1) % 7], i % 3, p, i === 9 ? 0 : i === 10 ? 8 : i)));
+for(let i = 0; i < 12; i++) looks[i % 7] && 0; rad([0, 1, 2].flatMap(st => [0, 4, 5, 6].map(l => G.figur(looks[l], st, 'sta', 0, false, 0, l === 6 ? 1 : 0))));
+window.KLAR = true;
+</script></body></html>
