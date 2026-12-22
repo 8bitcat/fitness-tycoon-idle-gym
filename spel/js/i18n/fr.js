@@ -37,7 +37,7 @@ export default {
   "Double income and more members for 15 minutes.": "Revenus doublés et plus de membres pendant 15 minutes.",
   "Turbo on!": "Turbo on !",
   "Coin bag": "Sac d'or",
-  "{0} coins right now (20 minutes of income).": "{0} pièces tout de suite (20 minutes de revenus).",
+  "{0} coins right now (2 hours of income).": "{0} pièces tout de suite (2 heures de revenus).",
   "Restore purchases": "Restaurer achats",
   "Restore works in the app.": "La restauration fonctionne dans l'app.",
   "Could not reach the App Store.": "Impossible de joindre l'App Store.",
@@ -331,5 +331,8 @@ export default {
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Avec la Carte Or, tu atteins {0} en 1 jour au lieu de {1}.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Avec la Carte Or, tu atteins {0} en {1} jours au lieu de {2}.",
   "See the Gold Card": "Voir la Carte Or",
-  "Double everything with the Gold Card": "Tout en double avec la Carte Or"
+  "Double everything with the Gold Card": "Tout en double avec la Carte Or",
+  "One bag a day.": "Un sac par jour.",
+  "New bag tomorrow.": "Un nouveau sac demain.",
+  "{0} short": "Il manque {0}"
 };

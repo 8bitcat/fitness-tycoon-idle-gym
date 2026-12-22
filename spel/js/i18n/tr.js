@@ -37,7 +37,7 @@ export default {
   "Double income and more members for 15 minutes.": "15 dakika boyunca çift gelir ve daha çok üye.",
   "Turbo on!": "Turbo açık!",
   "Coin bag": "Para kesesi",
-  "{0} coins right now (20 minutes of income).": "Hemen para: {0} (20 dakikalık gelir).",
+  "{0} coins right now (2 hours of income).": "Hemen para: {0} (2 saatlik gelir).",
   "Restore purchases": "Satın almaları geri yükle",
   "Restore works in the app.": "Geri yükleme uygulamada çalışır.",
   "Could not reach the App Store.": "App Store'a ulaşılamadı.",
@@ -331,5 +331,8 @@ export default {
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Altın Kart ile {0} hedefine {1} gün yerine 1 günde ulaşırsın.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Altın Kart ile {0} hedefine {2} gün yerine {1} günde ulaşırsın.",
   "See the Gold Card": "Altın Kartı gör",
-  "Double everything with the Gold Card": "Altın Kart ile her şey iki kat"
+  "Double everything with the Gold Card": "Altın Kart ile her şey iki kat",
+  "One bag a day.": "Günde bir kese.",
+  "New bag tomorrow.": "Yeni kese yarın.",
+  "{0} short": "{0} eksik"
 };

@@ -37,7 +37,7 @@ export default {
   "Double income and more members for 15 minutes.": "Dubbele inkomsten en meer leden gedurende 15 minuten.",
   "Turbo on!": "Turbo aan!",
   "Coin bag": "Muntenzak",
-  "{0} coins right now (20 minutes of income).": "{0} munten meteen (20 minuten inkomsten).",
+  "{0} coins right now (2 hours of income).": "{0} munten meteen (2 uur inkomsten).",
   "Restore purchases": "Aankopen herstellen",
   "Restore works in the app.": "Herstellen werkt in de app.",
   "Could not reach the App Store.": "Kon de App Store niet bereiken.",
@@ -331,5 +331,8 @@ export default {
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Met de Gouden pas bereik je {0} in 1 dag in plaats van {1}.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Met de Gouden pas bereik je {0} in {1} dagen in plaats van {2}.",
   "See the Gold Card": "Bekijk de Gouden pas",
-  "Double everything with the Gold Card": "Alles dubbel met de Gouden pas"
+  "Double everything with the Gold Card": "Alles dubbel met de Gouden pas",
+  "One bag a day.": "Eén zak per dag.",
+  "New bag tomorrow.": "Morgen een nieuwe zak.",
+  "{0} short": "{0} tekort"
 };

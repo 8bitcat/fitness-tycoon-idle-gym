@@ -229,6 +229,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if((await S()).modal) fel.push('nypet räknades som ett tryck: ' + (await S()).modal);
     // knapparna och golvet tar emot tryck i zoomen
     await tryck(/^zoomIn$/); const z3 = await zoom(); if(!(z3 > z2)) fel.push('+ zoomade inte in'); await tryck(/^zoomUt$/); if(await zoom() !== z2) fel.push('− zoomade inte ut');
+    // kameran får inte glida under trycket: a5 glider dit första gången någon blir stark, och det gjorde det här testet flakigt
+    await p.evaluate(() => { window.SPEL.S().tips.starkKam = 1; window.SPEL.R().glid = null; }); await p.waitForTimeout(50);
     const kb = (await kn()).find(k => /^sak-(?!reception)/.test(k.id) && k.y + k.h / 2 > hud + 10 && k.y + k.h / 2 < 844 - 160);
     if(!kb) fel.push('ingen maskin syns i zoomen'); else { await p.mouse.click(kb.x + kb.w / 2, kb.y + kb.h / 2); await p.waitForTimeout(200);
       const m = await p.evaluate(() => { const M = window.SPEL.R().modal; return M && M.typ === 'sak' ? 'sak-' + M.s.id : M && M.typ; }); console.log('tryck i zoomen på', kb.id, '→', m);
@@ -345,6 +347,30 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await belon(false); await p.waitForTimeout(100); if((await kn()).some(x => x.id === 'belonGuld')) fel.push('Guldkort-raden syns efter ett vanligt mål'); await stang();
     await p.evaluate(() => { window.SPEL.S().kop.guldkort = true; }); await belon(true); await p.waitForTimeout(100); if((await kn()).some(x => x.id === 'belonGuld')) fel.push('Guldkort-raden syns fast spelaren har Guldkortet'); await stang();
     await p.evaluate((k) => { window.SPEL.S().kop = k; }, kop0); }
+
+  // myntpåsen ger 2 timmars intäkt, högst 3 om dagen, och vid väggen går resten att betala med diamanter (p4)
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(); const f = { lokal: s.lokal, mal: s.mal, mynt: s.mynt, ips: s.ips, dia: s.dia, turbo: s.turbo, kop: { ...s.kop } }; s.ips = 100; s.dia = 500; s.turbo = 0; s.kop = {}; delete s.pase; window.SPEL.oppna('butik'); window.__h.splice(0); return f; });
+    let k = null; for(let v = 0; v < 4000 && !k; v += 120){ await p.evaluate((v) => { window.SPEL.R().scroll = Math.min(v, window.SPEL.R().scrollMax); }, v); await p.waitForTimeout(40); k = (await kn()).find(k => k.id === 'myntpaket'); }
+    for(let i = 0; i < 2; i++) await tryck(/^myntpaket$/, 120);
+    await bild('myntpase-slut');
+    const e = await p.evaluate(() => window.__h.filter(x => x.n === 'myntpase')), dia = await p.evaluate(() => window.SPEL.S().dia);
+    console.log('myntpåsar:', e.map(x => x.mynt).join(', '), '· diamanter kvar', dia);
+    if(e.length !== 1 || dia !== 500 - 25) fel.push(`myntpåsen: ${e.length} köp och ${dia} diamanter kvar (ska vara 1 och 475)`);
+    if(!e[0] || e[0].mynt < 100 * 7200 * 0.99) fel.push('myntpåsen gav inte 2 timmars intäkt: ' + JSON.stringify(e[0]));
+    await stang();
+    // väggen: 85 % av Sporthallen i mynt, resten med diamanter
+    const v = await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 7; s.mal = 39; s.ips = 130; s.mynt = 3400000; s.dia = 500; window.SPEL.zoom(null); window.SPEL.oppna('gymstege'); window.__h.splice(0); return true; });
+    let b2 = null; for(let y = 0; y < 2000 && !b2; y += 100){ await p.evaluate((y) => { window.SPEL.R().scroll = Math.min(y, window.SPEL.R().scrollMax); }, y); await p.waitForTimeout(40); b2 = (await kn()).find(k => k.id === 'byggutDia'); }
+    await bild('vagg-diamanter');
+    if(!b2) fel.push('ingen diamantknapp vid väggen med 85 % av priset');
+    else { await tryck(/^byggutDia$/, 0); const r = await p.evaluate(() => { window.SPEL.spola(2.5); const s = window.SPEL.S(); return { lokal: s.lokal, dia: s.dia, mynt: s.mynt, e: window.__h.filter(x => x.n === 'vagg_dia') }; });
+      console.log('väggen med diamanter:', JSON.stringify(r));
+      if(r.lokal !== 8 || r.dia !== 500 - 77 || r.mynt > 1000 || r.e.length !== 1) fel.push('resten med diamanter: ' + JSON.stringify(r)); await stang(); }
+    const lag = await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 7; s.mynt = 3000000; window.SPEL.oppna('gymstege'); return true; });
+    await p.waitForTimeout(100); for(let y = 0; y < 2000; y += 200){ await p.evaluate((y) => { window.SPEL.R().scroll = Math.min(y, window.SPEL.R().scrollMax); }, y); await p.waitForTimeout(30); if((await kn()).some(k => k.id === 'byggutDia')){ fel.push('diamantknappen syns fast mynten bara räcker till 75 %'); break; } }
+    await stang();
+    await p.evaluate((f) => { const s = window.SPEL.S(); Object.assign(s, f); window.SPEL.zoom(null); }, fore); }
 
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();

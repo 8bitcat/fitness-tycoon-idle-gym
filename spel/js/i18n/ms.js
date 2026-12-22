@@ -37,7 +37,7 @@ export default {
   "Double income and more members for 15 minutes.": "Pendapatan berganda dan lebih ramai ahli selama 15 minit.",
   "Turbo on!": "Turbo aktif!",
   "Coin bag": "Beg syiling",
-  "{0} coins right now (20 minutes of income).": "Syiling serta-merta: {0} (pendapatan 20 minit).",
+  "{0} coins right now (2 hours of income).": "Syiling serta-merta: {0} (pendapatan 2 jam).",
   "Restore purchases": "Pulihkan pembelian",
   "Restore works in the app.": "Pemulihan berfungsi dalam aplikasi.",
   "Could not reach the App Store.": "Tidak dapat menghubungi App Store.",
@@ -331,5 +331,8 @@ export default {
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Dengan Kad Emas anda sampai ke {0} dalam 1 hari, bukan {1}.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Dengan Kad Emas anda sampai ke {0} dalam {1} hari, bukan {2}.",
   "See the Gold Card": "Lihat Kad Emas",
-  "Double everything with the Gold Card": "Semua berganda dengan Kad Emas"
+  "Double everything with the Gold Card": "Semua berganda dengan Kad Emas",
+  "One bag a day.": "Satu beg sehari.",
+  "New bag tomorrow.": "Beg baharu esok.",
+  "{0} short": "Kurang {0}"
 };

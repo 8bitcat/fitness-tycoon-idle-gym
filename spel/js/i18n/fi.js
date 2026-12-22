@@ -37,7 +37,7 @@ export default {
   "Double income and more members for 15 minutes.": "Tuplatulot ja enemmän jäseniä 15 minuutiksi.",
   "Turbo on!": "Turbo päällä!",
   "Coin bag": "Kolikkopussi",
-  "{0} coins right now (20 minutes of income).": "{0} kolikkoa heti (20 minuutin tulot).",
+  "{0} coins right now (2 hours of income).": "{0} kolikkoa heti (2 tunnin tulot).",
   "Restore purchases": "Palauta ostokset",
   "Restore works in the app.": "Palautus toimii sovelluksessa.",
   "Could not reach the App Store.": "App Storeen ei saatu yhteyttä.",
@@ -331,5 +331,8 @@ export default {
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Kultakortilla pääset kohteeseen {0} 1 päivässä {1} päivän sijaan.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Kultakortilla pääset kohteeseen {0} {1} päivässä {2} päivän sijaan.",
   "See the Gold Card": "Katso Kultakortti",
-  "Double everything with the Gold Card": "Kaikki tuplana Kultakortilla"
+  "Double everything with the Gold Card": "Kaikki tuplana Kultakortilla",
+  "One bag a day.": "Yksi pussi päivässä.",
+  "New bag tomorrow.": "Uusi pussi huomenna.",
+  "{0} short": "{0} puuttuu"
 };

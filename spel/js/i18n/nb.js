@@ -37,7 +37,7 @@ export default {
   "Double income and more members for 15 minutes.": "Dobbel inntekt og flere medlemmer i 15 minutter.",
   "Turbo on!": "Turbo på!",
   "Coin bag": "Myntpose",
-  "{0} coins right now (20 minutes of income).": "{0} mynter med en gang (20 minutters inntekt).",
+  "{0} coins right now (2 hours of income).": "{0} mynter med en gang (2 timers inntekt).",
   "Restore purchases": "Gjenopprett kjøp",
   "Restore works in the app.": "Gjenoppretting fungerer i appen.",
   "Could not reach the App Store.": "Kunne ikke nå App Store.",
@@ -331,5 +331,8 @@ export default {
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Med Gullkortet når du {0} på 1 dag i stedet for {1}.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Med Gullkortet når du {0} på {1} dager i stedet for {2}.",
   "See the Gold Card": "Se Gullkortet",
-  "Double everything with the Gold Card": "Doble alt med Gullkortet"
+  "Double everything with the Gold Card": "Doble alt med Gullkortet",
+  "One bag a day.": "Én pose om dagen.",
+  "New bag tomorrow.": "Ny pose i morgen.",
+  "{0} short": "{0} mangler"
 };

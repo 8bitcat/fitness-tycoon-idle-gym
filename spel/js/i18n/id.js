@@ -37,7 +37,7 @@ export default {
   "Double income and more members for 15 minutes.": "Pendapatan dobel dan lebih banyak anggota selama 15 menit.",
   "Turbo on!": "Turbo aktif!",
   "Coin bag": "Koin",
-  "{0} coins right now (20 minutes of income).": "Koin langsung: {0} (pendapatan 20 menit).",
+  "{0} coins right now (2 hours of income).": "Koin langsung: {0} (pendapatan 2 jam).",
   "Restore purchases": "Pulihkan pembelian",
   "Restore works in the app.": "Pemulihan berfungsi di aplikasi.",
   "Could not reach the App Store.": "Tidak bisa terhubung ke App Store.",
@@ -331,5 +331,8 @@ export default {
   "With the Gold Card you reach {0} in 1 day instead of {1}.": "Dengan Kartu Emas kamu mencapai {0} dalam 1 hari, bukan {1}.",
   "With the Gold Card you reach {0} in {1} days instead of {2}.": "Dengan Kartu Emas kamu mencapai {0} dalam {1} hari, bukan {2}.",
   "See the Gold Card": "Lihat Kartu Emas",
-  "Double everything with the Gold Card": "Semua jadi dua kali dengan Kartu Emas"
+  "Double everything with the Gold Card": "Semua jadi dua kali dengan Kartu Emas",
+  "One bag a day.": "Satu kantong sehari.",
+  "New bag tomorrow.": "Kantong baru besok.",
+  "{0} short": "Kurang {0}"
 };

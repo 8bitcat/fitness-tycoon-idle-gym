@@ -976,7 +976,7 @@ const MODAL = {
         if(nu) txt(L(['You are here', 'Du är här']), kx + 47, ky + 18, { size: 13, bold: 1, align: 'center', farg: '#a87020' });
         else if(klar) rit(G.ikon('bock'), kx + 31, ky + 2);
         else if(las || !nasta){ rit(G.ikon('las'), kx + 4, ky); txt(L(['Level {0}', 'Nivå {0}'], l.niva), kx + 40, ky + 16, { size: 13, bold: 1 }); }
-        else knapp('byggut', kx, ky, 94, 40, fmt(l.pris), byggUt, { farg: 'orange', ik: 'mynt', size: 14, av: S.mynt < l.pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
+        else byggutKnapp(l, kx, ky);
       }
       y += h;
     });
@@ -1028,7 +1028,7 @@ const MODAL = {
         stycke(L(['{0}×{1} squares instead of {2}×{3}. Room for more machines and members.', '{0}×{1} rutor i stället för {2}×{3}. Plats för fler maskiner och medlemmar.'], nx.c, nx.r, IC(), IR()), lr.x + 14, y + 40, lr.w - 140, { size: 12, lh: 15 });
         const kx = lr.x + lr.w - 104, ky = y + 34;
         if(las) lastNiva(nx.niva, kx, ky);
-        else knapp('byggut', kx, ky, 94, 40, fmt(nx.pris), byggUt, { farg: 'orange', ik: 'mynt', size: 14, av: S.mynt < nx.pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) }); }
+        else byggutKnapp(nx, kx, ky); }
       y += h; }
     klippSlut(lr, y + R.scroll - lr.y);
     for(const id of ids) if(SAKER[id].kat === R.flik) delete S.nyttMarke[id];
@@ -1102,8 +1102,8 @@ const MODAL = {
     txt(L(['Use diamonds', 'Använd diamanter']), r.x + 4, y + 14, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' }); y += 30;
     const turboPa = S.turbo > Date.now();
     rad('turbo', 96, L(['Turbo x2', 'Turbo x2']), L(['Double income and more members for 15 minutes.', 'Dubbla intäkter och fler medlemmar i 15 minuter.']), 'blixt', '20', () => { if(S.dia < 20) return oppnaDiaBrist('turbo'); S.dia -= 20; PL.h('turbo', { pris: 20 }); S.turbo = Math.max(Date.now(), S.turbo) + 15 * 60e3; ljud('kop'); spara(); toast(L(['Turbo on!', 'Turbon är på!'])); }, { kfarg: 'turk', kik: 'diamant', nal: '#3fa7a0' });
-    const paket = Math.max(500, Math.round(Math.max(S.ips, 1) * 20 * 60 * inkMult()));
-    rad('myntpaket', 96, L(['Coin bag', 'Myntpåse']), L(['{0} coins right now (20 minutes of income).', '{0} mynt direkt (20 minuters intäkter).'], fmt(paket)), 'mynt', '25', () => { if(S.dia < 25) return oppnaDiaBrist('myntpase'); S.dia -= 25; PL.h('myntpase', { pris: 25, mynt: paket }); ge(paket); ljud('kassa'); spara(); }, { kfarg: 'turk', kik: 'diamant', nal: '#3fa7a0' });
+    const paket = myntpase(), paseKvar = MYNTPASE_DAG - paseIdag();
+    rad('myntpaket', 96, L(['Coin bag', 'Myntpåse']), L(['{0} coins right now (2 hours of income).', '{0} mynt direkt (2 timmars intäkter).'], fmt(paket)) + ' ' + (paseKvar > 0 ? L(['One bag a day.', 'En påse om dagen.']) : L(['New bag tomorrow.', 'Ny påse i morgon.'])), 'mynt', paseKvar > 0 ? '25' : '✓', kopMyntpase, { kfarg: paseKvar > 0 ? 'turk' : 'gra', kik: paseKvar > 0 ? 'diamant' : null, nal: '#3fa7a0' });
     y += 6;
     knapp('aterstall', r.x + 2, y, r.w - 4, 40, L(['Restore purchases', 'Återställ köp']), async () => { const n = await PL.aterstall(); toast(n === 'web' ? L(['Restore works in the app.', 'Återställning fungerar i appen.']) : n === 'fel' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : L(['Purchases restored: {0}', 'Återställda köp: {0}'], n)); }, { farg: 'tra', size: 14 });
     y += 50;
@@ -1351,6 +1351,37 @@ const MODAL = {
     knapp('notisNej', x + r2(w / 2) + 8, y + h - 84, r2(w / 2 - 44), 50, L(['Not now', 'Inte nu']), () => { R.modal = null; PL.nejNotis(); }, { farg: 'tra', size: 14 });
   },
 };
+// Myntpåsen (p4): 2 timmars intäkt för 25 diamanter (förut 20 minuter), en om dagen så att diamanterna från målen inte
+// köper bort väggen (med 3 om dagen nådde provspelaren stadsarenan dag 4 i stället för dag 8). Vid väggen går de sista
+// 20 % av nästa gyms pris att betala med diamanter, 60 per timmes intäkt (med 30 nådde provspelaren stadsarenan dag 5).
+const MYNTPASE_DAG = 1, VAGG_DIA_PER_TIM = 60;
+const myntpase = () => Math.max(500, Math.round(Math.max(S.ips, 1) * 2 * 3600 * inkMult()));
+const paseIdag = () => (S.pase && S.pase.dag === idag() ? S.pase.n : 0);
+function kopMyntpase(){
+  if(paseIdag() >= MYNTPASE_DAG){ toast(L(['New bag tomorrow.', 'Ny påse i morgon.'])); return false; }
+  if(S.dia < 25){ oppnaDiaBrist('myntpase'); return false; }
+  const paket = myntpase(); S.dia -= 25; S.pase = { dag: idag(), n: paseIdag() + 1 };
+  PL.h('myntpase', { pris: 25, mynt: paket }); ge(paket); ljud('kassa'); spara(); return true;
+}
+// diamanterna för resten av nästa gym: 60 per timmes intäkt (utan turbo), minst 5; 0 = går inte (för långt kvar, eller låst)
+function vaggDia(){
+  const nx = LOKALER[S.lokal + 1]; if(!nx || nx.niva > niva() || S.mynt >= nx.pris || S.mynt < nx.pris * 0.8) return 0;
+  const ips = Math.max(1, S.ips / (turboPa() ? 2 : 1));
+  return Math.max(5, Math.ceil((nx.pris - S.mynt) / (ips * 3600) * VAGG_DIA_PER_TIM));
+}
+function byggUtDia(){
+  const d = vaggDia(), nx = LOKALER[S.lokal + 1]; if(!d || R.bu) return false;
+  if(S.dia < d){ oppnaDiaBrist('vagg'); return false; }
+  PL.h('vagg_dia', { plats: 'l' + (S.lokal + 1), pris: d, mynt: nx.pris - S.mynt });
+  S.dia -= d; S.mynt = nx.pris; byggUt(); return true;
+}
+// knappen för nästa gym: mynt, eller resten med diamanter när mynten räcker till minst 80 %
+function byggutKnapp(nx, kx, ky){
+  const d = vaggDia();
+  if(d){ txt(L(['{0} short', '{0} fattas'], fmt(nx.pris - S.mynt)), kx + 47, ky - 7, { size: 11, bold: 1, align: 'center', farg: '#1e5a58' });
+    knapp('byggutDia', kx, ky, 94, 40, String(d), byggUtDia, { farg: 'turk', ik: 'diamant', size: 14 }); return; }
+  knapp('byggut', kx, ky, 94, 40, fmt(nx.pris), byggUt, { farg: 'orange', ik: 'mynt', size: 14, av: S.mynt < nx.pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
+}
 function oppnaDiaBrist(vad){ toast(L(['Not enough diamonds.', 'Inte tillräckligt med diamanter.'])); oppna('butik', { plats: 'dia_brist_' + vad }); }
 function efterBelon(M){
   // första gymnivån: vad nivån är och vad den öppnade (m5)
@@ -1816,7 +1847,7 @@ function bot(o = {}){
     if(m.typ === 'laga'){ for(const s of S.saker) if(s.trasig && S.mynt >= 40){ S.mynt -= 40; s.trasig = 0; } }
     else if(m.typ === 'har'){ if(!kop(m.id) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id)){ const s = S.saker.filter(s => s.id !== 'reception' && !YTOR.includes(s.id) && s.id !== 'bastu').sort((a, b) => (SAKER[a.id].ink || 0) * a.n - (SAKER[b.id].ink || 0) * b.n)[0]; if(s) saljSak(s); } }
     else if(m.typ === 'anst'){ if(PERSONAL[m.id].niva <= niva()) anstall(m.id); }
-    else if(m.typ === 'lokal'){ byggUt(); R.modal = null; }
+    else if(m.typ === 'lokal'){ if(o.dia && S.mynt < (LOKALER[S.lokal + 1] || {}).pris){ const d = vaggDia(); if(d && S.dia >= d) byggUtDia(); else if(S.dia >= 25 && kopMyntpase()) R.toast = null; } byggUt(); R.modal = null; }
     else if(m.typ === 'betyg'){ if(PERSONAL.stad.niva <= niva() && !(S.personal.stad)) anstall('stad'); S.pol.length = 0;
       const dek = Object.keys(SAKER).filter(id => SAKER[id].trivsel && !SAKER[id].dia && SAKER[id].niva <= niva() && !(SAKER[id].max && antal(id) >= SAKER[id].max)).sort((a, b) => prisFor(a, antal(a)) / SAKER[a].trivsel - prisFor(b, antal(b)) / SAKER[b].trivsel);
       for(const id of dek) if(kop(id)) break; }
