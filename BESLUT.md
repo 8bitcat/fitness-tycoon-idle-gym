@@ -53,3 +53,13 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21: a9 rutorna (gåva, belöning, offline, butik m.fl.) poppar in på ~0,15 s i steg om hela bildpunkter och mörkret bakom tonar in; summan i belönings- och offlinerutan räknas upp från 0 på ~0,45 s, så belöningen känns som en händelse i stället för en stillbild
 - 2026-12-21: a10 turbon syns i gymmet: under turbo blinkar två blixtar växelvis på väggen bredvid dörren, musiken spelar 12 % fortare (playbackRate glider dit på ~0,5 s, gäller även nästa slinga) och medlemmarna på väg in går 3,8 i stället för 2,3 rutor/s med snabbare ben och löparpose uppför gången, så att det man betalat diamanter för märks direkt
 - 2026-12-22: testkörningen på tyska fick 3 fel från vänservern (gym.8bitcat.io svarar 500/Cloudflare 1101 utan CORS på /vanner, /reg, /dag) – servern är inte en del av animationsuppdraget och rördes inte; alla spelets egna kontroller gick igenom
+- 2026-12-22: **Cloudflare-gränsen (100 000 skrivna DO-rader per dygn för hela kontot) slogs i 21 dec.** Mätt med Cloudflares GraphQL (durableObjectsPeriodicGroups): gym 54 645, stats8bitcat 15 578, pixelranch 6 510, cinema 4 564, clinic 4 315, hotel 3 678 = 102 638. Alla spelservrar på kontot gav 500 (1101) efter det.
+  Orsak i gymmet: dagRakna() sätter R.serverPing vid varje inblippning och ips-slingan anropar PL.tillServern() var 10:e sekund → /reg (UPDATE) + /dag (UPDATE) upp till 360 gånger i timmen per spelare. Testkörningarna med snabbspolad klocka stod för 21 dec-siffran. Med riktiga spelare: ~1 000 rader/timme/spelare.
+  Rättning i spelet (självuppdatering): /reg bara vid start och vid ändring, /dag högst var 10:e minut + när appen göms.
+  **Förslag för servern (inte deployat, väntar på Carls svar om Workers Paid):**
+  1. /reg: läs raden först och gör UPDATE bara om namn/sprak/tz/rang/streak/token faktiskt ändrats (i dag skrivs alltid 2–3 UPDATE).
+  2. /dag: hoppa över UPDATE när dag och stjarnor är samma som lagrat; skriv vpush bara när push faktiskt skickas.
+  3. sedd (rad 392): redan begränsad till var MIN – behåll, men höj MIN till 1 timme.
+  4. alarm(): rensningen (DELETE … sedd < ?) en gång per dygn i stället för varje timme; setAlarm bara om inget larm finns.
+  5. Inga skrivningar i GET /vanner.
+  Samma mönster (kopierat från Hotel/Heroes) finns troligen i de andra spelens servrar och klient – värt att kolla stats8bitcat (15–16k/dag) och putteringpines (10,6k 20 dec).
