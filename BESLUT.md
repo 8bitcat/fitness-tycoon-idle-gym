@@ -85,3 +85,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - Appikonen är ett nytt porträtt i 64×64. Bokstäverna C, G, S och Z i PixGym har ritats om, eftersom de lästes som O och 8.
 - 1.0 (bygge 2) väntar på granskning, så omritningen byggs till TestFlight som 1.0 bygge 3. Inskicket rörs inte.
 - Prov: testa.cjs sv och de «inga fel», i18n-koll 0 fel, likhetskoll högst 9 % (gräns 30 %). Koden ligger i `spel/`, så kör likhetskoll mot `fitness-tycoon-idle-gym/spel`.
+- Klart 22 dec: 1.0 bygge 3 är VALID, IN_BETA_TESTING och installerbart för Carl (INSTALLED). inskickskoll 0 fel.
