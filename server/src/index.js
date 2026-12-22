@@ -38,6 +38,7 @@ const KOD_RE = /^[0-9]{6}$/;
 const TOKEN_RE = /^[0-9a-f]{64,200}$/i;
 const DAG_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MIN = 60e3, H = 3600e3, DAG = 24 * H;
+const SEDD = 2 * MIN; // «senast sedd» skrivs högst så här ofta (INNE = 5 min räcker ändå); varje skrivning räknas mot Cloudflares radgräns
 const MAX_VANNER = 30, INNE = 5 * MIN;
 const TB = [3 * DAG, 7 * DAG, 14 * DAG], GLOM = 180 * DAG; // kom tillbaka efter 3, 7 och 14 dagar, sedan tyst
 const PER_VARV = 40;          // gratisnivån: högst 50 utgående anrop per körning
@@ -218,7 +219,7 @@ async function tackPush(env, p) {
 }
 // kom tillbaka-push (hubbens larm, varje timme): efter 3, 7 och 14 dagar utan besök, sedan tyst
 async function tillbaka(env, nu, hub = hubOf(env)) {
-  await hub.rensa(nu);
+  if (new Date(nu).getUTCHours() === 3) await hub.rensa(nu); // en gång per dygn räcker (22 dec: radgränsen)
   const lista = await hub.plan(nu, null);
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('tillbaka', p.sprak), 'tillbaka')));
   await hub.tbKlart(lista.filter((p, i) => res[i].status === 200).map((p) => ({ kod: p.kod, steg: p.steg })), nu);
@@ -259,7 +260,7 @@ export default {
       if (sok === '/vanner') {
         const id = url.searchParams.get('id') || '', dag = url.searchParams.get('dag') || '';
         if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', kod: null, vanner: [] }, 400);
-        return svar(await hub.vanner(id, dagOk(dag, nu) ? dag : null, nu));
+        return svar(await hub.vanner(id, dagOk(dag, nu) ? dag : null, nu)); // skriver inget
       }
       return svar({ ok: false, fel: 'okänd adress' }, 404);
     }
@@ -387,9 +388,10 @@ export class Hub extends DurableObject {
     }
   }
   // den som anropar: slår upp raden och noterar besöket (nollställer kom tillbaka-räknaren)
-  jag(id, nu) {
+  // skriv = false: bara läsning (GET /vanner skriver aldrig, 22 dec)
+  jag(id, nu, skriv = true) {
     const r = this.rad('SELECT * FROM spelare WHERE id = ?', id);
-    if (r && (nu - r.sedd > MIN || r.tb)) this.sql.exec('UPDATE spelare SET sedd = ?, tb = 0, tb_t = NULL WHERE id = ?', nu, id);
+    if (skriv && r && (nu - r.sedd > SEDD || r.tb)) this.sql.exec('UPDATE spelare SET sedd = ?, tb = 0, tb_t = NULL WHERE id = ?', nu, id);
     return r;
   }
   nyKod() {
@@ -402,16 +404,20 @@ export class Hub extends DurableObject {
     throw new Error('inga lediga koder');
   }
   async reg(id, p, nu) {
-    let r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
+    // 22 dec: 1.0-klienten skickar /reg var 10:e sekund under spel – skriv bara när något faktiskt ändrats
+    let r = this.rad('SELECT * FROM spelare WHERE id = ?', id);
     if (!r) {
-      r = { kod: this.nyKod() };
+      r = { kod: this.nyKod(), token: null };
       this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         id, r.kod, p.namn || 'Athlete', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
     } else {
-      this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
-        streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
+      const ny = (v, gammal) => v != null && String(v) !== String(gammal ?? '');
+      if (ny(p.namn, r.namn) || ny(p.sprak, r.sprak) || ny(p.tz, r.tz) || ny(p.rang, r.rang) || ny(p.streak, r.streak) || r.tb || nu - r.sedd > SEDD) {
+        this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
+          streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
+      }
     }
-    if (p.token !== undefined) {
+    if (p.token !== undefined && (p.token || null) !== (r.token ?? null)) {
       if (p.token) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ? AND id <> ?', p.token, id); // en telefon = en spelare
       this.sql.exec('UPDATE spelare SET token = ? WHERE id = ?', p.token || null, id);
     }
@@ -429,7 +435,7 @@ export class Hub extends DurableObject {
     }));
   }
   vanner(id, dag, nu) {
-    const jag = this.jag(id, nu);
+    const jag = this.jag(id, nu, false);
     if (!jag) return { ok: false, fel: 'id', kod: null, vanner: [] };
     return { kod: jag.kod, vanner: this.lista(jag.kod, dag || lokal(nu, jag.tz).dag, nu) };
   }
@@ -455,7 +461,9 @@ export class Hub extends DurableObject {
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
-    this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
+    if ((p.streak != null && p.streak !== jag.streak) || (p.rang != null && String(p.rang) !== String(jag.rang ?? ''))) {
+      this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
+    }
     const inget = (s) => ({ ok: true, namn: jag.namn, stjarnor: s, push: [] });
     if (jag.dag && p.dag < jag.dag) return inget(p.stjarnor);           // gammal dag: bara streak och rang
     const sammaDag = jag.dag === p.dag, fore = sammaDag ? jag.stjarnor || 0 : 0;
