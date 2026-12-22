@@ -1,5 +1,10 @@
 import { PAL, Pix, mix, mul, hash, T, cache, KRAM, SKUGGA, KONTUR, GUMMI, BETONG, TEGEL, FOG, STAL, SVART, TURK, ORANGE, GULD, ROST, TRA, GRON, VITT, GLAS, LERA, LILA, ROD, BLA, PAPPER, ROSA, MATTA, LEVF, canv, sudd, del, box, rund, kloss, ror, rorH, stolpe, balk, skiva, viktskiva, matta, golvmatta, dyna, skarm, poly, karta, sk, laggSkugga, vikt, vaxt } from './bas.js';
 // ---------- utrustningen ----------
+// Så hänger sakerna och figurerna ihop: en medlem som tränar ritas med fötterna i (rutfotens hörn + plats × 16,
+// + 2 bildpunkter nedåt). Varje sak är ritad runt den punkten (sadeln, stången, mattan), och poserna i POSER (figur.js)
+// använder samma mått. Ändras `platser` i data.js måste saken här flyttas lika mycket.
+// Varje del ritas i ett eget lager med del(), så att delarna skiljs åt av en mjuk mörk linje i stället för att flyta ihop.
+//
 // sak(id, w, h, niva, flagga) → { c, ox, oy } där ox/oy är hur långt bilden sticker ut till vänster/uppåt från rutfotens
 // övre vänstra hörn (i bildpunkter). w/h i rutor kommer från katalogen i data.js. niva 1–3 (sliten, standard, guld).
 // fr (a6): bildrutan 0–3 för maskiner som rör sig när någon tränar (löpbandet, cyklarna, rodden, säcken). 0 = stilla.
@@ -20,223 +25,209 @@ export function sak(id, w, h, niva = 1, flagga = 0, fr = 0){
 }
 // nivåns utseende: ramfärg, dynor och skärm. Nivå 1 är sliten (rost, lagad dyna), nivå 3 guld med glans.
 const tema = (n) => ({ n, f: LEVF[n - 1],
-  dyna: n === 1 ? [0xa89080, 0x86705f, 0x66524a, 0x4a3a36] : n === 2 ? SVART : [0x64547a, 0x443858, 0x2e263e, 0x1e182a],
-  skarm: n === 1 ? [0xc8e090, 0x86c04a, 0x4c8a36] : n === 2 ? [0xa8ece0, 0x5cc8b8, 0x2a7a78] : [0xe8f8f8, 0x6cc4e4, 0x2a70b0] });
-const rost = (P, t, pts) => { if(t.n === 1) for(const [x, y] of pts) P.px(x, y, ROST[3]); };
+  dyna: n === 1 ? [0xb89c88, 0x947a68, 0x725a50, 0x503c3a] : n === 2 ? [0x7c6a7c, 0x54445a, 0x3c3042, 0x281e2e] : [0x8c74ac, 0x5e4884, 0x43325e, 0x2a1e40],
+  skarm: n === 1 ? [0xe0f0b0, 0x98cc5c, 0x528e40] : n === 2 ? [0xd0fcf0, 0x68d4c4, 0x2a7a80] : [0xf0fcff, 0x7cd0f0, 0x2c6cb0] });
+const rost = (P, t, pts) => { if(t.n === 1) for(const [x, y] of pts){ P.px(x, y, ROST[3]); if(P.get(x, y + 1) >= 0) P.px(x, y + 1, mix(P.get(x, y + 1), ROST[3], 0.5)); } };
 const glans = (P, t, pts) => { if(t.n === 3) for(const [x, y] of pts) P.px(x, y, KRAM); };
-function hantelS(P, x, y, r, stor){                       // liten hantel sedd från sidan
-  const hh = stor ? 5 : 4, y0 = y + 3 - hh; vikt(P, x, y0, 2, hh, r); vikt(P, x + 5, y0, 2, hh, r); P.rect(x + 2, y0 + (hh >> 1) - 1 + (stor ? 1 : 0), 3, 1, STAL[1]); P.rect(x + 2, y0 + (hh >> 1) + (stor ? 1 : 0), 3, 1, STAL[3]);
+const FOT = [SVART[0], SVART[1], SVART[2], SVART[3]];
+function hantelS(Q, x, y, r, stor){                       // hantel sedd från sidan: två huvuden med ljus kant och ett krom handtag
+  const hh = stor ? 5 : 4, y0 = y + 3 - hh; Q.rect(x + 2, y0 + (hh >> 1), 3, 1, STAL[0]); Q.rect(x + 2, y0 + (hh >> 1) + 1, 3, 1, STAL[3]);
+  for(const [dx, m] of [[0, 0], [5, 1]]){ Q.rect(x + dx, y0, 2, hh, r[1]); Q.px(x + dx, y0, r[0]); Q.px(x + dx + 1, y0, r[0]); Q.px(x + dx, y0 + 1, m ? r[1] : r[0]); Q.rect(x + dx + 1, y0 + 1, 1, hh - 1, r[2]); Q.px(x + dx, y0 + hh - 1, r[2]); }
 }
+function kettle(P, x, y, r){ del(P, (Q) => { Q.rect(x - 1, y - 6, 3, 1, r[0]); Q.rect(x - 2, y - 5, 1, 2, r[1]); Q.rect(x + 2, y - 5, 1, 2, r[2]); skiva(Q, x, y - 1, 3, r); Q.rect(x - 1, y - 1, 2, 1, KRAM); }); }
 // spinningcykeln, ritad runt åkarens fotpunkt (ax, ay): sadeln 11 över golvet, styret 16
 const EKER = [[0, -3], [2, -2], [3, 0], [2, 2]];               // svänghjulets eker i fyra lägen (a6)
 function ritaCykel(P, ax, ay, f, t, fr = 0){
-  P.rect(ax - 7, ay - 2, 4, 2, SVART[2]); P.rect(ax + 6, ay - 2, 4, 2, SVART[2]); P.px(ax - 7, ay - 2, SVART[0]); P.px(ax + 6, ay - 2, SVART[0]);
-  balk(P, ax - 6, ay - 4, 15, 2, [f[1], f[2]]);
-  skiva(P, ax + 5, ay - 8, 4, [SVART[0], SVART[1], SVART[3]]); skiva(P, ax + 5, ay - 8, 2, [f[0], f[1], f[2]]); P.px(ax + 5, ay - 8, STAL[0]);
-  { const [ex, ey] = EKER[fr & 3]; P.px(ax + 5 + ex, ay - 8 + ey, STAL[0]); P.px(ax + 5 - ex, ay - 8 - ey, STAL[2]); }   // ekern snurrar
-  P.rect(ax - 4, ay - 8, 2, 4, f[1]); P.rect(ax - 3, ay - 8, 1, 4, f[2]);
-  P.linje(ax - 2, ay - 5, ax + 1, ay - 6, f[1]);
-  P.rect(ax - 6, ay - 10, 6, 2, SVART[1]); P.rect(ax - 6, ay - 10, 5, 1, SVART[0]); P.px(ax - 1, ay - 9, SVART[2]);
-  P.rect(ax + 6, ay - 15, 2, 4, STAL[2]); P.rect(ax + 7, ay - 15, 1, 4, STAL[3]);
-  P.rect(ax + 4, ay - 17, 5, 2, SVART[1]); P.rect(ax + 4, ay - 17, 4, 1, SVART[0]);
-  P.rect(ax + 8, ay - 19, 2, 2, t ? t.skarm[1] : TURK[1]); P.px(ax + 8, ay - 19, KRAM);
-  P.px(ax + 1, ay - 5, STAL[1]);
+  del(P, (Q) => { for(const x of [ax - 8, ax + 6]){ Q.rect(x, ay - 2, 5, 2, SVART[2]); Q.rect(x, ay - 2, 4, 1, SVART[0]); } rorH(Q, ax - 6, ay - 4, 15, 2, [f[0], f[1], f[2]]); });
+  del(P, (Q) => { skiva(Q, ax + 5, ay - 8, 5, SVART); Q.ellips(ax + 5, ay - 8, 3, 3, f[2]); Q.ellips(ax + 5, ay - 8, 2, 2, f[1]); Q.px(ax + 4, ay - 10, f[0]); Q.px(ax + 3, ay - 9, f[0]);
+    const [ex, ey] = EKER[fr & 3]; Q.px(ax + 5 + ex, ay - 8 + ey, STAL[0]); Q.px(ax + 5 - ex, ay - 8 - ey, STAL[1]); Q.px(ax + 5, ay - 8, STAL[0]); });
+  del(P, (Q) => { ror(Q, ax - 4, ay - 9, 2, 6, [f[0], f[1], f[2]]); Q.linje(ax - 2, ay - 5, ax + 3, ay - 10, f[1]); Q.linje(ax - 2, ay - 4, ax + 3, ay - 9, f[2]); });
+  del(P, (Q) => { Q.rect(ax - 7, ay - 11, 7, 1, SVART[0]); Q.rect(ax - 7, ay - 10, 7, 1, SVART[1]); Q.rect(ax - 5, ay - 9, 4, 1, SVART[3]); });
+  del(P, (Q) => { ror(Q, ax + 6, ay - 15, 2, 4, [STAL[0], STAL[2], STAL[3]]); Q.rect(ax + 4, ay - 17, 5, 1, SVART[0]); Q.rect(ax + 4, ay - 16, 5, 1, SVART[2]); Q.px(ax + 4, ay - 18, SVART[1]);
+    Q.rect(ax + 8, ay - 20, 3, 3, SVART[2]); Q.rect(ax + 8, ay - 20, 2, 2, t.skarm[1]); Q.px(ax + 8, ay - 20, t.skarm[0]); });
 }
 const RITA = {
   lada(P, x, y, w, h){ sk(P, x + 1, y + h - 4, w, 5); kloss(P, x + 1, y + 2, w - 2, h - 10, 8, TRA); },
   reception(P, x, y, w, h, t){
-    const n = t.n, r = n >= 3 ? [0xfff4dc, 0xf2e0b8, 0xe0c890, 0xc8a468] : n === 2 ? [0xe8b878, 0xc98e52, 0xa46a3a, 0x7c4a2a] : [0xc89a68, 0xa87a4c, 0x865c38, 0x64422a];
+    const n = t.n, r = n >= 3 ? [0xfffaf0, 0xf4e6cc, 0xdcc8a8, 0xb89c7c] : n === 2 ? TRA : [0xd0a878, 0xae845a, 0x8a6442, 0x64442e], list = n >= 3 ? GULD : n === 2 ? ORANGE : [r[1], r[2], r[3], r[3]];
     sk(P, x + 2, y + 27, w - 1, 6);
-    // disken: skiva + front med brädor och sockel. Receptionisten står bakom (fötterna i y+14).
+    // disken: blank skiva, front av stående brädor, list och sockel. Receptionisten står bakom (fötterna i y+14).
     kloss(P, x + 1, y + 9, w - 2, 7, 15, r);
-    for(let i = 1; i < 6; i++) P.rect(x + 1 + i * 8, y + 17, 1, 11, r[2]);
-    P.rect(x + 1, y + 16, w - 2, 1, n >= 3 ? GULD[1] : r[2]); P.rect(x + 1, y + 28, w - 2, 3, r[3]); P.rect(x + 1, y + 28, w - 2, 1, r[2]);
-    if(n === 1){ P.px(x + 6, y + 21, r[3]); P.px(x + 7, y + 22, r[3]); P.px(x + 38, y + 25, r[3]); P.rect(x + 28, y + 12, 3, 1, r[2]); }
+    for(let i = 0; i < 6; i++){ P.rect(x + 1 + i * 8, y + 18, 1, 10, mix(r[1], r[0], 0.55)); P.rect(x + 8 + i * 8 > x + w - 2 ? x + w - 2 : x + 8 + i * 8, y + 18, 1, 10, r[2]); P.px(x + 4 + i * 8, y + 21 + (i % 3) * 2, r[2]); P.px(x + 4 + i * 8, y + 22 + (i % 3) * 2, r[2]); }
+    P.rect(x, y + 14, w, 2, list[1]); P.rect(x, y + 14, w, 1, list[0]); P.rect(x + 1, y + 16, w - 2, 1, mix(r[2], r[3], 0.6));
+    P.rect(x + 1, y + 28, w - 2, 3, r[3]); P.rect(x + 1, y + 28, w - 2, 1, list[2]);
+    P.linje(x + 16, y + 10, x + 20, y + 10, KRAM); P.rect(x + 17, y + 11, 2, 1, KRAM);
+    if(n === 1){ P.px(x + 6, y + 21, r[3]); P.px(x + 7, y + 22, r[3]); P.px(x + 38, y + 25, r[3]); P.rect(x + 40, y + 19, 3, 1, r[3]); P.rect(x + 28, y + 12, 3, 1, r[2]); }
     // skylten: gymmets hantel
-    const lx = x + w / 2 - 8, ly = y + 18; box(P, lx, ly, 16, 8, n >= 3 ? [SVART[0], SVART[1], SVART[3]] : [TURK[1], TURK[2], TURK[3]]);
-    P.rect(lx + 5, ly + 3, 6, 2, KRAM); P.rect(lx + 3, ly + 2, 2, 4, KRAM); P.rect(lx + 11, ly + 2, 2, 4, KRAM); P.rect(lx + 2, ly + 3, 1, 2, VITT[2]); P.rect(lx + 13, ly + 3, 1, 2, VITT[2]);
-    P.rect(lx, ly + 8, 16, 1, ORANGE[2]);
-    // skärm, kortläsare, ringklocka och växt på disken
-    box(P, x + 4, y - 1, 11, 9, [SVART[0], SVART[1], SVART[3]]); P.rect(x + 5, y, 9, 6, t.skarm[2]); P.rect(x + 5, y, 9, 1, t.skarm[0]); P.rect(x + 6, y + 2, 4, 1, t.skarm[0]); P.rect(x + 6, y + 4, 6, 1, t.skarm[1]);
-    P.rect(x + 8, y + 8, 3, 2, SVART[2]); P.rect(x + 6, y + 10, 7, 1, SVART[1]);
-    box(P, x + 31, y + 6, 5, 6, [SVART[0], SVART[1], SVART[3]]); P.rect(x + 32, y + 7, 3, 2, 0x86c04a); P.px(x + 32, y + 7, 0xc8e090); P.px(x + 33, y + 10, STAL[1]);
-    P.rect(x + 24, y + 10, 4, 2, GULD[1]); P.rect(x + 24, y + 10, 3, 1, GULD[0]); P.px(x + 25, y + 9, GULD[2]); P.rect(x + 23, y + 12, 6, 1, GULD[3]);
+    const lx = x + w / 2 - 9, ly = y + 18, c = n >= 3 ? SVART : TURK;
+    del(P, (Q) => { rund(Q, lx, ly, 18, 9, [c[0], c[2], c[3]]); Q.rect(lx + 6, ly + 4, 6, 1, KRAM); for(const [dx, hh] of [[3, 3], [4, 5], [13, 5], [14, 3]]) Q.rect(lx + dx, ly + 4 - (hh >> 1), 1, hh, KRAM); Q.rect(lx + 5, ly + 3, 1, 3, VITT[2]); Q.rect(lx + 12, ly + 3, 1, 3, VITT[2]); });
+    // skärmen, kortläsaren, ringklockan och växten på disken
+    del(P, (Q) => { Q.rect(x + 7, y + 10, 7, 2, SVART[1]); Q.rect(x + 7, y + 10, 7, 1, SVART[0]); Q.rect(x + 9, y + 8, 3, 2, SVART[2]); });
+    del(P, (Q) => { skarm(Q, x + 4, y - 2, 13, 10, t.skarm); Q.rect(x + 6, y + 1, 5, 1, t.skarm[0]); Q.rect(x + 6, y + 3, 8, 1, t.skarm[1]); Q.rect(x + 6, y + 5, 4, 1, t.skarm[1]); Q.px(x + 14, y + 5, ORANGE[1]); });
+    del(P, (Q) => { rund(Q, x + 30, y + 6, 6, 7, SVART); Q.rect(x + 31, y + 7, 4, 2, 0x98cc5c); Q.px(x + 31, y + 7, 0xe0f0b0); for(const dx of [1, 3]) for(const dy of [4, 5]) Q.px(x + 30 + dx, y + 6 + dy, STAL[1]); });
+    del(P, (Q) => { Q.rect(x + 23, y + 12, 6, 1, GULD[3]); Q.rect(x + 23, y + 10, 6, 2, GULD[1]); Q.rect(x + 24, y + 9, 4, 1, GULD[1]); Q.rect(x + 24, y + 9, 2, 2, GULD[0]); Q.px(x + 28, y + 11, GULD[2]); Q.px(x + 25, y + 8, STAL[2]); });
     vaxt(P, x + 42, y + 13, false);
-    if(n >= 3){ P.px(x + 3, y + 10, KRAM); P.px(x + 20, y + 11, KRAM); }
   },
   blipp(P, x, y, w, h, t){
     sk(P, x + 1, y + 11, 15, 4);
-    for(const px of [1, 11]){ kloss(P, x + px, y - 6, 4, 2, 17, [STAL[0], STAL[1], STAL[2], STAL[3]]); P.rect(x + px, y - 3, 4, 3, TURK[2]); P.rect(x + px, y - 3, 1, 3, TURK[1]); P.px(x + px + 1, y - 2, px === 1 ? 0x86c04a : KRAM); P.rect(x + px, y + 12, 4, 1, STAL[4]); }
-    balk(P, x + 5, y + 1, 6, 2, [ORANGE[1], ORANGE[2]]); P.px(x + 7, y + 1, KRAM); P.px(x + 8, y + 2, ORANGE[3]);
+    // glasgrindarna mellan två stolpar i borstat stål
+    del(P, (Q) => { Q.rect(x + 5, y - 1, 6, 9, GLAS[2]); Q.rect(x + 5, y - 1, 6, 1, KRAM); Q.linje(x + 5, y + 5, x + 9, y, GLAS[0]); Q.rect(x + 8, y - 1, 1, 9, GLAS[3]); });
+    for(const px of [1, 11]) del(P, (Q) => { kloss(Q, x + px, y - 6, 4, 2, 17, [STAL[0], STAL[1], STAL[2]]); Q.rect(x + px + 1, y - 3, 1, 13, STAL[0]); Q.rect(x + px, y - 3, 4, 4, SVART[2]); Q.rect(x + px + 1, y - 2, 2, 2, px === 1 ? 0x98cc5c : TURK[1]); Q.px(x + px + 1, y - 2, KRAM); Q.rect(x + px, y + 4, 4, 1, ORANGE[2]); Q.rect(x + px, y + 11, 4, 2, STAL[4]); });
   },
   lopband(P, x, y, w, h, t, trasig, fr = 0){
-    const f = t.f, sv = [SVART[0], SVART[1], SVART[3]];
+    const f = t.f;
     sk(P, x + 2, y + 28, 15, 5);
-    // stolpar och konsol längst bort, sedan däcket mot kameran
-    stolpe(P, x + 1, y - 7, 2, 12, [STAL[1], STAL[3]]); stolpe(P, x + 13, y - 7, 2, 12, [STAL[1], STAL[3]]);
-    kloss(P, x + 1, y + 1, 14, 3, 2, SVART); P.rect(x + 3, y + 2, 10, 1, f[1]);
-    P.rect(x + 1, y + 6, 14, 23, f[1]); P.rect(x + 1, y + 6, 1, 23, f[0]); P.rect(x + 14, y + 6, 1, 23, f[2]); P.rect(x + 2, y + 6, 1, 23, f[1]);
-    P.rect(x + 3, y + 6, 10, 22, SVART[2]); P.rect(x + 3, y + 6, 1, 22, SVART[1]); P.rect(x + 12, y + 6, 1, 22, SVART[3]);
-    for(let i = 2 - (trasig ? 0 : fr); i < 22; i += 4) if(i >= 0){ P.rect(x + 4, y + 6 + i, 8, 1, SVART[1]); if(!trasig){ P.px(x + 3, y + 6 + i, SVART[0]); P.px(x + 12, y + 6 + i, SVART[1]); } }   // bandet rullar mot löparen; kanterna syns bredvid benen (a6)
-    P.rect(x + 3, y + 27, 10, 1, STAL[2]); P.rect(x + 3, y + 6, 10, 1, STAL[3]);
-    P.rect(x + 1, y + 29, 14, 3, f[2]); P.rect(x + 1, y + 29, 14, 1, f[1]); P.rect(x + 1, y + 31, 14, 1, f[3]); P.rect(x + 2, y + 31, 2, 1, SVART[3]); P.rect(x + 12, y + 31, 2, 1, SVART[3]);
+    // stolparna och motorkåpan längst bort, sedan däcket mot kameran
+    for(const px of [1, 13]) del(P, (Q) => ror(Q, x + px, y - 8, 2, 14, [STAL[0], STAL[2], STAL[3]]));
+    del(P, (Q) => { kloss(Q, x + 1, y + 1, 14, 3, 3, SVART); Q.rect(x + 3, y + 2, 10, 1, f[1]); Q.rect(x + 3, y + 5, 2, 1, SVART[3]); Q.rect(x + 11, y + 5, 2, 1, SVART[3]); });
+    del(P, (Q) => {
+      Q.rect(x + 1, y + 7, 14, 22, f[1]); Q.rect(x + 1, y + 7, 1, 22, f[0]); Q.rect(x + 2, y + 7, 1, 22, f[2]); Q.rect(x + 13, y + 7, 1, 22, f[0]); Q.rect(x + 14, y + 7, 1, 22, f[2]);
+      Q.rect(x + 3, y + 7, 10, 22, SVART[2]); Q.rect(x + 3, y + 7, 1, 22, SVART[3]); Q.rect(x + 12, y + 7, 1, 22, SVART[1]);
+      for(let i = 2 - (trasig ? 0 : fr); i < 22; i += 4) if(i >= 0){ Q.rect(x + 4, y + 7 + i, 8, 1, SVART[1]); if(!trasig){ Q.px(x + 3, y + 7 + i, SVART[0]); Q.px(x + 12, y + 7 + i, SVART[0]); } Q.rect(x + 7, y + 7 + i, 2, 1, mix(SVART[1], SVART[0], 0.5)); }   // bandet rullar mot löparen; kanterna syns bredvid benen (a6)
+      Q.rect(x + 3, y + 7, 10, 1, SVART[3]);
+      rorH(Q, x + 1, y + 28, 14, 4, f); Q.rect(x + 3, y + 28, 10, 1, STAL[1]); Q.rect(x + 2, y + 31, 2, 1, SVART[3]); Q.rect(x + 12, y + 31, 2, 1, SVART[3]); });
     rost(P, t, [[x + 1, y + 12], [x + 2, y + 13], [x + 14, y + 20], [x + 13, y + 22], [x + 5, y + 30], [x + 1, y + 25]]);
-    glans(P, t, [[x + 1, y + 8], [x + 1, y + 9], [x + 2, y + 29], [x + 13, y + 7]]);
+    glans(P, t, [[x + 1, y + 9], [x + 1, y + 10], [x + 1, y + 11], [x + 2, y + 29], [x + 3, y + 29], [x + 13, y + 9]]);
     if(!trasig){
-      box(P, x + 1, y - 13, 14, 6, sv); P.rect(x + 3, y - 12, 7, 3, t.skarm[1]); P.rect(x + 3, y - 12, 7, 1, t.skarm[0]); P.px(x + 4, y - 11, KRAM); P.rect(x + 6, y - 10, 3, 1, t.skarm[2]);
-      P.px(x + 11, y - 12, f[1]); P.px(x + 12, y - 12, KRAM); P.px(x + 11, y - 10, PAL.rod[1]); P.px(x + 12, y - 10, f[0]); P.rect(x + 1, y - 7, 14, 1, f[2]);
+      del(P, (Q) => { for(const px of [0, 13]){ rorH(Q, x + px, y - 5, 3, 2, [SVART[0], SVART[1], SVART[2]]); Q.rect(x + px, y - 3, 3, 3, SVART[2]); } });   // handtagen
+      del(P, (Q) => { rund(Q, x + 1, y - 14, 14, 8, SVART); Q.rect(x + 2, y - 13, 8, 5, t.skarm[2]); Q.rect(x + 2, y - 13, 8, 1, t.skarm[1]); Q.px(x + 2, y - 13, t.skarm[0]); for(const [dx, hh] of [[3, 1], [4, 2], [5, 1], [6, 3], [7, 2], [8, 3]]) Q.rect(x + dx, y - 8 - hh, 1, hh, t.skarm[0]);
+        Q.px(x + 11, y - 12, 0x98cc5c); Q.px(x + 13, y - 12, KRAM); Q.px(x + 11, y - 10, ROD[1]); Q.px(x + 13, y - 10, f[0]); Q.rect(x + 2, y - 7, 12, 1, f[2]); Q.rect(x + 2, y - 7, 6, 1, f[1]); });
     } else {
-      // trasigt: sned konsol med svart, sprucken skärm, uppfläkt band, varningsband och rök
-      for(let i = 0; i < 14; i++){ const dy = i < 5 ? 0 : i < 10 ? 1 : 2; P.rect(x + 1 + i, y - 13 + dy, 1, 6, i === 0 ? sv[0] : i === 13 ? sv[2] : sv[1]); P.px(x + 1 + i, y - 13 + dy, sv[0]); P.px(x + 1 + i, y - 8 + dy, sv[2]); }
-      P.rect(x + 3, y - 12, 7, 4, SVART[3]); P.linje(x + 4, y - 12, x + 7, y - 9, STAL[1]); P.linje(x + 7, y - 9, x + 9, y - 10, STAL[1]); P.px(x + 6, y - 12, STAL[2]); P.px(x + 11, y - 10, PAL.rod[1]); P.px(x + 12, y - 9, PAL.rod[2]);
-      P.rect(x + 5, y + 12, 5, 4, STAL[3]); P.rect(x + 6, y + 13, 3, 1, STAL[1]); P.rect(x + 4, y + 11, 3, 1, GUMMI[0]); P.px(x + 3, y + 10, GUMMI[0]); P.rect(x + 8, y + 16, 3, 1, GUMMI[0]); P.px(x + 11, y + 17, GUMMI[0]); P.px(x + 9, y + 11, SVART[3]); P.px(x + 4, y + 16, SVART[3]);
-      for(let i = 0; i < 14; i++){ const yy = y + 19 + Math.round(i * 0.45), c = (i >> 1) % 2 ? SVART[2] : GULD[1]; P.px(x + 1 + i, yy, c); P.px(x + 1 + i, yy + 1, (i >> 1) % 2 ? SVART[3] : GULD[2]); }
-      for(const [sx, sy, c] of [[9, -2, VITT[1]], [10, -3, VITT[0]], [11, -3, VITT[1]], [10, -2, VITT[2]], [12, -5, VITT[1]], [13, -6, VITT[0]], [12, -6, VITT[2]], [11, 0, VITT[2]]]) P.px(x + sx, y + sy, c);
-      P.px(x + 6, y + 3, GULD[0]); P.px(x + 5, y + 4, ORANGE[1]); P.px(x + 7, y + 5, GULD[1]);
+      // trasigt: sned konsol med svart, sprucken skärm, uppfläkt band, varningsband, gnistor och rök
+      del(P, (Q) => { for(let i = 0; i < 14; i++){ const dy = i < 5 ? 0 : i < 10 ? 1 : 2; Q.rect(x + 1 + i, y - 14 + dy, 1, 7, i === 0 ? SVART[0] : i === 13 ? SVART[3] : SVART[1]); Q.px(x + 1 + i, y - 14 + dy, SVART[0]); Q.px(x + 1 + i, y - 8 + dy, SVART[3]); }
+        Q.rect(x + 3, y - 12, 7, 4, SVART[3]); Q.linje(x + 4, y - 12, x + 7, y - 9, STAL[1]); Q.linje(x + 7, y - 9, x + 9, y - 10, STAL[1]); Q.px(x + 6, y - 12, STAL[2]); Q.px(x + 12, y - 10, ROD[1]); Q.px(x + 12, y - 9, ROD[2]); });
+      P.rect(x + 5, y + 12, 6, 5, STAL[4]); P.rect(x + 6, y + 13, 4, 1, STAL[1]); P.rect(x + 6, y + 15, 4, 1, STAL[2]); P.px(x + 7, y + 14, ORANGE[1]); P.px(x + 8, y + 14, TURK[1]);
+      P.rect(x + 4, y + 10, 4, 2, GUMMI[0]); P.px(x + 3, y + 9, GUMMI[0]); P.rect(x + 4, y + 12, 3, 1, SVART[3]); P.rect(x + 8, y + 17, 4, 1, GUMMI[0]); P.px(x + 12, y + 18, GUMMI[0]);
+      for(let i = 0; i < 14; i++){ const yy = y + 20 + Math.round(i * 0.45), m = (i >> 1) % 2; P.px(x + 1 + i, yy, m ? SVART[2] : GULD[1]); P.px(x + 1 + i, yy + 1, m ? SVART[3] : GULD[1]); P.px(x + 1 + i, yy + 2, m ? SVART[3] : GULD[2]); }
+      for(const [cx, cy, r2] of [[10, -2, 2], [12, -6, 1]]) skiva(P, x + cx, y + cy, r2, VITT);
+      P.px(x + 6, y + 3, GULD[0]); P.px(x + 5, y + 5, ORANGE[1]); P.px(x + 7, y + 6, GULD[1]); P.px(x + 4, y + 2, GULD[1]);
     }
   },
   bank(P, x, y, w, h, t){
-    const f = t.f, d = t.dyna, st = [STAL[1], STAL[2], STAL[3]];
-    sk(P, x + 1, y + 23, 15, 5); sk(P, x, y + 6, 4, 4); sk(P, x + 12, y + 6, 4, 4);
+    const f = t.f, d = t.dyna;
+    sk(P, x + 1, y + 23, 15, 5); sk(P, x - 1, y + 7, 5, 4); sk(P, x + 12, y + 7, 5, 4);
     // ställningen bakom huvudet: krokarna sitter i y+3, där stången hamnar i toppläget
-    P.rect(x, y + 7, 4, 2, SVART[2]); P.rect(x + 12, y + 7, 4, 2, SVART[2]);
-    stolpe(P, x + 1, y - 8, 2, 16, [f[0], f[2]]); stolpe(P, x + 13, y - 8, 2, 16, [f[1], f[3]]);
-    P.rect(x + 3, y + 3, 1, 2, STAL[1]); P.px(x + 3, y + 5, STAL[3]); P.rect(x + 12, y + 3, 1, 2, STAL[1]); P.px(x + 12, y + 5, STAL[3]);
-    P.rect(x, y - 9, 4, 1, SVART[1]); P.rect(x + 12, y - 9, 4, 1, SVART[1]);
-    balk(P, x + 3, y - 4, 10, 2, [st[1], st[2]]);
-    // viktskivor på pinnarna
-    vikt(P, x - 1, y - 5, 2, 7, [SVART[0], SVART[1], SVART[3]]); vikt(P, x + 15, y - 5, 2, 7, [TURK[1], TURK[2], TURK[3]]);
-    // bänken: dyna ovanpå, gavel och ben mot kameran
-    P.rect(x + 4, y + 23, 2, 3, STAL[3]); P.rect(x + 10, y + 23, 2, 3, STAL[3]); balk(P, x + 3, y + 25, 10, 2, [f[1], f[3]]);
-    P.rect(x + 3, y - 2, 10, 22, d[1]); P.rect(x + 3, y - 2, 10, 1, d[0]); P.rect(x + 3, y - 2, 1, 22, d[0]); P.rect(x + 12, y - 1, 1, 21, d[2]);
-    P.rect(x + 3, y + 6, 10, 1, d[2]); P.rect(x + 4, y + 7, 8, 1, d[0]);
-    P.rect(x + 3, y + 20, 10, 3, d[2]); P.rect(x + 3, y + 22, 10, 1, d[3]); P.rect(x + 3, y + 20, 10, 1, f[1]);
-    if(t.n === 1){ P.rect(x + 7, y + 12, 3, 2, VITT[2]); P.px(x + 7, y + 12, VITT[1]); P.px(x + 5, y + 16, d[3]); P.px(x + 6, y + 17, d[3]); }
-    if(t.n === 3){ P.rect(x + 4, y - 1, 1, 20, GULD[1]); P.rect(x + 11, y - 1, 1, 20, GULD[2]); }
-    rost(P, t, [[x + 1, y - 2], [x + 2, y + 2], [x + 14, y - 5], [x + 13, y + 1]]); glans(P, t, [[x + 1, y - 7], [x + 1, y - 6], [x + 13, y - 7]]);
+    del(P, (Q) => { rorH(Q, x + 3, y - 4, 10, 3, [f[0], f[1], f[2]]); });
+    for(const px of [1, 13]) del(P, (Q) => { rund(Q, x + px - 1, y + 7, 4, 3, FOT); ror(Q, x + px, y - 9, 2, 17, [f[0], f[1], f[2]]); for(let i = 0; i < 4; i++) Q.px(x + px + 1, y - 7 + i * 3, f[3]); Q.rect(x + px - 1, y - 10, 4, 1, SVART[1]); });
+    P.rect(x + 3, y + 3, 1, 2, STAL[0]); P.px(x + 3, y + 5, STAL[3]); P.rect(x + 12, y + 3, 1, 2, STAL[0]); P.px(x + 12, y + 5, STAL[3]);
+    // viktskivorna på pinnarna
+    del(P, (Q) => { vikt(Q, x - 2, y - 6, 3, 9, SVART); Q.rect(x - 2, y - 3, 1, 3, STAL[1]); }); del(P, (Q) => { vikt(Q, x + 15, y - 6, 3, 9, TURK); Q.rect(x + 17, y - 3, 1, 3, STAL[1]); });
+    // bänken: ben, ram och dyna i två delar med gavel mot kameran
+    del(P, (Q) => { for(const dx of [4, 10]) ror(Q, x + dx, y + 21, 2, 6, [STAL[1], STAL[2], STAL[3]]); rorH(Q, x + 2, y + 25, 12, 2, [f[0], f[1], f[3]]); });
+    del(P, (Q) => { dyna(Q, x + 3, y - 2, 10, 9, d); dyna(Q, x + 3, y + 7, 10, 14, d); Q.rect(x + 3, y + 20, 10, 3, d[2]); Q.rect(x + 3, y + 20, 10, 1, d[1]); Q.rect(x + 3, y + 22, 10, 1, d[3]);
+      if(t.n === 1){ Q.rect(x + 7, y + 11, 4, 3, VITT[2]); Q.rect(x + 7, y + 11, 4, 1, VITT[1]); Q.px(x + 8, y + 13, VITT[3]); Q.px(x + 5, y + 16, d[3]); Q.px(x + 6, y + 17, d[3]); Q.px(x + 5, y + 3, d[3]); }
+      if(t.n === 3){ for(const dx of [4, 11]){ Q.rect(x + dx, y - 1, 1, 7, GULD[1]); Q.rect(x + dx, y + 8, 1, 12, GULD[1]); } }
+      if(t.n === 2){ Q.rect(x + 6, y + 12, 4, 1, ORANGE[2]); Q.rect(x + 5, y + 11, 1, 3, ORANGE[1]); Q.rect(x + 10, y + 11, 1, 3, ORANGE[2]); } });
+    rost(P, t, [[x + 1, y - 2], [x + 2, y + 2], [x + 14, y - 6], [x + 13, y + 1]]); glans(P, t, [[x + 1, y - 8], [x + 1, y - 7], [x + 13, y - 8], [x + 13, y - 7]]);
   },
   hantel(P, x, y, w, h, t){
-    const f = t.f, gm = [GUMMI[0], GUMMI[1], GUMMI[2]];
-    matta(P, x + 1, y + 15, w - 2, 17, gm); P.rect(x + 3, y + 17, w - 6, 1, GUMMI[2]); P.rect(x + 3, y + 29, w - 6, 1, GUMMI[0]);
-    for(let i = 0; i < 4; i++) P.px(x + 6 + i * 7, y + 22 + (i % 2) * 4, GUMMI[2]);
-    sk(P, x + 1, y + 10, 31, 5);
-    // ställ i tre plan
-    stolpe(P, x + 1, y - 12, 2, 25, [f[0], f[2]]); stolpe(P, x + 29, y - 12, 2, 25, [f[1], f[3]]);
-    P.rect(x, y + 12, 4, 2, SVART[2]); P.rect(x + 28, y + 12, 4, 2, SVART[2]);
-    const rad = [[y - 9, [TURK[1], TURK[2], TURK[3]], false], [y - 2, [ORANGE[1], ORANGE[2], ORANGE[3]], false], [y + 5, [SVART[0], SVART[1], SVART[3]], true]];
+    const f = t.f;
+    golvmatta(P, x + 1, y + 15, w - 2, 17, f);
+    sk(P, x + 1, y + 11, 31, 5);
+    // ställ i tre plan med lutande hyllor
+    for(const px of [1, 28]) del(P, (Q) => { rund(Q, x + px - 1, y + 11, 5, 3, FOT); ror(Q, x + px, y - 13, 3, 25, f); });
+    const rad = [[y - 9, TURK, false], [y - 2, ORANGE, false], [y + 5, SVART, true]];
     for(const [ry, r, stor] of rad){
-      kloss(P, x + 3, ry + 3, 26, 2, 2, [STAL[1], STAL[2], STAL[3], STAL[4]]);
-      for(let i = 0; i < 3; i++) hantelS(P, x + 4 + i * 9, ry, i === 2 && !stor ? [f[0], f[1], f[2]] : r, stor);
+      del(P, (Q) => { kloss(Q, x + 3, ry + 3, 26, 2, 2, [STAL[0], STAL[2], STAL[3]]); Q.rect(x + 4, ry + 4, 24, 1, STAL[1]); for(const dx of [8, 17]) Q.rect(x + dx + 3, ry + 6, 3, 1, f[1]); });
+      del(P, (Q) => { for(let i = 0; i < 3; i++) hantelS(Q, x + 4 + i * 9, ry, i === 2 && !stor ? f : r, stor); });
     }
-    rost(P, t, [[x + 1, y - 4], [x + 2, y + 3], [x + 30, y - 8], [x + 29, y + 6]]); glans(P, t, [[x + 1, y - 10], [x + 1, y - 9], [x + 29, y - 10]]);
+    rost(P, t, [[x + 1, y - 4], [x + 2, y + 3], [x + 30, y - 8], [x + 29, y + 6]]); glans(P, t, [[x + 1, y - 11], [x + 1, y - 10], [x + 28, y - 11], [x + 28, y - 10]]);
   },
   rodd(P, x, y, w, h, t, _, fr = 0){
     const f = t.f;
-    sk(P, x + 2, y + 12, 30, 4);
-    P.rect(x + 1, y + 12, 3, 2, SVART[2]); P.rect(x + 21, y + 13, 10, 1, SVART[2]);
-    balk(P, x + 2, y + 10, 22, 2, [STAL[1], STAL[3]]); P.rect(x + 2, y + 10, 22, 1, STAL[0]);
-    // sits (i viloläget), fotplatta, svänghjul och skärm
-    { const sx = x + 11 + [0, -2, -4, -2][fr]; P.rect(sx, y + 8, 5, 2, t.dyna[1]); P.rect(sx, y + 8, 5, 1, t.dyna[0]); }   // sitsen glider med roddaren (a6)
-    P.linje(x + 21, y + 10, x + 23, y + 5, SVART[1]); P.linje(x + 22, y + 10, x + 24, y + 5, SVART[2]); P.px(x + 22, y + 7, f[1]);
-    skiva(P, x + 27, y + 6, 5, [f[0], f[1], f[2]]); skiva(P, x + 27, y + 6, 3, [STAL[1], STAL[2], STAL[4]]); P.px(x + 27, y + 6, SVART[2]);
-    for(const [ex, ey] of fr & 1 ? [[-1, -1], [1, 1], [1, -1], [-1, 1]].map(([a, b]) => [a * 2, b * 2]) : [[-2, 0], [2, 0], [0, -2], [0, 2]]) P.px(x + 27 + ex, y + 6 + ey, STAL[4]);   // svänghjulet snurrar (a6)
-    P.rect(x + 24, y + 11, 7, 2, f[2]); P.rect(x + 24, y + 11, 7, 1, f[1]);
-    P.linje(x + 25, y + 1, x + 23, y - 4, STAL[2]); box(P, x + 20, y - 8, 6, 5, [SVART[0], SVART[1], SVART[3]]); P.rect(x + 21, y - 7, 4, 3, t.skarm[1]); P.rect(x + 21, y - 7, 4, 1, t.skarm[0]);
-    P.rect(x + 22, y + 2, 1, 3, STAL[3]); P.px(x + 23, y + 3, STAL[2]);
-    rost(P, t, [[x + 24, y + 9], [x + 30, y + 8], [x + 8, y + 11]]); glans(P, t, [[x + 24, y + 3], [x + 25, y + 2]]);
+    sk(P, x + 1, y + 12, 31, 4);
+    del(P, (Q) => { rund(Q, x, y + 11, 5, 3, FOT); rorH(Q, x + 2, y + 9, 22, 3, [STAL[0], STAL[1], STAL[2], STAL[3]]); });
+    // sitsen glider med roddaren (a6), sedan fotplattan, svänghjulet och skärmen
+    del(P, (Q) => { const sx = x + 10 + [0, -2, -4, -2][fr]; Q.rect(sx, y + 7, 7, 1, t.dyna[0]); Q.rect(sx, y + 8, 7, 1, t.dyna[1]); Q.rect(sx + 1, y + 9, 5, 1, t.dyna[3]); });
+    del(P, (Q) => { for(let i = 0; i < 3; i++) Q.linje(x + 20 + i, y + 11, x + 22 + i, y + 5, [SVART[0], SVART[1], SVART[2]][i]); Q.rect(x + 21, y + 8, 3, 1, f[1]); });
+    del(P, (Q) => { rund(Q, x + 21, y + 11, 11, 3, f); });
+    del(P, (Q) => { skiva(Q, x + 27, y + 6, 6, f); Q.ellips(x + 27, y + 6, 4, 4, SVART[2]); Q.ellips(x + 27, y + 6, 3, 3, STAL[3]); 
+      for(const [ex, ey] of fr & 1 ? [[-2, -2], [2, 2], [2, -2], [-2, 2], [-1, -1], [1, 1], [1, -1], [-1, 1]] : [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, 0], [2, 0], [0, -2], [0, 2]]) Q.px(x + 27 + ex, y + 6 + ey, STAL[1]); Q.px(x + 27, y + 6, KRAM); });   // svänghjulet snurrar (a6)
+    del(P, (Q) => { Q.linje(x + 25, y, x + 23, y - 4, STAL[1]); Q.linje(x + 26, y, x + 24, y - 4, STAL[3]); skarm(Q, x + 19, y - 9, 8, 7, t.skarm); Q.px(x + 21, y - 5, t.skarm[0]); Q.px(x + 22, y - 6, t.skarm[0]); Q.px(x + 23, y - 5, t.skarm[0]); });
+    rost(P, t, [[x + 24, y + 11], [x + 31, y + 8], [x + 8, y + 10]]); glans(P, t, [[x + 24, y + 2], [x + 23, y + 3]]);
   },
   cykel(P, x, y, w, h, t, _, fr = 0){
-    sk(P, x + 1, y + 12, 16, 4);
+    sk(P, x, y + 12, 17, 4);
     ritaCykel(P, x + 7, y + 16, t.f, t, fr);
-    rost(P, t, [[x + 4, y + 11], [x + 13, y + 7]]); glans(P, t, [[x + 9, y + 6], [x + 3, y + 11]]);
+    rost(P, t, [[x + 4, y + 9], [x + 11, y + 12]]); glans(P, t, [[x + 3, y + 8], [x + 1, y + 12], [x + 2, y + 12]]);
   },
   knaboj(P, x, y, w, h, t){
-    const f = t.f, gm = [GUMMI[0], GUMMI[1], GUMMI[2]], tr = [0xe8c08a, 0xd0a06c, 0xb08050];
-    // lyftplattform: gummi på sidorna, trä i mitten
-    matta(P, x + 1, y + 11, w - 2, 21, gm); box(P, x + 9, y + 12, 14, 19, tr); for(let i = 1; i < 4; i++) P.rect(x + 9, y + 12 + i * 5, 14, 1, tr[2]);
-    sk(P, x + 5, y + 10, 24, 4);
-    // ställningen: två stolpar med krokar i axelhöjd, toppbalk och viktförvaring
-    P.rect(x + 4, y + 11, 7, 2, SVART[2]); P.rect(x + 21, y + 11, 7, 2, SVART[2]);
-    stolpe(P, x + 6, y - 24, 3, 36, f); stolpe(P, x + 23, y - 24, 3, 36, f);
-    for(let i = 0; i < 6; i++){ P.px(x + 7, y - 18 + i * 5, f[3] || f[2]); P.px(x + 24, y - 18 + i * 5, f[3] || f[2]); }
-    balk(P, x + 6, y - 25, 20, 3, f); box(P, x + 12, y - 25, 8, 3, [VITT[0], VITT[1], VITT[2]]); P.rect(x + 14, y - 24, 4, 1, ORANGE[2]);
-    balk(P, x + 9, y - 10, 14, 2, [STAL[2], STAL[3]]);
-    P.rect(x + 4, y + 5, 2, 2, STAL[1]); P.px(x + 4, y + 7, STAL[3]); P.px(x + 5, y + 7, STAL[3]); P.rect(x + 26, y + 5, 2, 2, STAL[1]); P.px(x + 26, y + 7, STAL[3]); P.px(x + 27, y + 7, STAL[3]);
-    balk(P, x + 9, y + 9, 3, 2, [STAL[1], STAL[3]]); balk(P, x + 20, y + 9, 3, 2, [STAL[1], STAL[3]]);
-    vikt(P, x + 2, y - 16, 3, 9, [TURK[1], TURK[2], TURK[3]]); vikt(P, x + 3, y - 4, 2, 7, [SVART[0], SVART[1], SVART[3]]);
-    vikt(P, x + 27, y - 16, 3, 9, [ORANGE[1], ORANGE[2], ORANGE[3]]); vikt(P, x + 27, y - 4, 2, 7, [SVART[0], SVART[1], SVART[3]]);
-    rost(P, t, [[x + 6, y - 12], [x + 7, y - 3], [x + 25, y - 20], [x + 24, y + 4], [x + 10, y - 24]]); glans(P, t, [[x + 6, y - 22], [x + 6, y - 21], [x + 23, y - 22], [x + 8, y - 25]]);
+    const f = t.f;
+    // lyftplattform: gummi på sidorna, trä i mitten med loggan
+    golvmatta(P, x + 1, y + 11, w - 2, 21); P.rect(x + 9, y + 12, 14, 19, TRA[1]); P.rect(x + 9, y + 12, 14, 1, TRA[0]); for(let i = 0; i < 4; i++){ P.rect(x + 9, y + 16 + i * 4, 14, 1, TRA[2]); P.rect(x + 11 + (i * 5) % 8, y + 14 + i * 4, 4, 1, mix(TRA[1], TRA[0], 0.6)); } P.rect(x + 8, y + 12, 1, 19, MATTA[4]); P.rect(x + 23, y + 12, 1, 19, MATTA[0]); P.rect(x + 9, y + 30, 14, 1, TRA[3]);
+    sk(P, x + 4, y + 10, 25, 4);
+    // bakre stolpar i skugga ger djup, sedan främre stolpar, toppbalk med skylt och viktförvaring
+    del(P, (Q) => { for(const px of [10, 20]) ror(Q, x + px, y - 21, 2, 30, [f[1], f[2], f[3]]); rorH(Q, x + 9, y - 11, 14, 2, [f[1], f[2], f[3]]); });
+    for(const px of [6, 23]) del(P, (Q) => { rund(Q, x + px - 2, y + 10, 7, 3, FOT); ror(Q, x + px, y - 24, 3, 35, f); for(let i = 0; i < 8; i++) Q.px(x + px + 1, y - 19 + i * 3, f[3]); });
+    del(P, (Q) => { rorH(Q, x + 5, y - 26, 22, 4, f); rund(Q, x + 11, y - 27, 10, 6, SVART); Q.rect(x + 13, y - 24, 6, 1, KRAM); Q.rect(x + 13, y - 25, 1, 3, KRAM); Q.rect(x + 18, y - 25, 1, 3, KRAM); });
+    for(const px of [3, 26]) del(P, (Q) => { Q.rect(x + px, y + 5, 3, 2, STAL[1]); Q.rect(x + px, y + 5, 3, 1, STAL[0]); Q.rect(x + px, y + 7, 3, 1, STAL[3]); });
+    del(P, (Q) => { rorH(Q, x + 9, y + 8, 3, 2, [STAL[0], STAL[2]]); rorH(Q, x + 20, y + 8, 3, 2, [STAL[0], STAL[2]]); });
+    for(const [px, py, hh, r] of [[1, -17, 11, TURK], [2, -4, 8, SVART], [27, -17, 11, ORANGE], [27, -4, 8, SVART]]) del(P, (Q) => { vikt(Q, x + px, y + py, 4, hh, r); Q.rect(x + px, y + py + 2, 1, hh - 4, KRAM); Q.rect(x + (px < 9 ? px - 1 : px + 4), y + py + (hh >> 1) - 1, 1, 2, STAL[1]); });
+    rost(P, t, [[x + 6, y - 14], [x + 7, y - 3], [x + 25, y - 20], [x + 24, y + 4], [x + 8, y - 25]]); glans(P, t, [[x + 6, y - 22], [x + 6, y - 21], [x + 6, y - 20], [x + 23, y - 22], [x + 23, y - 21], [x + 7, y - 26], [x + 8, y - 26]]);
   },
   kabel(P, x, y, w, h, t){
-    const f = t.f, gm = [GUMMI[0], GUMMI[1], GUMMI[2]];
-    matta(P, x + 3, y + 13, w - 6, 18, gm); P.rect(x + 6, y + 28, w - 12, 1, GUMMI[0]);
+    const f = t.f;
+    golvmatta(P, x + 3, y + 13, w - 6, 18, f);
     sk(P, x + 1, y + 10, 31, 4);
-    for(const tx of [x + 1, x + 26]){
-      P.rect(tx - 1, y + 10, 7, 3, SVART[2]); P.rect(tx - 1, y + 10, 7, 1, SVART[1]);
-      P.rect(tx, y - 24, 5, 35, f[1]); P.rect(tx, y - 24, 1, 35, f[0]); P.rect(tx + 4, y - 24, 1, 35, f[2]);
-      P.rect(tx + 1, y - 22, 3, 31, SVART[3]);
-      P.rect(tx + 1, y - 22, 1, 14, STAL[2]); P.rect(tx + 3, y - 22, 1, 14, STAL[3]); P.rect(tx + 2, y - 22, 1, 13, STAL[4]);
-      for(let i = 0; i < 9; i++) P.rect(tx + 1, y - 8 + i * 2, 3, 1, i % 2 ? SVART[1] : SVART[0]);
-      P.px(tx + 2, y - 2, GULD[1]); P.px(tx + 2, y - 8, f[0]);
-    }
-    balk(P, x + 1, y - 27, 30, 3, f); box(P, x + 11, y - 27, 10, 3, [VITT[0], VITT[1], VITT[2]]); P.rect(x + 13, y - 26, 6, 1, TURK[2]);
-    P.rect(x + 9, y - 24, 2, 2, SVART[1]); P.rect(x + 21, y - 24, 2, 2, SVART[1]);
+    for(const tx of [x + 1, x + 25]) del(P, (Q) => {
+      rund(Q, tx - 1, y + 10, 8, 4, FOT);
+      Q.rect(tx, y - 24, 6, 35, f[1]); Q.rect(tx, y - 24, 1, 35, f[0]); Q.rect(tx + 5, y - 24, 1, 35, f[2]);
+      Q.rect(tx + 1, y - 22, 4, 31, SVART[3]);
+      Q.rect(tx + 1, y - 22, 1, 15, STAL[1]); Q.rect(tx + 4, y - 22, 1, 15, STAL[2]); Q.rect(tx + 2, y - 22, 1, 14, STAL[3]);
+      for(let i = 0; i < 8; i++){ Q.rect(tx + 1, y - 8 + i * 2, 4, 1, SVART[0]); Q.rect(tx + 1, y - 7 + i * 2, 4, 1, SVART[1]); Q.px(tx + 4, y - 8 + i * 2, SVART[1]); }
+      Q.rect(tx + 2, y - 2, 2, 1, GULD[1]); Q.px(tx + 5, y - 2, GULD[0]); Q.rect(tx + 1, y - 9, 4, 1, f[0]); });
+    del(P, (Q) => { rorH(Q, x + 1, y - 28, 30, 4, f); rund(Q, x + 10, y - 29, 12, 6, SVART); Q.rect(x + 13, y - 26, 6, 1, TURK[1]); Q.px(x + 13, y - 27, TURK[0]); Q.px(x + 18, y - 25, TURK[1]); });
+    del(P, (Q) => { for(const px of [9, 20]){ Q.rect(x + px, y - 24, 3, 3, SVART[1]); Q.px(x + px, y - 24, SVART[0]); } });
     // trissorna i axelhöjd (y+8): dit går figurens vajrar
-    for(const [px, s] of [[x + 6, 1], [x + 26, -1]]){ skiva(P, px, y + 8, 2, [STAL[0], STAL[2], STAL[4]]); P.px(px, y + 8, SVART[2]);
-      P.rect(px + s, y + 10, 1, 3, STAL[3]); P.rect(px + s - 1, y + 13, 3, 1, SVART[1]); P.px(px + s - 1, y + 14, f[1]); P.px(px + s + 1, y + 14, f[1]); P.px(px + s, y + 15, f[2]); }
-    rost(P, t, [[x + 1, y - 10], [x + 2, y + 2], [x + 30, y - 18], [x + 27, y + 5], [x + 5, y - 26]]); glans(P, t, [[x + 1, y - 22], [x + 1, y - 21], [x + 26, y - 22], [x + 3, y - 27]]);
+    for(const [px, s] of [[x + 6, 1], [x + 26, -1]]) del(P, (Q) => { skiva(Q, px, y + 8, 3, STAL); Q.px(px, y + 8, SVART[2]);
+      Q.rect(px + s * 2, y + 11, 1, 3, STAL[2]); Q.rect(px + s * 2 - 2, y + 14, 5, 1, SVART[1]); Q.rect(px + s * 2 - 2, y + 15, 5, 1, SVART[3]); Q.px(px + s * 2 - 2, y + 14, f[1]); Q.px(px + s * 2 + 2, y + 14, f[1]); });
+    rost(P, t, [[x + 1, y - 10], [x + 1, y + 2], [x + 30, y - 18], [x + 30, y + 5], [x + 5, y - 27]]); glans(P, t, [[x + 1, y - 22], [x + 1, y - 21], [x + 1, y - 20], [x + 25, y - 22], [x + 25, y - 21], [x + 3, y - 28], [x + 4, y - 28]]);
   },
   sack(P, x0, y, w, h, t, _, fr = 0){
-    const f = t.f, gm = [GUMMI[0], GUMMI[1], GUMMI[2]];
-    let x = x0;   // ställningen står still; säcken och nedre kedjan gungar en bildpunkt åt sidorna (a6)
-    const s = t.n >= 3 ? [0x6a5c60, 0x4a3e44, 0x34282e, 0x241a20] : t.n === 2 ? PAL.rod : [0xc89468, 0xa87448, 0x865634, 0x603c24];
-    matta(P, x + 1, y + 3, w - 2, 12, gm);
-    sk(P, x + 16, y + 11, 16, 4);
+    const f = t.f, s = t.n >= 3 ? [0x8c74ac, 0x5e4884, 0x43325e, 0x2a1e40] : t.n === 2 ? ROD : [0xd4a47c, 0xb07e56, 0x8a5c3e, 0x5e3c2c];
+    golvmatta(P, x0 + 1, y + 3, w - 2, 12, f);
+    sk(P, x0 + 16, y + 11, 16, 4);
     // ställning: tung fot, stolpe till höger och arm ut över säcken
-    kloss(P, x + 17, y + 9, 14, 2, 3, SVART); stolpe(P, x + 27, y - 28, 3, 38, f);
-    balk(P, x + 19, y - 29, 11, 3, f); P.linje(x + 26, y - 22, x + 23, y - 26, f[2]); P.linje(x + 26, y - 21, x + 22, y - 26, f[1]);
-    const sw = [0, 1, 0, -1][fr];
-    P.rect(x + 22, y - 26, 1, 2, STAL[2]); P.rect(x + 22, y - 24, 1, 2, STAL[3]); P.rect(x + 22 + sw, y - 22, 1, 2, STAL[1]);
-    x = x0 + sw;
-    // säcken
-    P.rect(x + 18, y - 19, 9, 24, s[1]); P.rect(x + 19, y - 20, 7, 1, s[1]); P.rect(x + 19, y + 5, 7, 1, s[2]);
-    P.rect(x + 18, y - 19, 2, 24, s[0]); P.rect(x + 19, y - 20, 2, 1, s[0]); P.rect(x + 25, y - 19, 2, 24, s[2]); P.rect(x + 26, y - 18, 1, 22, s[3]);
-    P.rect(x + 18, y - 15, 9, 2, s[3]); P.rect(x + 18, y - 15, 2, 1, s[2]); P.rect(x + 18, y, 9, 2, s[3]); P.rect(x + 18, y, 2, 1, s[2]);
-    P.rect(x + 21, y - 21, 3, 1, STAL[3]);
-    if(t.n === 1){ P.rect(x + 20, y - 9, 5, 2, VITT[2]); P.rect(x + 20, y - 9, 4, 1, VITT[1]); P.px(x + 23, y - 5, s[3]); P.px(x + 22, y - 4, s[3]); }
-    else { P.rect(x + 20, y - 10, 5, 5, t.n === 3 ? GULD[1] : KRAM); P.rect(x + 21, y - 9, 3, 3, t.n === 3 ? GULD[2] : PAL.rod[2]); P.px(x + 20, y - 10, t.n === 3 ? GULD[0] : KRAM); }
-    if(t.n === 3){ P.rect(x + 18, y - 15, 9, 1, GULD[1]); P.rect(x + 18, y, 9, 1, GULD[1]); }
-    x = x0;
-    rost(P, t, [[x + 27, y - 12], [x + 28, y - 2], [x + 22, y - 28]]); glans(P, t, [[x + 27, y - 26], [x + 27, y - 25], [x + 20, y - 29]]);
+    del(P, (Q) => { kloss(Q, x0 + 17, y + 8, 14, 3, 3, SVART); Q.rect(x0 + 19, y + 9, 5, 1, f[1]); });
+    del(P, (Q) => { ror(Q, x0 + 27, y - 28, 4, 37, f); });
+    del(P, (Q) => { rorH(Q, x0 + 19, y - 30, 12, 4, f); for(let i = 0; i < 3; i++) Q.linje(x0 + 27, y - 22 + i, x0 + 23, y - 26 + i, f[i]); });
+    // säcken och nedre kedjan gungar en bildpunkt åt sidorna (a6), ställningen står still
+    const sw = [0, 1, 0, -1][fr], x = x0 + sw;
+    P.rect(x0 + 22, y - 26, 1, 2, STAL[0]); P.rect(x0 + 22, y - 24, 1, 2, STAL[3]); P.rect(x0 + 22 + sw, y - 22, 1, 2, STAL[1]);
+    del(P, (Q) => {
+      Q.rect(x + 17, y - 19, 10, 24, s[1]); Q.rect(x + 18, y - 20, 8, 1, s[0]); Q.rect(x + 18, y + 5, 8, 1, s[3]);
+      Q.rect(x + 17, y - 19, 1, 24, s[1]); Q.rect(x + 18, y - 19, 2, 24, s[0]); Q.rect(x + 24, y - 19, 2, 24, s[2]); Q.rect(x + 26, y - 19, 1, 24, s[3]);
+      for(const yy of [-15, 0]){ Q.rect(x + 17, y + yy, 10, 2, t.n === 3 ? GULD[1] : s[3]); Q.rect(x + 18, y + yy, 2, 2, t.n === 3 ? GULD[0] : s[2]); if(t.n === 3) Q.rect(x + 24, y + yy, 3, 2, GULD[2]); }
+      Q.rect(x + 20, y - 22, 4, 2, STAL[2]); Q.rect(x + 20, y - 22, 4, 1, STAL[0]);
+      if(t.n === 1){ Q.rect(x + 19, y - 10, 6, 3, VITT[2]); Q.rect(x + 19, y - 10, 6, 1, VITT[0]); Q.rect(x + 21, y - 10, 1, 3, VITT[3]); Q.px(x + 23, y - 5, s[3]); Q.px(x + 22, y - 4, s[3]); Q.px(x + 23, y - 4, s[2]); }
+      else { const c = t.n === 3 ? GULD : VITT; skiva(Q, x + 21, y - 7, 3, c); Q.rect(x + 20, y - 7, 3, 1, ROD[2]); Q.px(x + 20, y - 8, ROD[1]); Q.px(x + 22, y - 6, ROD[2]); } });
+    rost(P, t, [[x0 + 28, y - 12], [x0 + 28, y - 2], [x0 + 21, y - 29]]); glans(P, t, [[x0 + 28, y - 25], [x0 + 28, y - 24], [x0 + 28, y - 23], [x0 + 20, y - 30], [x0 + 21, y - 30]]);
   },
   pullup(P, x, y, w, h, t){
-    const f = t.f, gm = [GUMMI[0], GUMMI[1], GUMMI[2]];
-    matta(P, x + 5, y + 5, 22, 10, gm);
-    sk(P, x + 1, y + 11, 31, 4);
-    for(const px of [x + 2, x + 27]){ P.rect(px - 2, y + 11, 7, 3, SVART[2]); P.rect(px - 2, y + 11, 7, 1, SVART[1]); stolpe(P, px, y - 11, 3, 23, f); P.px(px + 1, y - 4, f[3] || f[2]); P.px(px + 1, y + 3, f[3] || f[2]); }
+    const f = t.f;
+    golvmatta(P, x + 5, y + 5, 22, 10, f);
+    sk(P, x, y + 11, 32, 4);
+    for(const px of [x + 2, x + 27]) del(P, (Q) => { rund(Q, px - 2, y + 11, 7, 3, FOT); ror(Q, px, y - 12, 3, 24, f); for(let i = 0; i < 4; i++) Q.px(px + 1, y - 5 + i * 4, f[3]); Q.rect(px - 1, y - 13, 5, 1, SVART[0]); Q.rect(px - 1, y - 12, 5, 1, SVART[2]); });
     // stången sitter 25 bildpunkter över medlemmens fotpunkt (y+17)
-    balk(P, x + 2, y - 9, 28, 2, [STAL[0], STAL[2]]); P.rect(x + 9, y - 9, 3, 2, SVART[1]); P.rect(x + 20, y - 9, 3, 2, SVART[1]); P.rect(x + 9, y - 9, 3, 1, SVART[0]); P.rect(x + 20, y - 9, 3, 1, SVART[0]);
-    P.linje(x + 5, y - 4, x + 8, y - 7, f[2]); P.linje(x + 26, y - 4, x + 23, y - 7, f[2]);
-    P.rect(x + 1, y - 12, 5, 1, SVART[1]); P.rect(x + 26, y - 12, 5, 1, SVART[1]);
-    // kritskål
-    box(P, x + 22, y + 9, 4, 4, [VITT[0], VITT[1], VITT[3]]); P.rect(x + 23, y + 9, 2, 1, KRAM);
-    rost(P, t, [[x + 2, y - 2], [x + 3, y + 6], [x + 28, y - 8], [x + 29, y + 1]]); glans(P, t, [[x + 2, y - 9], [x + 2, y - 8], [x + 27, y - 9]]);
+    del(P, (Q) => { rorH(Q, x + 3, y - 9, 26, 2, [STAL[0], STAL[2]]); for(const gx of [8, 20]){ Q.rect(x + gx, y - 9, 4, 1, SVART[0]); Q.rect(x + gx, y - 8, 4, 1, SVART[2]); } });
+    del(P, (Q) => { Q.linje(x + 5, y - 3, x + 8, y - 6, f[1]); Q.linje(x + 5, y - 2, x + 9, y - 6, f[2]); Q.linje(x + 26, y - 3, x + 23, y - 6, f[1]); Q.linje(x + 26, y - 2, x + 22, y - 6, f[2]); });
+    del(P, (Q) => { rund(Q, x + 21, y + 8, 6, 5, [VITT[0], VITT[1], VITT[3]]); Q.rect(x + 22, y + 8, 4, 2, KRAM); Q.px(x + 23, y + 7, KRAM); });   // kritskålen
+    rost(P, t, [[x + 2, y - 2], [x + 3, y + 6], [x + 28, y - 6], [x + 29, y + 1]]); glans(P, t, [[x + 2, y - 10], [x + 2, y - 9], [x + 27, y - 10], [x + 27, y - 9]]);
   },
   rigg(P, x, y, w, h, t){
-    const f = t.f, gm = [GUMMI[0], GUMMI[1], GUMMI[2]];
-    matta(P, x + 1, y + 8, w - 2, 23, gm); for(let i = 1; i < 3; i++) P.rect(x + i * 16, y + 9, 1, 21, GUMMI[2]);
-    sk(P, x + 1, y + 11, 47, 4);
-    for(const px of [x + 1, x + 23, x + 44]){ P.rect(px - 1, y + 11, 5, 3, SVART[2]); P.rect(px - 1, y + 11, 5, 1, SVART[1]); stolpe(P, px, y - 14, 3, 26, f); P.px(px + 1, y - 6, f[3] || f[2]); P.px(px + 1, y + 2, f[3] || f[2]); }
-    balk(P, x + 1, y - 15, 46, 3, f); box(P, x + 9, y - 15, 9, 3, [VITT[0], VITT[1], VITT[2]]); P.rect(x + 11, y - 14, 5, 1, ORANGE[2]);
+    const f = t.f;
+    golvmatta(P, x + 1, y + 8, w - 2, 23, f); for(let i = 1; i < 3; i++){ P.rect(x + i * 16, y + 9, 1, 21, MATTA[3]); P.rect(x + i * 16 + 1, y + 9, 1, 21, MATTA[0]); }
+    sk(P, x, y + 11, 49, 4);
+    for(const px of [x + 1, x + 23, x + 44]) del(P, (Q) => { rund(Q, px - 2, y + 11, 7, 3, FOT); ror(Q, px, y - 15, 3, 27, f); for(let i = 0; i < 7; i++) Q.px(px + 1, y - 10 + i * 3, f[3]); });
+    del(P, (Q) => { rorH(Q, x + 1, y - 16, 46, 4, f); rund(Q, x + 7, y - 17, 13, 6, SVART); Q.rect(x + 10, y - 14, 7, 1, ORANGE[1]); Q.rect(x + 10, y - 15, 1, 3, ORANGE[1]); Q.rect(x + 16, y - 15, 1, 3, ORANGE[1]); });
     // pull-up-stången i vänstra facket, 25 över fotpunkten (y+17)
-    balk(P, x + 4, y - 9, 19, 2, [STAL[0], STAL[2]]); P.rect(x + 6, y - 9, 3, 2, SVART[1]); P.rect(x + 18, y - 9, 3, 2, SVART[1]); P.rect(x + 6, y - 9, 3, 1, SVART[0]); P.rect(x + 18, y - 9, 3, 1, SVART[0]);
-    // ringar och dipsräcken i högra facket
-    for(const rx of [x + 30, x + 37]){ P.rect(rx, y - 12, 1, 11, VITT[2]); P.rect(rx, y - 12, 1, 4, VITT[1]); P.rect(rx - 1, y - 3, 4, 1, TRA[0]); P.rect(rx - 1, y + 2, 4, 1, TRA[3]); P.rect(rx - 2, y - 2, 1, 4, TRA[0]); P.rect(rx + 3, y - 2, 1, 4, TRA[3]); }
-    balk(P, x + 39, y + 4, 5, 2, [STAL[1], STAL[3]]); balk(P, x + 26, y + 4, 4, 2, [STAL[1], STAL[3]]);
-    // kettlebell och låda längst fram till vänster
-    kloss(P, x + 3, y + 21, 9, 3, 5, [TRA[0], TRA[1], TRA[2], TRA[3]]); P.rect(x + 5, y + 25, 5, 2, TRA[3]); P.px(x + 5, y + 25, TRA[2]);
-    skiva(P, x + 16, y + 27, 3, [SVART[0], SVART[1], SVART[3]]); P.rect(x + 15, y + 22, 3, 1, SVART[1]); P.px(x + 14, y + 23, SVART[1]); P.px(x + 18, y + 23, SVART[2]); P.rect(x + 15, y + 27, 3, 1, f[1]);
-    rost(P, t, [[x + 1, y - 3], [x + 2, y + 5], [x + 24, y - 10], [x + 45, y - 1], [x + 30, y - 14]]); glans(P, t, [[x + 1, y - 12], [x + 1, y - 11], [x + 23, y - 12], [x + 44, y - 12], [x + 3, y - 15]]);
+    del(P, (Q) => { rorH(Q, x + 4, y - 9, 19, 2, [STAL[0], STAL[2]]); for(const gx of [6, 17]){ Q.rect(x + gx, y - 9, 4, 1, SVART[0]); Q.rect(x + gx, y - 8, 4, 1, SVART[2]); } });
+    // ringar i band och dipsräcken i högra facket
+    for(const rx of [x + 30, x + 38]) del(P, (Q) => { Q.rect(rx, y - 12, 1, 10, ORANGE[1]); Q.rect(rx + 1, y - 12, 1, 10, ORANGE[3]); for(const [dx, dy, c] of [[-1, -2, 0], [0, -2, 0], [1, -2, 1], [2, -2, 1], [-2, -1, 0], [-2, 0, 0], [-2, 1, 1], [3, -1, 1], [3, 0, 2], [3, 1, 2], [-1, 2, 2], [0, 2, 2], [1, 2, 2], [2, 2, 3]]) Q.px(rx + dx, y + dy, TRA[c]); });
+    del(P, (Q) => { rorH(Q, x + 38, y + 5, 6, 2, [STAL[0], STAL[2]]); rorH(Q, x + 26, y + 5, 5, 2, [STAL[0], STAL[2]]); });
+    // hopplådan och en kettlebell längst fram till vänster
+    del(P, (Q) => { kloss(Q, x + 3, y + 20, 11, 4, 6, TRA); Q.rect(x + 6, y + 26, 5, 2, TRA[3]); Q.rect(x + 6, y + 26, 5, 1, TRA[4]); }); kettle(P, x + 19, y + 28, SVART);
+    rost(P, t, [[x + 1, y - 3], [x + 2, y + 5], [x + 24, y - 10], [x + 45, y - 1], [x + 30, y - 15]]); glans(P, t, [[x + 1, y - 13], [x + 1, y - 12], [x + 23, y - 12], [x + 44, y - 12], [x + 3, y - 16], [x + 4, y - 16]]);
   },
   yoga(P, x, y, w, h, t){
     const g = [0xfaeac4, 0xf0d8a6, 0xdcbc86, 0xbc9a66], pp = PAL.papper;
