@@ -1,37 +1,70 @@
-# Överlämning – Fitness Tycoon: Idle Gym (21 dec 2026)
+# Överlämning – Fitness Tycoon: Idle Gym (22 dec 2026)
 
 ## Läget
-- **1.0 (bygge 2) inskickad till App Review 21 dec**, reviewSubmission `f470c73d…`, släpps efter godkännande (AFTER_APPROVAL).
-  Alla 7 köp ligger som inAppPurchaseVersion i samma inskick. 174 länder utan Kina, gratis.
+- **1.0 (bygge 2) ligger hos App Review sedan 21 dec**, reviewSubmission `f470c73d…`, AFTER_APPROVAL. Alla 7 köp i samma inskick.
+  174 länder utan Kina, gratis. Rör inte inskicket medan det ligger hos Apple.
 - TestFlight: bygge 2 IN_BETA_TESTING, Carl INSTALLED.
-- Inskickskoll 0 fel/0 varningar. Likhetskoll: högst 14 % (Hotel, Hospital).
-- Konceptfilen `D:/GamesProjects/studio/fabrik/koncept/k-202612211546-1.json`: fas `inskickad`.
-- 1.0-rapporten är beställd i tornet (21 dec 20:20) och görs i `D:\GamesProjects\kontrolltorn\app\rapporter\fitness-tycoon-idle-gym\`.
+- Inget arbete pågår, ingen loop, inget köjobb och ingen bakgrundsprocess i den här sessionen.
+- **Rapportens förslag: 40/41 byggda och committade på master** (framsteg.mjs). Inget är pushat eller släppt.
+  Det enda kvar är p6 (PPO-test), satt som `--vantar` eftersom det kräver att 1.0 är READY_FOR_SALE.
+  Commits och val per förslag: en rad per id i `BESLUT.md`. Senaste spelcommit `c7e7152` (s8).
+- Servern (gym.8bitcat.io): skrivfixen ff3930c är deployad (version e11dd34a) och svarar igen 22 dec.
+  Gym skrev 0 rader 22 dec 00–04 UTC. Kontot ligger på cirka 25–35k rader per dygn, så Workers Paid behövs inte nu
+  (App Store-läget 22 dec). Ingen serverändring väntar på deploy.
 
-## Nästa steg
-1. Vänta på Apples beslut (tornet meddelar). Vid avslag: läs skälet, rätta, nytt bygge via BYGGKO, `asc-app.mjs bygge` + `skicka`.
-2. Det rapporten hittar byggs i 1.0.1 eller som självuppdatering.
-3. Valfritt: 6,5-tumsbilder saknas (Apple skalar ner 6,9-tum, inget krav).
+## Nästa steg (när tornet väcker mig)
+1. **När 1.0 är READY_FOR_SALE:**
+   - Släpp allt som självuppdatering: `node tools/slapp.mjs 1.0.1 "<titel>"`, sedan pusha med `bash tools/push.sh`.
+     Det skapar paketet, version.json och taggen.
+   - Kolla först: `node spel/testa.cjs --snabb --lang sv` och `--lang de` ska sluta «inga fel»,
+     och `node tools/i18n-koll.mjs` ska ge 0 fel.
+   - Skicka en klart-notis (`D:/GamesProjects/kontrolltorn/app/tools/klart.mjs`) per del som gått ut.
+   - Släppet tar också med klientfixen (högst ett /reg + /dag per 10 min, cirka 8 skrivningar per speltimme i stället för 720).
+2. **p6:** PPO-test av produktsidan via ASC-API:t, när 1.0 är READY_FOR_SALE. Sedan `framsteg.mjs … --klar p6`.
+3. **Vid avslag från Apple:** läs skälet, rätta, bygg nytt via BYGGKO (`jobb.mjs ny --ko bygg …`), sedan `asc-app.mjs bygge` + `skicka`.
+   Observera att master nu innehåller alla 40 förslag. Ska bara skälet rättas: gör det från taggen/commiten för 1.0
+   (bygge 2) och lägg förslagen i nästa version.
+4. **TestFlight-kontroll av s8:** att «Dela» på före/efter-bilden delar PNG-filen på en riktig iPhone (Web Share med filer).
+   Fungerar det inte delas bara text och länk.
+
+## Öppna frågor till Carl
+- **Betygsmålen fastnar:** straffet för missnöjda medlemmar ligger nästan alltid på max, så betyget stannar runt 4,0–4,1.
+  Det tidiga målet «Nå betyget 4 stjärnor» kan fastna i flera dagar. Förslag: låt straffet klinga av snabbare.
+  Det är ett balansbeslut som inte är byggt.
+
+## Bevis
+- Skärmbilder från testerna: `spel/bilder/` (git-ignorerad, skapas av testa.cjs). Där finns bland annat
+  `sv-62-nya-maskiner.png` (s1) och `sv-fore-efter-delad.png` (s8).
+- Balanssimuleringen före/efter per förslag står i `BESLUT.md`.
+- Rapporten: https://kingensdator.taildec823.ts.net/rapport/fitness-tycoon-idle-gym/
+- Mätningen av serverskrivningar: `node tools/cf-rader.mjs <datum>`.
 
 ## Verktyg i repot
-- Spelet: `spel/` (index.html, js/spel.js, data.js, grafik.js, plattform.js, i18n/ med 13 språk + en/sv i koden).
-- Test: `node spel/testa.cjs --snabb --lang sv` (guiden i 6 steg, alla skärmar, skärmbilder i `spel/bilder/`).
-- Balans: `node tools/sim.cjs <dagar> <pass> <minuter>`. Texter: `node tools/texter.mjs` + `node tools/i18n-koll.mjs`.
-- Butiksbilder: `node tools/storebilder.cjs alla` (och `iap`). ASC: `node asc/asc-app.mjs grund|info|version|bilder [--om]|granskning|pris|bygge|skicka`, köp: `node asc/asc-iap.mjs allt`.
-- Bygge: `jobb.mjs ny --ko bygg …` och `MSYS_NO_PATHCONV=1 jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/fitness-tycoon-idle-gym/ios-linux/bygg.sh gym <version>`
-  (utan MSYS_NO_PATHCONV gör Git Bash om /mnt-sökvägen).
-- Den delade ASC-nyckeln slår i Apples timgräns (429) när flera sessioner kör samtidigt. asc-app.mjs väntar nu 120 s × 30.
+- Spelet: `spel/` (index.html, js/spel.js, data.js, grafik.js, plattform.js, vanner.js, i18n/ med 13 språk).
+- Test: `node spel/testa.cjs --snabb --lang sv|de` (stubbar servern; `--server-nere` låter varje anrop misslyckas).
+- Balans: `node tools/sim.cjs <dagar> <pass> <minuter>` (`SIM_DETALJ=1` ger detaljer per dag).
+- Texter: `node tools/texter.mjs` + `node tools/i18n-koll.mjs`.
+- Butiksbilder: `node tools/storebilder.cjs alla` (och `iap`).
+- ASC: `node asc/asc-app.mjs grund|info|version|bilder [--om]|granskning|pris|bygge|skicka`. Köp: `node asc/asc-iap.mjs allt`.
+- Bygge: `jobb.mjs ny --ko bygg …`, sedan
+  `MSYS_NO_PATHCONV=1 jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/fitness-tycoon-idle-gym/ios-linux/bygg.sh gym <version>`.
+- Självuppdatering: `tools/slapp.mjs` + `app/paket.mjs`. Spelet läser `https://8bitcat.github.io/fitness-tycoon-idle-gym/version.json`.
+- Den delade ASC-nyckeln slår i Apples timgräns (429) när flera sessioner kör samtidigt. asc-app.mjs väntar 120 s × 30.
 
 ## GitHub
-- Publikt repo 8bitcat/fitness-tycoon-idle-gym, Pages på master. Support- och integritetssidorna ligger i spel/. Pusha med 8bitcat-token (`GH_TOKEN=$(gh auth token -u 8bitcat)`), byt inte aktivt gh-konto.
+- Publikt repo 8bitcat/fitness-tycoon-idle-gym, Pages på master. Support- och integritetssidorna ligger i spel/.
+- Pusha med `bash tools/push.sh` eller `GH_TOKEN=$(gh auth token -u 8bitcat)`. Byt inte aktivt gh-konto.
+- **Pusha inte master innan 1.0 är READY_FOR_SALE.** Pages serverar master, och självuppdateringen följer version.json.
 
-## Servern och Cloudflare-gränsen (22 dec)
-- Hela 8bitcat-kontot har 100 000 skrivna Durable Object-rader per dygn (gratisnivån). 21 dec skrev gym 54 645 av 102 638 och alla spelservrar gav 500 (1101).
-- Serverfixen (ff3930c, version e11dd34a) skriver bara vid ändring. Rollback: `cd server && npx wrangler rollback 16f32473-a343-4036-bebd-d1af3e6263ff` (tagg `server-fore-skrivfix`).
-- Klientfixen (högst ett /dag per 10 min) går ut som självuppdatering först när 1.0 är READY_FOR_SALE.
-- **Provkörningar med snabbspolad klocka får aldrig gå mot gym.8bitcat.io**, bara mot en stub i Playwright (page.route) eller `wrangler dev --local` på en egen port (8967; 8787/8799/8841 används av andra sessioner).
-- Mät skrivna rader per dygn: `node tools/cf-rader.mjs 2026-12-22` (Cloudflare GraphQL, token ur wrangler-inloggningen; kör `npx wrangler whoami` i server/ först om den har gått ut).
+## Servern och Cloudflare-gränsen
+- Hela 8bitcat-kontot har 100 000 skrivna Durable Object-rader per dygn (gratisnivån).
+  21 dec skrev gym 54 645 av 102 638, och alla spelservrar gav 500 (1101).
+- Serverfixen (ff3930c, version e11dd34a) skriver bara vid ändring. GET /vanner skriver ingenting.
+- Rollback: `cd server && npx wrangler rollback 16f32473-a343-4036-bebd-d1af3e6263ff` (tagg `server-fore-skrivfix`).
+- **Provkörningar med snabbspolad klocka får aldrig gå mot gym.8bitcat.io.** Använd stubben i Playwright
+  (`tools/serverstub.cjs`) eller `wrangler dev --local --port 8967` (8787/8799/8841 används av andra sessioner).
+- Mät skrivna rader per dygn med `node tools/cf-rader.mjs 2026-12-22`. Kör `npx wrangler whoami` i server/ först om token har gått ut.
+- s6 (lyfttävlingen) använder fältet `tips` i /dag, som den deployade servern redan sparar. Inget att deploya.
 
 ## Kvar att städa
 - En kommentar i `ios-linux/asc-xtool.mjs:74` nämner fortfarande Museum Tycoon (påverkar inget).
-- Spelets butikstext för VIP säger «free personal trainer» (bara i spelet, inte metadata).
