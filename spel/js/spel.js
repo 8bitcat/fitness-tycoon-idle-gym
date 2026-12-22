@@ -903,6 +903,7 @@ function oppna(typ, data = {}){
     else { const m = malNr(S.mal); if(S.guide.klar && m.typ === 'har' && SAKER[m.id] && !malKlart(m) && SAKER[m.id].niva <= niva()) R.flik = SAKER[m.id].kat; } }   // fliken där målets sak finns
   if(typ === 'butik') PL.butik(data.plats || 'okand');   // p2: en gång per väg in, med platsen
   if(typ === 'mal' && !S.guide.klar && S.guide.steg === 5) guideKlar(true);
+  if(typ === 'kompisar') kompisAnslut();
 }
 function stang(){ R.modal = null; ljud('klick'); }
 function modalRam(titel, o = {}){
@@ -1275,13 +1276,19 @@ const MODAL = {
     const kod = PL.vanner.kod();
     lapp(r.x, y, r.w, 70, { nal: '#7a4ca8' });
     txt(L(['My code', 'Min kod']), r.x + 14, y + 20, { size: 13 });
-    txt(kod ? kod.replace(/(\d{3})(\d{3})/, '$1 $2') : '…', r.x + 14, y + 46, { size: 22, bold: 1, farg: '#52307c' });
+    // utan kod: «Ansluter…» medan försöket pågår (högst några sekunder), sedan en rad om att servern inte svarar, aldrig ett evigt «…»
+    if(kod) txt(kod.replace(/(\d{3})(\d{3})/, '$1 $2'), r.x + 14, y + 46, { size: 22, bold: 1, farg: '#52307c' });
+    else if(R.vAnsluter) txt(L(['Connecting…', 'Ansluter…']), r.x + 14, y + 46, { size: 15, bold: 1, farg: '#52307c', max: r.w - 156 });
+    else stycke(L(['Not connected – try again later', 'Inte ansluten – försök igen senare']), r.x + 14, y + 38, r.w - 156, { size: 12, lh: 14, farg: '#a02c28' });
     knapp('bjudIn', r.x + r.w - 128, y + 14, 118, 42, L(['Invite', 'Bjud in']), () => PL.dela(), { farg: 'lila', size: 14 });
     y += 84;
     knapp('laggTill', r.x, y, r.w, 44, L(['Add a friend\'s code', 'Lägg till en kompis kod']), async () => {
       const k = window.prompt(L(['Enter your friend\'s six-digit code', 'Skriv kompisens sexsiffriga kod']) || '');
       const kk = PL.vanner.kodUrLank(k || ''); if(!kk) return;
-      const res = await PL.vanner.laggTill(kk); toast(res?.ok ? L(['Friend added!', 'Kompisen är tillagd!']) : L(['Could not add the code.', 'Koden gick inte att lägga till.'])); R.vlista = null; hamtaVanner(); }, { farg: 'gron', size: 14 });
+      toast(L(['Connecting…', 'Ansluter…']));
+      const res = await PL.vanner.laggTill(kk);
+      toast(res?.ok ? L(['Friend added!', 'Kompisen är tillagd!']) : res?.fel === 'nat' ? L(['Not connected – try again later', 'Inte ansluten – försök igen senare']) : res?.fel === 'egen' ? L(['That is your own code.', 'Det är din egen kod.']) : L(['Could not add the code.', 'Koden gick inte att lägga till.']));
+      R.vlista = null; hamtaVanner(); }, { farg: 'gron', size: 14 });
     y += 56;
     txt(L(['City\'s strongest – today', 'Stadens starkaste – i dag']), r.x + 4, y + 8, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
     y += 22;
@@ -1760,6 +1767,12 @@ function offlineRuta(borta){
   if(m > 0) R.modal = { typ: 'offline', mynt: m, tak: borta > tak, guld };
 }
 async function hamtaVanner(){ try { R.vlista = await PL.vanner.lista(); } catch { /* utan nät */ } }
+// kompisrutan utan kod (servern svarade inte vid start): ett nytt försök varje gång rutan öppnas
+function kompisAnslut(){
+  if(PL.vanner.kod() || R.vAnsluter) return;
+  R.vAnsluter = true;
+  PL.vanner.reg().then((r) => { if(r) hamtaVanner(); }).catch(() => {}).finally(() => { R.vAnsluter = false; });
+}
 
 // testkrokar (Playwright): tryckytor, läget och snabbspolning
 window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), S: () => S, R: () => R, T: R,

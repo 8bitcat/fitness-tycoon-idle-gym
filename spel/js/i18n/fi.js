@@ -324,5 +324,8 @@ export default {
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Arvosana {0}: sisustus, siivooja ja kuiva lattia nostavat sitä. Lätäköt ja pettyneinä lähtevät jäsenet laskevat sitä. Parempi arvosana tuo lisää jäseniä.",
   "check-ins": "sisäänkirjausta",
   "Closed": "Suljettu",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Kaikki: Kultakortti, 500 timanttia, kaksi kultaista käsipainoa ja henkilökohtainen valmentaja mukana."
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Kaikki: Kultakortti, 500 timanttia, kaksi kultaista käsipainoa ja henkilökohtainen valmentaja mukana.",
+  "Connecting…": "Yhdistetään…",
+  "Not connected – try again later": "Ei yhteyttä – yritä myöhemmin",
+  "That is your own code.": "Se on oma koodisi."
 };

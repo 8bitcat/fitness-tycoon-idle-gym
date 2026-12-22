@@ -324,5 +324,8 @@ export default {
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Beoordeling {0}: decor, een schoonmaker en een droge vloer verhogen hem. Plassen en leden die teleurgesteld vertrekken verlagen hem. Een hogere beoordeling brengt meer leden.",
   "check-ins": "check-ins",
   "Closed": "Gesloten",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Alles: de Gouden pas, 500 diamanten, twee gouden dumbbells en een personal trainer inbegrepen."
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Alles: de Gouden pas, 500 diamanten, twee gouden dumbbells en een personal trainer inbegrepen.",
+  "Connecting…": "Verbinden…",
+  "Not connected – try again later": "Geen verbinding – probeer het later",
+  "That is your own code.": "Dat is je eigen code."
 };

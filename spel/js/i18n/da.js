@@ -324,5 +324,8 @@ export default {
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Bedømmelse {0}: dekor, en rengører og et tørt gulv hæver den. Pytter og medlemmer, der går skuffede, sænker den. Højere bedømmelse giver flere medlemmer.",
   "check-ins": "check-ins",
   "Closed": "Lukket",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Alt: Guldkortet, 500 diamanter, to guldhåndvægte og en personlig træner inkluderet."
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Alt: Guldkortet, 500 diamanter, to guldhåndvægte og en personlig træner inkluderet.",
+  "Connecting…": "Forbinder…",
+  "Not connected – try again later": "Ikke forbundet – prøv igen senere",
+  "That is your own code.": "Det er din egen kode."
 };

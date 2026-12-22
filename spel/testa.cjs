@@ -311,10 +311,28 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     for(const n of ['turbo', 'myntpase', 'offline_x2', 'gava_hamtad']) if(!namn.includes(n)) fel.push('ingen händelse ' + n);
     if(!e.some(x => x.n === 'butik_oppnad' && x.plats === 'dia_brist_offline_x2')) fel.push('för lite diamanter öppnade butiken utan plats'); }
 
+  // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
+  { if((await S()).modal) await stang();
+    const reg0 = stub.per('/reg');
+    await p.evaluate(() => window.SPEL.oppna('kompisar')); await p.waitForTimeout(NERE ? 600 : 300);
+    const forsok = stub.per('/reg') - reg0;
+    await p.waitForFunction(() => !window.SPEL.R().vAnsluter, null, { timeout: 15000 }).catch(() => fel.push('kompisrutan står kvar på «Ansluter…»'));
+    await p.waitForTimeout(200); await bild('kompisar' + (NERE ? '-nere' : ''));
+    const kod = await p.evaluate(() => localStorage.getItem('fitnesstycoon.kod'));
+    console.log(`kompisrutan: kod ${kod}, ${forsok} nytt /reg när rutan öppnades`);
+    if(NERE && (kod || forsok !== 1)) fel.push(`kompisrutan utan server: kod ${kod}, ${forsok} försök (ska vara ett)`);
+    if(!NERE && !kod) fel.push('ingen kompiskod fast servern svarar');
+    p.once('dialog', (d) => d.accept('654 321')); await tryck(/^laggTill$/, 0);
+    await p.waitForFunction(() => window.SPEL.R().toast && !/…/.test(window.SPEL.R().toast.text), null, { timeout: 15000 }).catch(() => {});
+    const t = await p.evaluate(() => window.SPEL.R().toast && window.SPEL.R().toast.text); await bild('kompisar-lagg-till' + (NERE ? '-nere' : ''));
+    console.log('lägg till en kompis:', t);
+    if(NERE && !/ansluten|connected/i.test(t || '')) fel.push('lägg till utan server säger inte att den inte är ansluten: ' + t);
+    await stang(); }
+
   // anropen till vänservern: /reg en gång per session, /dag högst var 10:e minut (testet tar några minuter)
   { const min = (Date.now() - T0) / 60e3;
     console.log(`vänservern (stubbe${NERE ? ', nere' : ''}): ${stub.anrop.length} anrop på ${min.toFixed(1)} min (/reg ${stub.per('/reg')}, /dag ${stub.per('/dag')}, /vanner ${stub.per('/vanner')})`);
-    if(stub.per('/reg') > 3) fel.push(`för många /reg: ${stub.per('/reg')} på ${min.toFixed(1)} min (högst en per session)`);
+    if(stub.per('/reg') > (NERE ? 5 : 3)) fel.push(`för många /reg: ${stub.per('/reg')} på ${min.toFixed(1)} min (högst en per session)`);
     if(stub.per('/dag') > 2 + Math.ceil(min / 10)) fel.push(`för många /dag: ${stub.per('/dag')} på ${min.toFixed(1)} min (högst en per 10 min)`); }
 
   // en timmes spel med inblippningar hela tiden, på en låtsad klocka: så många anrop gör spelet till servern per timme

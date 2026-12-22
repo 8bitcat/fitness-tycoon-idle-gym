@@ -324,5 +324,8 @@ export default {
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Puan {0}: dekor, bir temizlikçi ve kuru zemin puanı yükseltir. Su birikintileri ve hayal kırıklığıyla ayrılan üyeler düşürür. Yüksek puan daha çok üye getirir.",
   "check-ins": "giriş",
   "Closed": "Kapalı",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Hepsi: Altın Kart, 500 elmas, iki altın dambıl ve kişisel antrenör dahil."
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Hepsi: Altın Kart, 500 elmas, iki altın dambıl ve kişisel antrenör dahil.",
+  "Connecting…": "Bağlanıyor…",
+  "Not connected – try again later": "Bağlantı yok – daha sonra dene",
+  "That is your own code.": "Bu senin kendi kodun."
 };

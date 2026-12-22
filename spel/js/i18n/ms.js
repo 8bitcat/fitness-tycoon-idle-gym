@@ -324,5 +324,8 @@ export default {
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Penilaian {0}: hiasan, pembersih dan lantai kering menaikkannya. Lopak dan ahli yang pergi kecewa menurunkannya. Penilaian lebih tinggi membawa lebih ramai ahli.",
   "check-ins": "daftar masuk",
   "Closed": "Tutup",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Semuanya: Kad Emas, 500 berlian, dua dumbbell emas dan jurulatih peribadi disertakan."
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Semuanya: Kad Emas, 500 berlian, dua dumbbell emas dan jurulatih peribadi disertakan.",
+  "Connecting…": "Menyambung…",
+  "Not connected – try again later": "Tiada sambungan – cuba lagi nanti",
+  "That is your own code.": "Itu kod anda sendiri."
 };

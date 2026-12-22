@@ -324,5 +324,8 @@ export default {
   "Rating {0}: decor, a cleaner and a dry floor raise it. Puddles and members who leave disappointed lower it. A higher rating brings more members.": "Valoración {0}: la decoración, un limpiador y un suelo seco la suben. Los charcos y los socios que se van decepcionados la bajan. Más valoración trae más socios.",
   "check-ins": "entradas",
   "Closed": "Cerrado",
-  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Todo: la Tarjeta Oro, 500 diamantes, dos mancuernas doradas y un entrenador personal incluido."
+  "Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.": "Todo: la Tarjeta Oro, 500 diamantes, dos mancuernas doradas y un entrenador personal incluido.",
+  "Connecting…": "Conectando…",
+  "Not connected – try again later": "Sin conexión – inténtalo más tarde",
+  "That is your own code.": "Ese es tu propio código."
 };
