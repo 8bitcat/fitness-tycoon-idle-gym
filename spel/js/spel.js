@@ -828,66 +828,85 @@ function rader(s, max, size, bold){ g.font = `${bold ? 700 : 400} ${size}px ${FO
 function stycke(s, x, y, max, o = {}){ const size = o.size || 13, lh = o.lh || size + 5; const rr = rader(s, max, size, o.bold); rr.forEach((r, i) => txt(r, x, y + i * lh, { ...o, size })); return rr.length * lh; }
 const textBredd = (s, size = 14, bold) => { g.font = `${bold ? 700 : 400} ${size}px ${FONT}`; return g.measureText(String(s)).width; };
 const r2 = (v) => Math.round(v / 2) * 2;
+// Panelerna ritas en gång per storlek och sparas, så att träet och korken får kosta fler penseldrag utan att spelet går långsammare.
+const PLATTOR = new Map();
+function platta(nyckel, x, y, w, h, m, fn){   // m = marginal runt om för skugga och nål
+  let c = PLATTOR.get(nyckel);
+  if(!c){ c = Object.assign(document.createElement('canvas'), { width: w + m * 2, height: h + m * 2 }); const q = c.getContext('2d');
+    fn((f, X, Y, B, H) => { if(B > 0 && H > 0){ q.fillStyle = f; q.fillRect(X + m, Y + m, B, H); } }, q);
+    if(PLATTOR.size > 160) PLATTOR.delete(PLATTOR.keys().next().value); PLATTOR.set(nyckel, c); }
+  g.drawImage(c, x - m, y - m);
+}
 // korkpanel med träram (menyernas anslagstavla)
 function kork(x, y, w, h){
   x = r2(x); y = r2(y); w = r2(w); h = r2(h);
-  const p = (c, X, Y, B, H) => { g.fillStyle = c; g.fillRect(x + X, y + Y, B, H); };
-  p('rgba(42,28,30,.3)', 4, h, w - 8, 4);                                             // skugga under tavlan
-  p('#3e2418', 2, 0, w - 4, h); p('#3e2418', 0, 2, w, h - 4);                         // kontur, rundat hörn
-  p('#a46a3a', 2, 2, w - 4, h - 4);                                                   // träramen
-  p('#e0aa6c', 4, 2, w - 8, 2); p('#c98e52', 2, 4, 2, h - 8);
-  p('#7c4a2a', 4, h - 4, w - 8, 2); p('#7c4a2a', w - 4, 4, 2, h - 8);
-  for(let i = 20; i < w - 36; i += 26){ const k = A.hash(i, w, 9), l = 8 + r2(k * 8); p('#8f5a32', i + r2(k * 6), 6, l, 2); p('#8f5a32', i + r2((1 - k) * 6), h - 8, l, 2); }   // ådring
-  for(let i = 24; i < h - 36; i += 30){ const k = A.hash(i, h, 7), l = 8 + r2(k * 8); p('#8f5a32', 6, i + r2(k * 6), 2, l); p('#8f5a32', w - 8, i + r2((1 - k) * 6), 2, l); }
-  for(const [L, T] of [[1, 1], [0, 1], [1, 0], [0, 0]]){                              // hörnbeslag i mässing
-    const bx = L ? 2 : w - 16, by = T ? 2 : h - 16, ix = L ? 2 : w - 8, iy = T ? 2 : h - 8;
-    p('#e8b030', bx, iy, 14, 6); p('#e8b030', ix, by, 6, 14);
-    if(T) p('#fff0a0', bx, 2, 14, 2); else p('#8a5a14', bx, h - 4, 14, 2);
-    if(L) p('#fff0a0', 2, by, 2, 14); else p('#8a5a14', w - 4, by, 2, 14);
-    p('#8a5a14', ix + 2, iy + 2, 2, 2); }
-  p('#3e2418', 0, 0, 2, 2); p('#3e2418', w - 2, 0, 2, 2); p('#3e2418', 0, h - 2, 2, 2); p('#3e2418', w - 2, h - 2, 2, 2);
-  p('#56321e', 8, 8, w - 16, h - 16);
-  p('#d4a06a', 10, 10, w - 20, h - 20);
-  p('#b8804e', 10, 10, w - 20, 2); p('#b8804e', 10, 10, 2, h - 20);                   // ramens skugga på korken
-  p('#e4b884', 10, h - 12, w - 20, 2);
-  for(let yy = y + 14; yy < y + h - 14; yy += 6) for(let xx = x + 14 + ((yy / 6) % 2) * 3; xx < x + w - 14; xx += 8){ const hsh = A.hash(xx, yy, 5); if(hsh < 0.45){ g.fillStyle = hsh < 0.2 ? '#b8804e' : '#e4b884'; g.fillRect(r2(xx), r2(yy), 2, 2); } }
+  platta(`k${w}.${h}`, x, y, w, h, 6, (p) => {
+    p('rgba(42,28,30,.18)', 0, 4, w, h + 2); p('rgba(42,28,30,.28)', 4, h, w - 8, 4);           // skugga under tavlan
+    p('#3a2018', 4, 0, w - 8, h); p('#3a2018', 2, 2, w - 4, h - 4); p('#3a2018', 0, 4, w, h - 8); // kontur med rundade hörn
+    p('#b87844', 4, 2, w - 8, h - 4); p('#b87844', 2, 4, w - 4, h - 8);                           // träramen i fyra toner
+    p('#f6cc8c', 4, 2, w - 8, 2); p('#d89a5c', 4, 4, w - 8, 2); p('#e4ac6c', 2, 4, 2, h - 8);
+    p('#6e4026', 4, h - 4, w - 8, 2); p('#94582f', 4, h - 6, w - 8, 2); p('#7c4a2a', w - 4, 4, 2, h - 8);
+    for(let i = 22; i < w - 40; i += 22){ const k = A.hash(i, w, 9), l = 8 + r2(k * 10); p('#94582f', i + r2(k * 6), 8, l, 2); p('#d89a5c', i + r2(k * 6) + 2, 10, Math.max(2, l - 6), 2); p('#7c4a2a', i + r2((1 - k) * 6), h - 10, l, 2); }
+    for(let i = 26; i < h - 40; i += 26){ const k = A.hash(i, h, 7), l = 8 + r2(k * 10); p('#94582f', 6, i + r2(k * 6), 2, l); p('#94582f', w - 8, i + r2((1 - k) * 6), 2, l); }
+    p('#4a2a1c', 12, 12, w - 24, h - 24);
+    p('#d8a670', 14, 14, w - 28, h - 28);                                                          // korken
+    for(let yy = 14; yy < h - 16; yy += 4) for(let xx = 14; xx < w - 16; xx += 4){ const k = A.hash(xx, yy, 5), k2 = A.hash(yy, xx, 8); if(k < 0.34) p(k < 0.09 ? '#a87044' : k < 0.2 ? '#c48e58' : '#ecc490', xx + (k2 > 0.5 ? 2 : 0), yy + (k2 > 0.7 ? 2 : 0), k < 0.12 ? 4 : 2, 2); }
+    p('#9c6840', 14, 14, w - 28, 4); p('#b88050', 14, 18, w - 28, 2); p('#9c6840', 14, 14, 2, h - 28); p('#b88050', 16, 18, 2, h - 32);   // ramens skugga på korken
+    p('#f0c894', 16, h - 16, w - 32, 2);
+    for(const [L, T] of [[1, 1], [0, 1], [1, 0], [0, 0]]){                                        // hörnbeslag i mässing med skruv
+      const m = (c, X, Y, B, H) => p(c, L ? X : w - X - B, T ? Y : h - Y - H, B, H);
+      m('#7a4a14', 4, 2, 24, 12); m('#7a4a14', 2, 4, 12, 24); m('#e8b030', 4, 4, 22, 8); m('#e8b030', 4, 4, 8, 22);
+      p('#fff4b0', L ? 4 : w - 26, T ? 4 : h - 12, 22, 2); p('#fff4b0', L ? 4 : w - 12, T ? 4 : h - 26, 2, 22);
+      p('#b47820', L ? 12 : w - 26, T ? 10 : h - 6, 14, 2); m('#8a5a14', 6, 6, 4, 4); p('#fff8dc', L ? 6 : w - 10, T ? 6 : h - 10, 2, 2); m('#b47820', 20, 6, 2, 2); m('#b47820', 6, 20, 2, 2); }
+  });
 }
 const A = window.ARK;
 // papperslapp med nål
 function lapp(x, y, w, h, o = {}){
   x = r2(x); y = r2(y); w = r2(w); h = r2(h);
-  const f = o.farg || ['#fff4dc', '#f2e0b8', '#c8a468'];
-  const p = (c, X, Y, B, H) => { g.fillStyle = c; g.fillRect(x + X, y + Y, B, H); };
-  p('rgba(42,28,30,.28)', 2, 4, w, h);
-  p('#9c7a48', 0, 0, w, h);
-  p(f[1], 2, 2, w - 4, h - 4);
-  p(f[0], 2, 2, w - 4, 2); p(f[0], 2, 2, 2, h - 6);
-  p(f[2], 2, h - 4, w - 4, 2);
-  if(w >= 60 && h >= 44){ p(f[2], w - 10, h - 10, 8, 8); p(f[0], w - 10, h - 10, 6, 6); p('#9c7a48', w - 4, h - 4, 4, 4); p('#9c7a48', w - 12, h - 2, 8, 2); p('#9c7a48', w - 2, h - 12, 2, 8); }   // vikt hörn
-  if(o.nal !== false){ const nc = o.nal || '#e8604c', m = r2(w / 2);
-    p('rgba(42,28,30,.3)', m - 2, 4, 6, 2);
-    p('#2a1c1e', m - 2, -6, 4, 10); p('#2a1c1e', m - 4, -4, 8, 6);
-    p(nc, m - 2, -4, 4, 6); p('#fff8ec', m - 2, -4, 2, 2); p('rgba(42,28,30,.35)', m, 0, 2, 2); }
+  const f = o.farg || ['#fffaea', '#f6e6c2', '#cfae74'], nc = o.nal === false ? '' : o.nal || '#e8604c';
+  platta(`l${w}.${h}.${f}.${nc}`, x, y, w, h, 10, (p) => {
+    p('rgba(42,28,30,.16)', 2, 4, w + 2, h + 2); p('rgba(42,28,30,.22)', 4, h, w - 6, 4);
+    p('#8a663c', 2, 0, w - 4, h); p('#8a663c', 0, 2, w, h - 4);
+    p(f[1], 2, 2, w - 4, h - 4); p(f[0], 2, 2, w - 4, 2); p(f[0], 2, 2, 2, h - 6);
+    const ljus = mixCss(f[1], f[0], 0.55); p(ljus, 4, 4, w - 8, Math.min(r2(h * 0.42), h - 12));    // övre halvan fångar ljuset
+    for(let i = 0; i < w * h / 900; i++){ const X = 6 + r2(A.hash(i, w, 3) * (w - 16)), Y = 6 + r2(A.hash(i, h, 4) * (h - 16)); p(mixCss(f[1], f[2], 0.28), X, Y, 2, 2); }   // pappersfiber
+    p(f[2], 2, h - 4, w - 4, 2); p(mixCss(f[1], f[2], 0.5), w - 4, 4, 2, h - 8);
+    if(w >= 60 && h >= 44){                                                                        // uppvikt hörn i trappsteg
+      for(let i = 0; i < 6; i++){ p('rgba(42,28,30,.14)', w - 14 + i * 2, h - 6 - i * 2, 2, 2); }
+      for(let i = 0; i < 5; i++){ p(f[2], w - 12 + i * 2, h - 4 - i * 2, 2, 2); p(f[0], w - 12 + i * 2, h - 12, 2, 8 - i * 2); }
+      p('#8a663c', w - 12, h - 12, 2, 10); p('#8a663c', w - 12, h - 12, 10, 2); }
+    if(nc){ const m = r2(w / 2), lj = mixCss(nc, '#fff8ec', 0.5), mo = mixCss(nc, '#2a1c1e', 0.4);
+      p('rgba(42,28,30,.28)', m + 2, 4, 8, 4);
+      p('#3a2018', m - 4, -8, 8, 14); p('#3a2018', m - 6, -6, 12, 10);
+      p(nc, m - 4, -6, 8, 10); p(lj, m - 4, -6, 6, 2); p(lj, m - 4, -6, 2, 6); p('#fff8ec', m - 2, -4, 2, 2); p(mo, m + 2, -2, 2, 6); p(mo, m - 2, 2, 6, 2); }
+  });
 }
-const FARG = { gron: ['#a8d65a', '#67a63e', '#386c2e'], orange: ['#ffb890', '#e8643c', '#8a3420'], turk: ['#a8ece0', '#3fa7a0', '#1e5a58'], gul: ['#fff0a0', '#e8b030', '#8a5a14'], rod: ['#ff9a84', '#c23e3a', '#6e1c26'], gra: ['#d8c8ac', '#a89a88', '#6e6458'], tra: ['#e8b878', '#a46a3a', '#56321e'], lila: ['#e0b8f0', '#7a4ca8', '#3a2058'] };
-// knapp som en viktskiva: rundad platta med läpp; registreras som tryckyta
+const mixCss = (a, b, t) => '#' + A.mix(parseInt(a.slice(1), 16), parseInt(b.slice(1), 16), t).toString(16).padStart(6, '0');
+// knapparnas fem toner: glans, ljus, bas, läpp, kontur
+const FARG = { gron: ['#dcf49c', '#8ccc50', '#5ea83c', '#387030', '#1e4426'], orange: ['#ffd0a8', '#f88c58', '#e4603a', '#9c3a2c', '#5c1e20'], turk: ['#c4f6ec', '#5cccbc', '#389c98', '#22686c', '#143e48'], gul: ['#fff8c0', '#f8d050', '#e4a42c', '#9c6018', '#5c3414'], rod: ['#ffb8a4', '#ec6450', '#c43c3c', '#7e2230', '#481420'], gra: ['#ece0cc', '#c4b4a0', '#a49484', '#706458', '#443a38'], tra: ['#f8d090', '#c88c50', '#a4683a', '#64382a', '#3a2018'], lila: ['#ecccf8', '#a474cc', '#7a4ca8', '#4a2c74', '#2a1846'] };
+// knapp: rundad platta med glans upptill och tjock läpp nertill; registreras som tryckyta
 function knapp(id, x, y, w, h, text, fn, o = {}){
   x = r2(x); y = r2(y); w = r2(w); h = r2(h);
-  const f = FARG[o.farg || 'gron'], tryckt = R.trycker === id, lyft = tryckt ? 2 : 0;
-  const fh = h - 8 - lyft + (tryckt ? 4 : 0);                                         // skivans ovansida; resten är läppen
-  if(!tryckt){ g.fillStyle = 'rgba(42,28,30,.25)'; g.fillRect(x + 4, y + h, w - 8, 2); }
-  g.fillStyle = '#2a1c1e'; g.fillRect(x + 4, y, w - 8, h); g.fillRect(x + 2, y + 2, w - 4, h - 4); g.fillRect(x, y + 4, w, h - 8);
-  g.fillStyle = f[2]; g.fillRect(x + 4, y + 2 + lyft, w - 8, h - 4 - lyft); g.fillRect(x + 2, y + 4 + lyft, w - 4, h - 8 - lyft);
-  g.fillStyle = f[1]; g.fillRect(x + 4, y + 2 + lyft, w - 8, fh); g.fillRect(x + 2, y + 4 + lyft, w - 4, Math.max(0, fh - 4));
-  g.fillStyle = f[0]; g.fillRect(x + 6, y + 2 + lyft, w - 12, 2); g.fillRect(x + 4, y + 4 + lyft, 2, 2); g.fillRect(x + 2, y + 6 + lyft, 2, Math.max(0, fh - 10));
-  // bultar som på en viktskiva
-  if(!o.platt && h >= 40){ for(const bx of [x + 8, x + w - 12]){ g.fillStyle = f[2]; g.fillRect(bx, y + 8 + lyft, 4, 4); g.fillStyle = f[0]; g.fillRect(bx, y + 8 + lyft, 2, 2); } }
-  const cy = y + (h - 4) / 2 + lyft;
+  const farg = o.farg || 'gron', f = FARG[farg], tryckt = R.trycker === id, lyft = tryckt ? 4 : 0, bult = !o.platt && h >= 40;
+  platta(`b${w}.${h}.${farg}.${tryckt}.${bult}.${!!o.av}`, x, y, w, h, 4, (p) => {
+    const T = lyft, lp = tryckt ? 2 : 6, B = h - 2 - lp;                                           // T = ovansidans topp, B = där läppen börjar
+    if(!tryckt) p('rgba(42,28,30,.28)', 4, h, w - 8, 2);
+    p(f[4], 6, T, w - 12, h - T); p(f[4], 2, T + 4, w - 4, h - T - 8); p(f[4], 4, T + 2, w - 8, h - T - 4); p(f[4], 0, T + 6, w, h - T - 12);
+    p(f[3], 6, T + 2, w - 12, h - T - 4); p(f[3], 4, T + 4, w - 8, h - T - 8); p(f[3], 2, T + 6, w - 4, h - T - 12);   // läppen
+    p(f[2], 6, T + 2, w - 12, B - T - 2); p(f[2], 4, T + 4, w - 8, B - T - 6); p(f[2], 2, T + 6, w - 4, B - T - 10);   // ovansidan
+    const gl = r2((B - T) * 0.46); p(f[1], 6, T + 2, w - 12, gl); p(f[1], 4, T + 4, w - 8, gl - 2); p(f[1], 2, T + 6, w - 4, gl - 6);
+    p(mixCss(f[1], f[2], 0.5), 4, T + 2 + gl, w - 8, 2);
+    p(f[0], 8, T + 2, w - 16, 2); p(f[0], 4, T + 4, 4, 2); p(f[0], 2, T + 6, 2, Math.max(2, r2((B - T) * 0.4))); p('#fff8ec', 8, T + 4, 6, 2); p(f[0], 16, T + 4, 4, 2);
+    p(mixCss(f[2], f[3], 0.45), w - 4, T + 8, 2, B - T - 12); p(mixCss(f[2], f[3], 0.45), 6, B - 2, w - 12, 2);
+    if(bult) for(const bx of [8, w - 12]){ const by = r2((T + B) / 2) - 2; p(f[3], bx, by, 4, 4); p(f[0], bx, by, 2, 2); p(f[1], bx + 2, by + 4, 2, 2); }
+  });
+  const cy = y + (h - 4) / 2 + lyft - (tryckt ? 2 : 0);
   let tx = x + w / 2;
   if(o.ik){ const ik = G.ikon(o.ik); const iw = text ? 32 + 6 + textBredd(text, o.size || 15, true) : 32; const ix = r2(x + (w - iw) / 2); rit(ik, ix, r2(cy - 16)); tx = ix + 38 + textBredd(text, o.size || 15, true) / 2; }
-  if(text) txt(text, tx, cy, { size: o.size || 15, bold: 1, farg: '#fff8ec', kant: f[2], align: 'center', max: w - (o.ik ? 50 : 10) });
-  if(o.prick){ g.fillStyle = '#2a1c1e'; g.fillRect(x + w - 12, y - 4, 14, 14); g.fillStyle = '#e8604c'; g.fillRect(x + w - 10, y - 2, 10, 10); g.fillStyle = '#ff9a84'; g.fillRect(x + w - 10, y - 2, 4, 2); }
-  if(o.av){ g.fillStyle = 'rgba(110,100,88,.55)'; g.fillRect(x + 4, y, w - 8, 2); g.fillRect(x + 2, y + 2, w - 4, 2); g.fillRect(x, y + 4, w, h - 8); g.fillRect(x + 2, y + h - 4, w - 4, 2); g.fillRect(x + 4, y + h - 2, w - 8, 2); }
+  if(text) txt(text, tx, cy, { size: o.size || 15, bold: 1, farg: '#fff8ec', kant: f[4], align: 'center', max: w - (o.ik ? 50 : bult ? 28 : 10) });
+  if(o.prick){ const q = (c, X, Y, B, H) => { g.fillStyle = c; g.fillRect(x + w - 12 + X, y - 4 + Y, B, H); }; q('#481420', 2, 0, 12, 16); q('#481420', 0, 2, 16, 12); q('#e8483c', 2, 2, 12, 12); q('#ff9a84', 2, 2, 10, 2); q('#ff9a84', 2, 2, 2, 8); q('#fff8ec', 4, 4, 2, 2); q('#a82c34', 4, 12, 10, 2); }
+  if(o.av){ g.fillStyle = 'rgba(110,100,88,.55)'; g.fillRect(x + 6, y, w - 12, 2); g.fillRect(x + 2, y + 2, w - 4, 4); g.fillRect(x, y + 6, w, h - 12); g.fillRect(x + 2, y + h - 6, w - 4, 4); g.fillRect(x + 6, y + h - 2, w - 12, 2); }
   if(fn) regKn({ id, x, y, w, h, f: o.av ? (o.avFn || null) : fn });
 }
 function yta(id, x, y, w, h, fn){ regKn({ id, x, y, w, h, f: fn }); }
@@ -899,23 +918,25 @@ function regKn(k){
   R.kn.push(k);
 }
 function stapel(x, y, w, h, andel, farg = '#86c04a'){
-  x = r2(x); y = r2(y); w = r2(w);
-  const fw = r2((w - 4) * Math.max(0, Math.min(1, andel)));
-  g.fillStyle = '#2a1c1e'; g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4);
-  g.fillStyle = '#56321e'; g.fillRect(x + 2, y + 2, w - 4, h - 4); g.fillStyle = '#7c4a2a'; g.fillRect(x + 2, y + 4, w - 4, h - 6);
-  g.fillStyle = farg; g.fillRect(x + 2, y + 2, fw, h - 4);
-  g.fillStyle = 'rgba(255,248,236,.4)'; g.fillRect(x + 2, y + 2, fw, 2);
-  if(h >= 10){ g.fillStyle = 'rgba(42,28,30,.22)'; g.fillRect(x + 2, y + h - 4, fw, 2); }
-  if(w >= 80){ g.fillStyle = 'rgba(42,28,30,.28)'; for(let i = 1; i < 4; i++) g.fillRect(x + r2(w * i / 4), y + 2, 2, h - 4); }
-}
-function tralapp(x, y, w, h){        // HUD-plattorna: trä
   x = r2(x); y = r2(y); w = r2(w); h = r2(h);
-  g.fillStyle = 'rgba(42,28,30,.25)'; g.fillRect(x + 2, y + h, w - 4, 2);
-  g.fillStyle = '#2a1c1e'; g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4);
-  g.fillStyle = '#7c4a2a'; g.fillRect(x + 2, y + 2, w - 4, h - 4);
-  g.fillStyle = '#a46a3a'; g.fillRect(x + 2, y + 2, w - 4, h - 8);
-  g.fillStyle = '#c98e52'; g.fillRect(x + 4, y + 2, w - 8, 2); g.fillRect(x + 2, y + 4, 2, h - 12);
-  g.fillStyle = '#8f5a32'; for(let i = 0; i * 34 + 30 < w; i++){ const k = A.hash(i, w, h); g.fillRect(x + 10 + i * 34 + r2(k * 10), y + (k < 0.5 ? 8 : h - 12), 10 + r2(k * 6), 2); }   // ådring
+  const fw = r2((w - 4) * Math.max(0, Math.min(1, andel))), p = (c, X, Y, B, H) => { if(B > 0 && H > 0){ g.fillStyle = c; g.fillRect(x + X, y + Y, B, H); } };
+  p('#3a2018', 2, 0, w - 4, h); p('#3a2018', 0, 2, w, h - 4);
+  p('#5c3624', 2, 2, w - 4, h - 4); p('#7c4a30', 2, h - 4, w - 4, 2);                             // den tomma rännan
+  p(farg, 2, 2, fw, h - 4); p(mixCss(farg, '#fff8ec', 0.55), 2, 2, fw, 2); if(h >= 10) p(mixCss(farg, '#2a1c1e', 0.3), 2, h - 4, fw, 2);
+  if(fw > 6){ p('#fff8ec', 4, 2, 4, 2); p(mixCss(farg, '#fff8ec', 0.35), fw, 2, 2, h - 4); }
+  if(w >= 80) for(let i = 1; i < 4; i++) p('rgba(42,28,30,.3)', r2(w * i / 4), 2, 2, h - 4);
+}
+function tralapp(x, y, w, h){        // HUD-plattorna: trä med fasad kant, ådring och en skruv i varje ände
+  x = r2(x); y = r2(y); w = r2(w); h = r2(h);
+  platta(`t${w}.${h}`, x, y, w, h, 4, (p) => {
+    p('rgba(42,28,30,.28)', 4, h, w - 8, 2);
+    p('#3a2018', 4, 0, w - 8, h); p('#3a2018', 2, 2, w - 4, h - 4); p('#3a2018', 0, 4, w, h - 8);
+    p('#64382a', 4, 2, w - 8, h - 4); p('#64382a', 2, 4, w - 4, h - 8);
+    p('#a4683a', 4, 2, w - 8, h - 8); p('#a4683a', 2, 4, w - 4, h - 12);
+    p('#b87a46', 4, 4, w - 8, r2(h * 0.34)); p('#e4ac6c', 6, 2, w - 12, 2); p('#cc9056', 2, 4, 2, h - 12); p('#cc9056', 4, 4, 2, 2);
+    p('#7c4a2a', 4, h - 8, w - 8, 2); p('#7c4a2a', w - 4, 6, 2, h - 14);
+    for(let i = 0; i * 26 + 22 < w; i++){ const k = A.hash(i, w, h), l = 8 + r2(k * 10), X = 8 + i * 26 + r2(k * 8), Y = r2(k < 0.5 ? 8 + k * 8 : h - 16 + k * 4); if(X + l < w - 6){ p('#8a5430', X, Y, l, 2); p('#c88c50', X + 2, Y + 2, Math.max(2, l - 6), 2); } }
+  });
 }
 function ritaHud(){
   const y = ST + 6, h = 38;
