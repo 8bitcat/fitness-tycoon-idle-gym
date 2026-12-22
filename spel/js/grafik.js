@@ -80,10 +80,12 @@ function vaxt(P, cx, by, stor){                          // krukväxt, krukans b
 }
 
 // ---------- golv och väggar ----------
-// golvtyp: 0 betong (källaren), 1 trägolv, 2 ljust trägolv, 3 marmor (arenan). Inga konturer: rutorna sitter ihop.
+// golvtyp: 0 betong (källaren), 1 trägolv, 2 ljust trägolv, 3 marmor (arenan), 4 neon och 5 gammal skola (s7, köps för
+// diamanter). Inga konturer: rutorna sitter ihop.
 export function golvRuta(typ, tx, ty){
   const v = Math.floor(hash(tx, ty, 7) * 4), par = ((tx & 1) << 1) | (ty & 1), kx = ((tx % 3) + 3) % 3, ky = ((ty % 6) + 6) % 6;
-  return cache(typ === 1 || typ === 2 ? `g${typ}.${kx}.${ky}` : `g${typ}.${v}.${par}`, () => {
+  const rand = typ === 5 && ((ty % 5) + 5) % 5 === 0 ? 'r' : '';
+  return cache(typ === 1 || typ === 2 ? `g${typ}.${kx}.${ky}` : typ === 4 ? `g4.${v}.${kx === 0 ? 1 : 0}` : `g${typ}.${v}.${par}${rand}`, () => {
     const P = Pix(T, T);
     if(typ === 0){                                        // gjutna plattor 32×32 med fog, prickar och en och annan spricka
       const b = BETONG; P.rect(0, 0, T, T, b[1]);
@@ -92,6 +94,18 @@ export function golvRuta(typ, tx, ty){
       if(par & 1) P.rect(0, T - 1, T, 1, b[2]); else P.rect(0, 0, T, 1, b[0]);
       if(v === 2){ P.linje(4, 9, 8, 11, b[2]); P.linje(8, 11, 10, 10, b[2]); P.px(11, 10, b[3]); }
       if(v === 3){ P.rect(6, 5, 3, 1, b[2]); P.rect(5, 6, 4, 1, b[2]); P.px(9, 6, b[0]); }
+    } else if(typ === 4){                                 // neon: mörkt golv med lysande linjer i rutnät, rosa var tredje
+      const b = [0x4a3e44, 0x3e3238, 0x34282e], neon = kx === 0 ? [0xffd0dc, 0xff8aa8, 0xc8506e] : [0xd0fff4, 0x6ce0cc, 0x3fa7a0];
+      P.rect(0, 0, T, T, b[1]);
+      for(let i = 0; i < 4; i++) P.px(Math.floor(hash(v, i, 3) * 14) + 1, Math.floor(hash(v, i, 4) * 14) + 1, i % 2 ? b[0] : b[2]);
+      P.rect(0, 0, T, 1, neon[1]); P.rect(0, 0, 1, T, neon[1]); P.rect(0, 1, T, 1, neon[2]); P.rect(1, 0, 1, T, neon[2]);
+      P.px(0, 0, neon[0]); P.px(1, 0, neon[0]); P.px(0, 1, neon[0]);
+    } else if(typ === 5){                                 // gammal skola: slitna gummiplattor i schack, krita och en röd linje
+      const m = ((par >> 1) ^ par) & 1 ? [0x7c6a66, 0x6c5a58, 0x564644] : [0x6a5a54, 0x5c4c48, 0x483a38];
+      P.rect(0, 0, T, T, m[1]); P.rect(0, 0, T, 1, m[0]); P.rect(0, 0, 1, T, m[0]); P.rect(0, T - 1, T, 1, m[2]); P.rect(T - 1, 0, 1, T, m[2]);
+      for(let i = 0; i < 5; i++) P.px(Math.floor(hash(v, i, 5) * 13) + 1, Math.floor(hash(v, i, 6) * 13) + 1, i < 2 ? 0xd8c8ac : m[2]);   // krita och slitage
+      if(v === 1){ P.rect(4, 6, 3, 1, 0xe0d4c0); P.px(7, 7, 0xe0d4c0); }
+      if(rand){ P.rect(0, 7, T, 2, PAL.rod[2]); P.rect(0, 7, T, 1, PAL.rod[1]); }
     } else if(typ === 3){                                 // marmor i schackmönster
       const m = ((par >> 1) ^ par) & 1 ? [0xfff8ec, 0xf6ecd8, 0xe2d4ba, 0xc8b898] : [0xf2e6ce, 0xe6d8bc, 0xd2c2a2, 0xb8a684];
       P.rect(0, 0, T, T, m[1]); P.rect(0, 0, T, 1, m[0]); P.rect(0, 0, 1, T, m[0]); P.rect(0, T - 1, T, 1, m[2]); P.rect(T - 1, 0, 1, T, m[2]);
@@ -114,7 +128,8 @@ export function gummiRuta(){
   return cache('gummi', () => { const P = Pix(T, T); P.rect(0, 0, T, T, GUMMI[1]); P.rect(0, 0, T, 1, GUMMI[0]); P.rect(0, 0, 1, T, GUMMI[0]); P.rect(0, T - 1, T, 1, GUMMI[2]); P.rect(T - 1, 0, 1, T, GUMMI[2]);
     for(let i = 0; i < 6; i++) P.px(2 + (i * 5) % 13, 3 + (i * 7) % 11, i % 2 ? GUMMI[2] : GUMMI[0]); return canv(P); });
 }
-// bakväggens framsida, en ruta bred, 32 bildpunkter hög. stil: 0 tegel (källare), 1 målad, 2 fönster, 3 arena
+// bakväggens framsida, en ruta bred, 32 bildpunkter hög. stil: 0 tegel (källare), 1 målad, 2 fönster, 3 arena,
+// 4 neon och 5 gammal skola (s7)
 export function vaggRuta(stil, tx){
   const v = ((tx % 4) + 4) % 4;
   return cache(`v${stil}.${v}`, () => {
@@ -146,6 +161,23 @@ export function vaggRuta(stil, tx){
       } else if(v === 3){                                 // vägglampa
         P.rect(7, 6, 2, 2, STAL[3]); P.rect(5, 8, 6, 4, GULD[1]); P.rect(5, 8, 6, 1, GULD[0]); P.rect(6, 12, 4, 1, GULD[2]); P.px(6, 9, KRAM); P.rect(4, 13, 8, 1, r[0]);
       }
+    } else if(stil === 4){                                // neon: mörka paneler med två lysrör, en blixt och ett hjärta
+      const b = [0x5a4c52, 0x4a3e44, 0x34282e, 0x241a20], rosa = [0xffd0dc, 0xff8aa8, 0xc8506e], tq = [0xd0fff4, 0x6ce0cc, 0x3fa7a0];
+      P.rect(0, 0, T, 32, b[1]); P.rect(0, 0, T, 2, b[0]); P.rect(0, 0, T, 1, b[2]);
+      P.rect(0, 26, T, 6, b[2]); P.rect(0, 26, T, 1, b[0]); P.rect(0, 31, T, 1, b[3]);
+      P.rect(0, 4, T, 2, rosa[1]); P.rect(0, 4, T, 1, rosa[0]); P.rect(0, 6, T, 1, rosa[2]);
+      P.rect(0, 23, T, 1, tq[1]); P.rect(0, 22, T, 1, tq[2]); P.rect(0, 24, T, 1, tq[2]);
+      if(v === 1) poly(P, [[9, 9], [5, 15], [8, 15], [6, 20], [11, 13], [8, 13], [10, 9]], (x, y) => x + y < 20 ? tq[0] : tq[1]);
+      if(v === 3){ for(const [y, a, c] of [[10, 5, 6], [10, 9, 10], [11, 4, 11], [12, 4, 11], [13, 5, 10], [14, 6, 9], [15, 7, 8]]) P.rect(a, y, c - a + 1, 1, rosa[1]); P.px(5, 11, rosa[0]); P.px(6, 10, rosa[0]); }
+      if(v === 0 || v === 2){ P.px(3 + v * 4, 12, b[0]); P.px(4 + v * 4, 16, b[0]); }
+    } else if(stil === 5){                                // gammal skola: vitmålade block, röd rand, svarta tavlan och en gammal affisch
+      const b = [0xf6ecd8, 0xe8dcc4, 0xccbea4], rod = PAL.rod;
+      P.rect(0, 0, T, 32, b[1]);
+      for(let r = 0; r < 5; r++){ const off = r % 2 ? 4 : 0; P.rect(0, r * 4 + 3, T, 1, b[2]); for(let k = 0; k < 3; k++) P.px((k * 8 + off) % T, r * 4, b[2]); P.rect(0, r * 4, T, 1, r ? b[1] : b[0]); }
+      P.rect(0, 20, T, 4, rod[1]); P.rect(0, 20, T, 1, rod[0]); P.rect(0, 23, T, 1, rod[2]);
+      P.rect(0, 24, T, 8, b[2]); P.rect(0, 24, T, 1, b[0]); P.rect(0, 31, T, 1, mix(b[2], 0x2a1c1e, 0.35));
+      if(v === 1){ P.rect(2, 4, 12, 11, TRA[3]); P.rect(3, 5, 10, 9, 0x3e4a40); P.rect(4, 7, 4, 1, 0xd8dccc); P.rect(4, 9, 6, 1, 0xd8dccc); P.rect(4, 11, 3, 1, 0xd8dccc); P.rect(3, 13, 10, 1, TRA[2]); }   // svarta tavlan
+      if(v === 3){ P.rect(4, 3, 8, 13, PAL.papper[1]); P.rect(4, 3, 8, 1, PAL.papper[0]); P.rect(5, 5, 6, 5, rod[2]); P.rect(6, 6, 4, 3, rod[1]); P.rect(5, 11, 6, 1, PAL.papper[4]); P.rect(5, 13, 4, 1, PAL.papper[4]); P.px(7, 3, STAL[3]); }   // affischen
     } else {                                              // arenan: mörka paneler, orange ljuslist, guld
       P.rect(0, 0, T, 32, SVART[1]); P.rect(0, 0, T, 2, GULD[2]); P.rect(0, 0, T, 1, GULD[1]);
       P.rect(0, 2, 1, 12, SVART[0]); P.rect(T - 1, 2, 1, 12, SVART[2]); P.rect(0, 13, T, 1, SVART[2]);
@@ -160,7 +192,7 @@ export function vaggRuta(stil, tx){
   });
 }
 export function vaggTopp(stil){             // tjocka väggens ovansida (sidväggar och framvägg sedda uppifrån)
-  return cache('vt' + stil, () => { const r = stil === 0 ? [0xc06a50, 0x9c4e3c, 0x763630] : stil === 3 ? [SVART[0], SVART[1], SVART[3]] : [0xf2dcb4, 0xdcc096, 0xb4946a];
+  return cache('vt' + stil, () => { const r = stil === 0 ? [0xc06a50, 0x9c4e3c, 0x763630] : stil === 3 || stil === 4 ? [SVART[0], SVART[1], SVART[3]] : stil === 5 ? [0xf6ecd8, 0xccbea4, 0xa89a88] : [0xf2dcb4, 0xdcc096, 0xb4946a];
     const P = Pix(8, 8); P.rect(0, 0, 8, 8, r[1]); P.rect(0, 0, 8, 1, r[0]); P.rect(0, 7, 8, 1, r[2]); return canv(P); });
 }
 export function dorr(oppen){                // dörröppningen i framväggen, sedd uppifrån: karm, tröskel och dörrblad

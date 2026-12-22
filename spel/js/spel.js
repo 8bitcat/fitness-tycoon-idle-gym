@@ -5,7 +5,7 @@ import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { ljudStart, ljud, musik, musikFart, installning, satt as sattLjud } from './ljud.js';
 import { VERSION } from './config.js';
 import * as G from './grafik.js';
-import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL, STJARNMAL, HANDELSER, HAND_ROTATION, HAND_DIA } from './data.js';
+import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL, STJARNMAL, HANDELSER, HAND_ROTATION, HAND_DIA, TEMA } from './data.js';
 import * as PL from './plattform.js';
 
 const Q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
@@ -39,7 +39,7 @@ function nyttSpel(){
     sist: Date.now(), ips: 0, turbo: 0, kop: {}, tx: [], sessioner: 0, speldagar: 0, forstaDag: idag(), sistDag: '',
     startpaket: { visad: 0 }, notisFragad: false, glad: 0, gymNamn: 'Pump Club', smek: SMEK_A[Math.floor(Math.random() * 10)] + ' ' + SMEK_B[Math.floor(Math.random() * 10)],
     utmKlara: 0, idagIn: 0, idagDag: '', gratisStaty: 0, gratisPT: 0, nyttMarke: {}, tips: {},
-    stj: null, stjKort: [], stjNasta: 0, stjDag: { dag: '', n: 0 }, kedja: 0, hand: null, pokaler: [] };
+    stj: null, stjKort: [], stjNasta: 0, stjDag: { dag: '', n: 0 }, kedja: 0, hand: null, pokaler: [], tema: { golv: null, vagg: null, kopt: {} } };
 }
 let S;
 const befintlig = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
@@ -577,14 +577,14 @@ function ritaVarld(){
   // byggnaden: bakvägg, golv, sidoväggar
   const bx = IX * TS - R.cam.x, by = IY * TS - R.cam.y, bw = IC() * TS, bh = IR() * TS;
   const B = R.bu, klar = !B || B.t >= B.slut - 0.2;   // under utbyggnaden (a3): nya rutor och väggar kommer en i taget
-  for(let i = 0; i < IC(); i++) if(rutaSynlig(i, 0)) rit(G.vaggRuta(L0.vagg, i), bx + i * TS, by - 64);
-  for(let j = 0; j < IR(); j++) for(let i = 0; i < IC(); i++) if(rutaSynlig(i, j)) rit(G.golvRuta(L0.golv, IX + i, IY + j), bx + i * TS, by + j * TS);
+  for(let i = 0; i < IC(); i++) if(rutaSynlig(i, 0)) rit(G.vaggRuta(vaggStil(), i), bx + i * TS, by - 64);
+  for(let j = 0; j < IR(); j++) for(let i = 0; i < IC(); i++) if(rutaSynlig(i, j)) rit(G.golvRuta(golvTyp(), IX + i, IY + j), bx + i * TS, by + j * TS);
   // rutnät på golvet under placeringen, så att man ser rutorna
   if(R.place){ g.fillStyle = 'rgba(42,28,30,.22)';
     for(let i = 1; i < IC(); i++) g.fillRect(bx + i * TS - 1, by, 2, bh);
     for(let j = 1; j < IR(); j++) g.fillRect(bx, by + j * TS - 1, bw, 2); }
   // vägghörnens ovansida
-  const vt = G.vaggTopp(L0.vagg);
+  const vt = G.vaggTopp(vaggStil());
   for(let j = -2; j < IR() + 1; j++){ for(let k = 0; k < 2; k++){ if(klar || j < B.r0) rit(vt, bx - 16, by + j * TS + k * 16); else if(rutaSynlig(0, Math.min(j, IR() - 1))) rit(vt, bx - 16, by + j * TS + k * 16); if(klar) rit(vt, bx + bw, by + j * TS + k * 16); } }
   if(klar) for(let i = 0; i < IC(); i++){ if(IX + i === DX()) continue; rit(vt, bx + i * TS, by + bh); rit(vt, bx + i * TS + 16, by + bh); }
   for(let i = -1; i <= IC(); i++){ if(B && !klar && i >= B.c0 && !rutaSynlig(Math.min(i, IC() - 1), 0)) continue; rit(vt, bx + i * TS, by - 64 - 16 + 0); rit(vt, bx + i * TS + 16, by - 64 - 16); }
@@ -1127,6 +1127,35 @@ const MODAL = {
       y += h; }
     klippSlut(r, y + R.scroll - r.y);
   },
+  tema(M){
+    const r = modalRam(L(['Floors and walls', 'Golv och väggar']));
+    klippStart(r);
+    let y = r.y + 4 - R.scroll;
+    stycke(L(['Change the floor and walls in every gym. Buy a style once, then switch for free.', 'Byt golv och väggar i alla gym. Köp en stil en gång och byt sedan fritt.']), r.x + 4, y + 12, r.w - 8, { size: 13, lh: 16, farg: '#fff8ec', kant: '#56321e' });
+    y += 48;
+    for(const typ of ['golv', 'vagg']){
+      txt(typ === 'golv' ? L(['Floor', 'Golv']) : L(['Wall', 'Vägg']), r.x + 4, y + 10, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+      y += 24;
+      for(const t of [null].concat(TEMA[typ])){ const h = 96, id = t ? t.id : 'eget', vald = (S.tema && S.tema[typ] || null) === (t ? t.id : null), har = !t || temaKopt(typ, t.id);
+        if(synligKnapp(r, y, h)){
+          lapp(r.x + 2, y, r.w - 4, h - 8, { nal: vald ? '#86c04a' : '#3fa7a0', farg: vald ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
+          const bx = r.x + 10, by = y + 8;
+          g.save(); g.beginPath(); g.rect(bx, by, 72, 72); g.clip();
+          if(typ === 'golv'){ const gt = t ? t.g : lok().golv; for(let j = 0; j < 3; j++) for(let i = 0; i < 3; i++) rit(G.golvRuta(gt, i + 2, j + 2), bx + i * 32 - 12, by + j * 32 - 12); }
+          else { const vs = t ? t.v : lok().vagg; for(let i = 0; i < 3; i++){ rit(G.vaggRuta(vs, i + 1), bx + i * 32 - 12, by); rit(G.golvRuta(golvTyp(), i, 1), bx + i * 32 - 12, by + 64); } }
+          g.restore();
+          txt(t ? L(t.namn) : L(['The gym\'s own', 'Gymmets eget']), bx + 82, y + 24, { size: 15, bold: 1, max: r.w - 210 });
+          if(!t) stycke(L(['Changes when the gym grows.', 'Byts när gymmet växer.']), bx + 82, y + 44, r.w - 210, { size: 12, lh: 15 });
+          const kx = r.x + r.w - 104, ky = y + 26;
+          if(vald){ rit(G.ikon('bock'), kx + 8, ky + 4); txt(L(['Chosen', 'Vald']), kx + 46, ky + 20, { size: 13, bold: 1, farg: '#386c2e', max: 54 }); }
+          else if(har) knapp('tema-' + typ + '-' + id, kx, ky, 94, 40, L(['Choose', 'Välj']), () => temaValj(typ, t), { farg: 'gron', size: 14 });
+          else knapp('tema-' + typ + '-' + id, kx, ky, 94, 40, String(t.dia), () => temaValj(typ, t), { farg: 'turk', ik: 'diamant', size: 14 });
+        }
+        y += h; }
+      y += 6;
+    }
+    klippSlut(r, y + R.scroll - r.y);
+  },
   lyft(M){
     const r = modalRam(L(['City\'s strongest', 'Stadens starkaste']));
     let y = r.y + 4;
@@ -1208,6 +1237,7 @@ const MODAL = {
     const lr = { x: r.x, y: r.y + fh + 26, w: r.w, h: r.h - fh - 26 };
     klippStart(lr);
     let y = lr.y + 6 - R.scroll;
+    if(R.flik === 'dekor') y += temaKort(lr, y);   // golv och väggar (s7)
     const ids = Object.keys(SAKER).filter(k => SAKER[k].kat === R.flik && k !== 'reception' || (R.flik === 'service' && k === 'reception' && !antal('reception')));
     for(const id of ids){
       const d = SAKER[id], las = d.niva > niva(), n = antal(id), max = d.max && n >= d.max;
@@ -1740,6 +1770,36 @@ function buTick(dt){
     oppna('belon', { titel: L(B.nx.namn), text: L(['The gym is bigger now. More room for machines and members!', 'Gymmet är större nu. Mer plats för maskiner och medlemmar!']), ik: 'bygg' });
     gladtOgonblick('lokal'); spara(); }
 }
+// ---------- golv och väggar (s7) ----------
+// Stilarna i data.js TEMA köps en gång för diamanter och gäller i alla gym; «Gymmets eget» (null) följer lokalen.
+const temaVal = (typ) => S.tema && S.tema[typ] ? TEMA[typ].find(t => t.id === S.tema[typ]) : null;
+const golvTyp = () => (temaVal('golv') || { g: lok().golv }).g;
+const vaggStil = () => (temaVal('vagg') || { v: lok().vagg }).v;
+const temaKopt = (typ, id) => !!(S.tema && S.tema.kopt[typ + '.' + id]);
+function temaValj(typ, t){   // t = null: gymmets eget
+  if(!S.tema) S.tema = { golv: null, vagg: null, kopt: {} };
+  if(t && !temaKopt(typ, t.id)){
+    if(S.dia < t.dia) return oppnaDiaBrist('tema_' + typ + '_' + t.id);
+    S.dia -= t.dia; S.tema.kopt[typ + '.' + t.id] = 1; ljud('kop'); R.fyrverk.push({ t: 0 });
+    PL.h('dia_sak', { plats: 'tema_' + typ + '_' + t.id, pris: t.dia });
+  } else ljud('klick');
+  S.tema[typ] = t ? t.id : null; spara();
+}
+// ett kort i Bygg → Dekor som öppnar rutan
+function temaKort(lr, y){
+  const h = 96;
+  if(synligKnapp(lr, y, h)){
+    lapp(lr.x + 2, y, lr.w - 4, h - 8, { nal: '#e8604c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
+    const bx = lr.x + 10, by = y + 8;
+    g.save(); g.beginPath(); g.rect(bx, by, 72, 72); g.clip();
+    for(let i = 0; i < 3; i++){ rit(G.vaggRuta(4, i), bx + i * 32, by - 16); rit(G.golvRuta(4, i, 1), bx + i * 32, by + 48); }
+    g.restore();
+    txt(L(['Floors and walls', 'Golv och väggar']), bx + 82, y + 20, { size: 15, bold: 1, max: lr.w - 212 });
+    stycke(L(['Neon, marble, old school and more.', 'Neon, marmor, gammal skola och mer.']), bx + 82, y + 40, lr.w - 212, { size: 12, lh: 15 });
+    knapp('tema', lr.x + lr.w - 104, y + 34, 94, 40, L(['Show', 'Visa']), () => oppna('tema'), { farg: 'turk', size: 14 });
+  }
+  return h;
+}
 // ---------- stadens starkaste: söndagens lyfttävling (s6) ----------
 // Varje söndag lyfter spelarens tre starkaste medlemmar. En markör åker upp och ner bredvid stången, och ett tryck när den
 // står i det gröna fältet ger ett bra lyft (0–33 poäng per lyft, 0–99 totalt). Starkare medlemmar får ett bredare fält.
@@ -2166,6 +2226,9 @@ function tipsKoll(){
   // veckans händelse (s5): första veckan, en gång
   if(!S.tips.hand && handAktiv()){ visaTips('hand', L(['This week: {0}! {1} Tap here for the week\'s goals.', 'Den här veckan: {0}! {1} Tryck här för veckans mål.'], L(handTema().namn), L(handTema().text)),
     { mal: 'handelse', ik: 'pokal', farg: ['#fff0a0', '#f6d050', '#c8962c'], giltig: handAktiv }); return; }
+  // golv och väggar (s7): när diamanterna räcker till en stil, en gång; trycket på Bygg öppnar fliken Dekor
+  if(!S.tips.tema && niva() >= 4 && S.dia >= 40){ visaTips('tema', L(['New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.', 'Nytt: golv och väggar! Neon, marmor eller gammal skola för diamanter. Tryck på Bygg och titta under Dekor.']),
+    { mal: 'bygg', ik: 'diamant', efter: () => { if(R.modal && R.modal.typ === 'bygg'){ R.flik = 'dekor'; R.scroll = 0; } } }); return; }
   // gymkedjan (s4): när stadsarenans fasta mål är klara, en gång
   if(!S.tips.kedja && sistaGym() && S.mal >= MAL.length){ visaTips('kedja', L(['You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.', 'Du äger landets största gym! Tryck här för att öppna {0} i en ny stad med +25 % intäkt.'], S.gymNamn),
     { mal: 'gymstege', ik: 'bygg', farg: ['#fff0a0', '#f6d050', '#c8962c'], giltig: kanNyStad }); return; }
@@ -2271,7 +2334,7 @@ window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: 
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla, nyttGolv: () => { OCC = occ(); },
   gymRuta: () => ({ x0: zsx(IX) - 16 * R.zoom, x1: zsx(IX + IC()) + 16 * R.zoom, y0: zsy(IY) - 64 * R.zoom, y1: zsy(IY + IR()) + 16 * R.zoom }),
-  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, inkMult, sondag: (v) => { R.sondagTest = !!v; }, handelse: (id) => { R.handTest = id; S.hand = null; if(id) handKoll(); return S.hand; }, handBonus, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, inkMult, sondag: (v) => { R.sondagTest = !!v; }, handelse: (id) => { R.handTest = id; S.hand = null; if(id) handKoll(); return S.hand; }, handBonus, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, malForbi: () => { let i = 0; while(i++ < 50 && malKlart(malNr(S.mal))) S.mal++; return S.mal; }, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }

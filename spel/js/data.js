@@ -171,6 +171,24 @@ export const HANDELSER = {
   sommar: { namn: ['Summer body', 'Sommarkroppen'], kort: ['Summer', 'Sommar'], text: ['Arms, classes and boxing pay +50% this week.', 'Armar, pass och boxning ger +50 % den här veckan.'], typer: ['curl', 'yoga', 'pump', 'spin', 'hyrox', 'boxa', 'ring'], farg: ['gul', 'turk'] },
 };
 export const HAND_ROTATION = ['maraton', 'styrka', 'sommar'];
+
+// Golv och väggar (s7): köps en gång för diamanter och gäller i alla gym (även i nästa stad); sedan byter spelaren fritt.
+// g/v = golvtypen och väggstilen i grafik.js (golvRuta/vaggRuta). «Gymmets eget» (null) följer lokalen som förut.
+export const TEMA = {
+  golv: [
+    { id: 'tra', g: 1, dia: 40, namn: ['Wooden floor', 'Trägolv'] },
+    { id: 'marmor', g: 3, dia: 60, namn: ['Marble', 'Marmor'] },
+    { id: 'neon', g: 4, dia: 60, namn: ['Neon', 'Neon'] },
+    { id: 'skola', g: 5, dia: 60, namn: ['Old school', 'Gammal skola'] },
+  ],
+  vagg: [
+    { id: 'tegel', v: 0, dia: 40, namn: ['Brick', 'Tegel'] },
+    { id: 'malad', v: 1, dia: 40, namn: ['Painted', 'Målad'] },
+    { id: 'arena', v: 3, dia: 60, namn: ['Arena', 'Arena'] },
+    { id: 'neon', v: 4, dia: 60, namn: ['Neon', 'Neon'] },
+    { id: 'skola', v: 5, dia: 60, namn: ['Old school', 'Gammal skola'] },
+  ],
+};
 export const HAND_DIA = 50;
 
 export const STEG_XP = [0, 6, 20];          // xp för steg 1 (i form) och 2 (stark)

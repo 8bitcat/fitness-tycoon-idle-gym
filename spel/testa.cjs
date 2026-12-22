@@ -60,7 +60,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if((await S()).modal){ await bild('efter-guiden-modal'); await stang(); }
   await bild('spelet');
   // stjärnmedlemmar (s2) kommer bara i sin egen del av testet, så att deras tips inte står i vägen för de andra tipsen
-  await p.evaluate(() => { window.SPEL.S().stjNasta = Date.now() + 864e5; window.SPEL.S().tips.hand = 1; window.SPEL.S().tips.lyft = 1; });   // stjärnmedlemmar (s2) och veckans tips (s5) bara i sina egna block
+  await p.evaluate(() => { window.SPEL.S().stjNasta = Date.now() + 864e5; window.SPEL.S().tips.hand = 1; window.SPEL.S().tips.lyft = 1; window.SPEL.S().tips.tema = 1; });   // stjärnmedlemmar (s2) och veckans tips (s5) bara i sina egna block
 
   // ---- alla skärmar ----
   await p.evaluate(() => window.SPEL.ge(500000, 500));
@@ -507,7 +507,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   // ger mynt och alla tre 50 diamanter och en pokal på väggen; vimplarna hänger på bakväggen medan veckan pågår
   { if((await S()).modal) await stang();
     const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const spar = JSON.stringify(s);
-      s.mal = Math.max(s.mal, 9); s.pokaler = []; delete s.tips.hand; R.tips = null; R.modal = null; R.folk.length = 0; s.pol.length = 0;
+      s.mal = Math.max(s.mal, 9); window.SPEL.malForbi(); s.pokaler = []; delete s.tips.hand; R.tips = null; R.modal = null; R.folk.length = 0; s.pol.length = 0;
       const h = window.SPEL.handelse('maraton'); window.SPEL.fart(1); window.SPEL.zoom(null); window.SPEL.tipsKoll();
       return { spar, h: h && { id: h.id, n: h.n, mynt: h.mynt }, tips: window.SPEL.tips(), bonus: [window.SPEL.handBonus('spring'), window.SPEL.handBonus('bank')] }; });
     console.log('veckans händelse:', JSON.stringify(fore.h), 'tips:', fore.tips && fore.tips.text);
@@ -545,7 +545,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   // ger 0–99 poäng, första försöket ger 10 diamanter, och bästa poängen går till servern som «tips» i /dag
   { if((await S()).modal) await stang();
     const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const spar = JSON.stringify(s);
-      s.mal = Math.max(s.mal, 12); s.lyft = null; delete s.tips.lyft; s.medl.forEach((m, i) => { if(i < 3) m.xp = Math.max(m.xp, [25, 12, 4][i]); });
+      s.mal = Math.max(s.mal, 12); window.SPEL.malForbi(); s.lyft = null; delete s.tips.lyft; s.medl.forEach((m, i) => { if(i < 3) m.xp = Math.max(m.xp, [25, 12, 4][i]); });
       R.tips = null; R.modal = null; s.pol.length = 0; window.SPEL.sondag(true); window.SPEL.fart(1); window.SPEL.zoom(null); window.SPEL.tipsKoll();
       return { spar, dia: s.dia, medl: s.medl.length, tips: window.SPEL.tips() }; });
     console.log('söndag:', fore.medl, 'medlemmar, tips:', fore.tips && fore.tips.text);
@@ -583,6 +583,38 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
       await p.waitForTimeout(200); await bild('lyft-topplista');
     }
     await p.evaluate((spar) => { const s = window.SPEL.S(), R = window.SPEL.R(); window.SPEL.sondag(false); for(const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(spar)); s.tips.lyft = 1; R.vlista = null; R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.spar); }
+
+  // golv och väggar (s7): tipset pekar på Bygg och öppnar fliken Dekor, kortet där öppnar rutan, neongolvet kostar 60
+  // diamanter en gång, gymmets eget golv är gratis och ett köpt golv kan väljas igen utan att kosta något
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const spar = JSON.stringify(s);
+      s.mal = Math.max(s.mal, 12); window.SPEL.malForbi(); s.dia = 200; delete s.tips.tema; s.tema = { golv: null, vagg: null, kopt: {} };
+      R.tips = null; R.modal = null; s.pol.length = 0; window.SPEL.fart(1); window.SPEL.zoom(null); window.SPEL.tipsKoll();
+      return { spar, tips: window.SPEL.tips() }; });
+    console.log('golv och väggar, tips:', fore.tips && fore.tips.text);
+    if(!fore.tips || fore.tips.id !== 'tema' || fore.tips.mal !== 'bygg') fel.push('tipset om golv och väggar: ' + JSON.stringify(fore.tips));
+    await p.waitForTimeout(150); await bild('tema-tips');
+    if(!(await tryck(/^bygg$/))) fel.push('Bygg gick inte att trycka på');
+    const flik = await p.evaluate(() => { const R = window.SPEL.R(); return { modal: R.modal && R.modal.typ, flik: R.flik, tips: !!R.tips }; });
+    if(flik.modal !== 'bygg' || flik.flik !== 'dekor' || flik.tips) fel.push('tipset öppnade inte Dekor: ' + JSON.stringify(flik));
+    await p.waitForTimeout(150); await bild('tema-dekor');
+    if(!(await tryck(/^tema$/))) fel.push('Visa (golv och väggar) gick inte att trycka på');
+    if((await S()).modal !== 'tema') fel.push('rutan Golv och väggar öppnades inte');
+    await bild('tema-ruta');
+    if(!(await tryck(/^tema-golv-neon$/))) fel.push('neongolvet gick inte att trycka på');
+    const k1 = await p.evaluate(() => { const s = window.SPEL.S(); return { dia: s.dia, tema: JSON.parse(JSON.stringify(s.tema)) }; });
+    if(k1.dia !== 140 || k1.tema.golv !== 'neon' || !k1.tema.kopt['golv.neon']) fel.push('köpet av neongolvet: ' + JSON.stringify(k1));
+    await p.waitForTimeout(200); await bild('tema-neon-vald');
+    if(!(await tryck(/^tema-golv-eget$/))) fel.push('gymmets eget golv gick inte att trycka på');
+    if(!(await tryck(/^tema-golv-neon$/))) fel.push('neongolvet gick inte att välja igen');
+    await p.evaluate(() => { window.SPEL.R().scroll = 400; }); await p.waitForTimeout(200);   // väggarna ligger under golven
+    if(!(await tryck(/^tema-vagg-neon$/))) fel.push('neonväggen gick inte att trycka på');
+    const k2 = await p.evaluate(() => { const s = window.SPEL.S(); return { dia: s.dia, tema: JSON.parse(JSON.stringify(s.tema)) }; });
+    if(k2.dia !== 80 || k2.tema.golv !== 'neon' || k2.tema.vagg !== 'neon') fel.push('neongolvet igen och neonväggen: ' + JSON.stringify(k2));
+    await stang(); await p.waitForTimeout(200); await bild('tema-gymmet-neon');
+    await p.evaluate(() => { const s = window.SPEL.S(); s.dia = 200; s.tema = { golv: 'skola', vagg: 'skola', kopt: { 'golv.skola': 1, 'vagg.skola': 1 } }; });
+    await p.waitForTimeout(200); await bild('tema-gymmet-skola');
+    await p.evaluate((spar) => { const s = window.SPEL.S(), R = window.SPEL.R(); for(const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(spar)); s.tips.tema = 1; R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.spar); }
 
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();
