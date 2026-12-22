@@ -973,7 +973,7 @@ function ritaHud(){
   // små knappar till vänster ovanför, 44 punkter höga och med namnet under
   for(const [i, id, namn, farg, ik] of [[0, 'kompisar', L(['Friends', 'Kompisar']), 'lila', 'kompis'], [1, 'album', L(['Album', 'Album']), 'tra', 'album']]){
     const bx = 8 + i * 64;
-    knapp(id, bx, ky - 68, 56, 44, '', () => oppna(id), { farg, ik, platt: 1 });
+    knapp(id, bx, ky - 68, 56, 44, '', () => oppna(id), { farg, ik, platt: 1, prick: id === 'kompisar' && lyftVantar() });   // söndag: lyfttävlingen väntar (s6)
     txt(namn, bx + 28, ky - 13, { size: 11, bold: 1, farg: '#fff8ec', kant: '#2a1c1e', align: 'center', max: 62 });
     yta(id + '-namn', bx, ky - 22, 56, 18, () => oppna(id)); }
   if(S.turbo > Date.now()){ const k = Math.ceil((S.turbo - Date.now()) / 60e3); lapp(W - 112, ky - 46, 104, 34, { nal: '#f6d050' }); rit(G.ikon('blixt'), W - 108, ky - 45); txt(L(['x2 · {0} min', 'x2 · {0} min'], k), W - 72, ky - 29, { size: 13, bold: 1 }); }
@@ -1094,7 +1094,7 @@ const MODAL = {
     const lista = saker.length ? L(['+50%: {0}', '+50 %: {0}'], saker.join(', ')) : '';
     const tw = r.w - 84, nT = rader(L(T.text), tw, 13).length, nL = lista ? rader(lista, tw, 12).length : 0, hh = 44 + nT * 16 + nL * 15;
     lapp(r.x + 2, y, r.w - 4, hh, { nal: FARG[T.farg[0]][1], farg: ['#fff0a0', '#f6d050', '#c8962c'] });
-    g.drawImage(G.ikon('pokal'), r.x + 12, y + 14, 48, 48);
+    rit(G.ikon('pokal'), r.x + 20, y + 16);
     stycke(L(T.text), r.x + 70, y + 18, tw, { size: 13, lh: 16, bold: 1 });
     if(lista) stycke(lista, r.x + 70, y + 20 + nT * 16, tw, { size: 12, lh: 15, farg: '#6e4a10' });
     const k = dagarKvar(); txt(k <= 1 ? L(['Last day!', 'Sista dagen!']) : L(['{0} days left', '{0} dagar kvar'], k), r.x + 70, y + hh - 16, { size: 12, bold: 1, farg: k <= 1 ? '#c23e3a' : '#7c4a2a', max: tw });
@@ -1126,6 +1126,60 @@ const MODAL = {
       }
       y += h; }
     klippSlut(r, y + R.scroll - r.y);
+  },
+  lyft(M){
+    const r = modalRam(L(['City\'s strongest', 'Stadens starkaste']));
+    let y = r.y + 4;
+    const m = M.l[Math.min(M.i, 2)];
+    if(M.fas !== 'klar'){
+      txt(L(['Lift {0} of 3', 'Lyft {0} av 3'], M.i + 1) + ' · ' + m.n + ' · ' + L(STEGNAMN[steg(m)]), r.x + 4, y + 10, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e', max: r.w - 8 });
+      y += 28;
+      // scenen: medlemmen med stången, och mätaren till höger
+      const sh = 240; lapp(r.x, y, r.w, sh, { nal: false, farg: ['#f0e4cc', '#e8d4b4', '#c8a878'] });
+      const pose = M.fas === 'sikta' ? ['knaboj', 0] : M.t < 0.4 ? ['knaboj', 2] : M.poang[M.poang.length - 1] >= 12 ? ['lyft', 0] : ['ledsen', 0];
+      // lyftplattformen och medlemmen i spelets vanliga skala (1 bildpunkt = 2×2), så att pixlarna är lika stora som i gymmet
+      const fc = G.figur(m.l, steg(m), pose[0], pose[1], false, 0, m.g), cx = r2(r.x + (r.w - 90) / 2), gy = y + sh - 48;
+      g.fillStyle = '#56321e'; g.fillRect(cx - 62, gy, 124, 20); g.fillStyle = '#a46a3a'; g.fillRect(cx - 60, gy + 2, 120, 16); g.fillStyle = '#e8b878'; g.fillRect(cx - 60, gy + 2, 120, 2);
+      g.fillStyle = '#7a4e3a'; g.fillRect(cx - 2, gy + 4, 4, 12);
+      rit(fc, cx - fc.width, gy + 4 - fc.height * 2);
+      const mx = r.x + r.w - 76, my = y + 24, mw = 36, mh = sh - 60;
+      g.fillStyle = '#2a1c1e'; g.fillRect(mx - 4, my - 4, mw + 8, mh + 8);
+      g.fillStyle = '#7a4e3a'; g.fillRect(mx, my, mw, mh);
+      const fy = r2(my + mh * (1 - M.mitt - M.falt / 2)), fh = r2(mh * M.falt);
+      g.fillStyle = '#67a63e'; g.fillRect(mx, fy, mw, fh); g.fillStyle = '#a8d65a'; g.fillRect(mx, fy, mw, 2);
+      const py = r2(my + mh * (1 - M.p));
+      g.fillStyle = '#2a1c1e'; g.fillRect(mx - 12, py - 4, mw + 24, 8); g.fillStyle = '#f6d050'; g.fillRect(mx - 10, py - 2, mw + 20, 4);
+      if(M.fas === 'lyfter') txt(M.text, r.x + r.w / 2 - 40, y + 30, { size: 20, bold: 1, align: 'center', farg: '#fff8ec', kant: '#56321e', max: r.w - 120 });
+      y += sh + 10;
+      // poängen hittills
+      for(let i = 0; i < 3; i++){ const bx = r.x + i * r2(r.w / 3), bw = r2(r.w / 3) - 6;
+        lapp(bx, y, bw, 44, { nal: false, farg: i < M.poang.length ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
+        txt(i < M.poang.length ? L(['{0} points', '{0} poäng'], M.poang[i]) : '–', bx + bw / 2, y + 22, { size: 14, bold: 1, align: 'center', max: bw - 8 }); }
+      y += 56;
+      stycke(L(['Tap when the marker is in the green zone.', 'Tryck när markören är i det gröna fältet.']), r.x + 4, y + 8, r.w - 8, { size: 13, lh: 16, farg: '#fff8ec', kant: '#56321e' });
+      knapp('lyftKnapp', r.x, r.y + r.h - 64, r.w, 60, L(['Lift!', 'Lyft!']), () => lyftTryck(M), { farg: 'gul', ik: 'hantel', size: 20, av: M.fas !== 'sikta', avFn: () => {} });
+      return;
+    }
+    // resultatet och söndagens topplista
+    const L0 = lyftIdag(), kvar = LYFT_FORSOK - L0.forsok, basta = M.l.reduce((a, b) => (b.xp > a.xp ? b : a), M.l[0]);
+    lapp(r.x, y, r.w, 168, { nal: '#e8604c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
+    rit(G.figur(basta.l, steg(basta), 'jubel', Math.floor(R.t * 4), false, 0, basta.g), r.x + 24, y + 30);
+    txt(L(['{0} points', '{0} poäng'], M.summa), r.x + 130, y + 40, { size: 24, bold: 1, max: r.w - 140 });
+    txt(M.poang.join(' + '), r.x + 130, y + 68, { size: 13, farg: '#6e4a10', max: r.w - 140 });
+    txt(L(['Best today: {0}', 'Bästa i dag: {0}'], L0.basta), r.x + 130, y + 94, { size: 14, bold: 1, max: r.w - 140 });
+    if(M.dia){ rit(G.ikon('diamant'), r.x + 126, y + 110); txt(L(['You competed: +{0} diamonds', 'Du tävlade: +{0} diamanter'], M.dia), r.x + 164, y + 128, { size: 12, bold: 1, max: r.w - 174 }); }
+    y += 180;
+    txt(L(['Today\'s lifts', 'Dagens lyft']), r.x + 4, y + 8, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+    y += 22;
+    const lista = lyftLista();
+    lista.slice(0, 5).forEach((v, i) => { lapp(r.x, y + 4, r.w, 40, { nal: false, farg: v.jag ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
+      txt(`${i + 1}. ${v.namn}`, r.x + 12, y + 24, { size: 14, bold: v.jag ? 1 : 0, max: r.w - 110 });
+      txt(L(['{0} p', '{0} p'], v.p), r.x + r.w - 12, y + 24, { size: 14, bold: 1, align: 'right' }); y += 44; });
+    if(lista.length === 1) stycke(L(['Invite friends and see who has the strongest gym on Sunday.', 'Bjud in kompisar och se vem som har det starkaste gymmet på söndag.']), r.x + 4, y + 14, r.w - 8, { size: 13, farg: '#fff8ec', kant: '#56321e' });
+    const bw = r2(r.w / 2) - 4;
+    if(kvar > 0) knapp('lyftIgen', r.x, r.y + r.h - 56, bw, 52, L(['Try again ({0} left)', 'Försök igen ({0} kvar)'], kvar), lyftStart, { farg: 'orange', size: 13 });
+    else txt(L(['No tries left – see you next Sunday!', 'Inga försök kvar – vi ses nästa söndag!']), r.x + bw / 2, r.y + r.h - 30, { size: 12, bold: 1, align: 'center', farg: '#fff8ec', kant: '#56321e', max: bw });
+    knapp('lyftKlar', r.x + bw + 8, r.y + r.h - 56, bw, 52, L(['Done', 'Klart']), () => { R.modal = null; oppna('kompisar'); }, { farg: 'gron', size: 15 });
   },
   nystad(M){
     const text = L(['Start again in a basement? Coins, machines, staff, members and goals start over. Diamonds, purchases, star cards and the bonus stay.', 'Börja om i en källare? Mynt, maskiner, personal, medlemmar och mål börjar om. Diamanter, köp, stjärnkort och bonusen står kvar.']);
@@ -1492,6 +1546,13 @@ const MODAL = {
       toast(res?.ok ? L(['Friend added!', 'Kompisen är tillagd!']) : res?.fel === 'nat' ? L(['Not connected – try again later', 'Inte ansluten – försök igen senare']) : res?.fel === 'egen' ? L(['That is your own code.', 'Det är din egen kod.']) : L(['Could not add the code.', 'Koden gick inte att lägga till.']));
       R.vlista = null; hamtaVanner(); }, { farg: 'gron', size: 14 });
     y += 56;
+    y += lyftKort(r, y);   // söndagens lyfttävling (s6)
+    if(sondag() && lyftKan()){   // på söndagar: lyftpoängen i stället för inblippningarna
+      txt(L(['City\'s strongest – Sunday lift', 'Stadens starkaste – söndagens lyft']), r.x + 4, y + 8, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e', max: r.w - 8 }); y += 22;
+      lyftLista().slice(0, 8).forEach((v, i) => { lapp(r.x, y + 4, r.w, 40, { nal: false, farg: v.jag ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
+        txt(`${i + 1}. ${v.namn}`, r.x + 12, y + 24, { size: 14, bold: v.jag ? 1 : 0, max: r.w - 110 });
+        txt(L(['{0} p', '{0} p'], v.p), r.x + r.w - 12, y + 24, { size: 14, bold: 1, align: 'right' }); y += 44; });
+      return; }
     txt(L(['City\'s strongest – today', 'Stadens starkaste – i dag']), r.x + 4, y + 8, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
     y += 22;
     const lista = [{ namn: L(['You', 'Du']) + ' (' + S.smek + ')', idag: S.idagDag === idag() ? S.idagIn : 0, inne: true, jag: 1 }].concat((R.vlista?.vanner || PL.vanner.cachad()?.vanner || []).map(v => ({ namn: v.namn, idag: v.idag?.stjarnor || 0, inne: v.inne })));
@@ -1678,6 +1739,67 @@ function buTick(dt){
   if(B.t >= B.slut){ R.bu = null; ljud('fanfar'); R.fyrverk.push({ t: 0 });
     oppna('belon', { titel: L(B.nx.namn), text: L(['The gym is bigger now. More room for machines and members!', 'Gymmet är större nu. Mer plats för maskiner och medlemmar!']), ik: 'bygg' });
     gladtOgonblick('lokal'); spara(); }
+}
+// ---------- stadens starkaste: söndagens lyfttävling (s6) ----------
+// Varje söndag lyfter spelarens tre starkaste medlemmar. En markör åker upp och ner bredvid stången, och ett tryck när den
+// står i det gröna fältet ger ett bra lyft (0–33 poäng per lyft, 0–99 totalt). Starkare medlemmar får ett bredare fält.
+// Tre försök per söndag; det bästa skickas som «tips» i /dag (servern höjer talet men sänker det aldrig) och jämförs med
+// kompisarnas i Kompisar. Första försöket varje söndag ger 10 diamanter. Från nivå 3.
+const LYFT_DIA = 10, LYFT_FORSOK = 3;
+const sondag = () => R.sondagTest || new Date().getDay() === 0;
+const lyftare = () => { const l = [...S.medl].sort((a, b) => b.xp - a.xp).slice(0, 3); while(l.length && l.length < 3) l.push(l[0]); return l; };
+const lyftKan = () => S.guide.klar && niva() >= 3 && S.medl.length > 0;
+const lyftIdag = () => (S.lyft && S.lyft.dag === idag() ? S.lyft : { dag: idag(), basta: 0, forsok: 0, belonad: false });
+const lyftVantar = () => sondag() && lyftKan() && lyftIdag().forsok === 0;
+const lyftFalt = (m) => Math.min(0.34, 0.16 + 0.05 * steg(m) + Math.min(0.06, m.xp / 300));   // det gröna fältets höjd (0–1)
+function lyftStart(){
+  if(!sondag() || !lyftKan() || lyftIdag().forsok >= LYFT_FORSOK) return;
+  const l = lyftare();
+  oppna('lyft', { l, i: 0, fas: 'sikta', t: 0, p: 0, poang: [], mitt: 0.72, falt: lyftFalt(l[0]) });
+}
+function lyftTryck(M){
+  if(M.fas !== 'sikta') return;
+  const d = Math.abs(M.p - M.mitt), halv = M.falt / 2;
+  const p = d <= halv ? Math.round(33 - d / halv * 8) : Math.max(0, Math.round(24 - (d - halv) * 60));
+  M.poang.push(p); M.fas = 'lyfter'; M.t = 0;
+  ljud(p >= 25 ? 'fanfar' : p >= 12 ? 'kassa' : 'oj');
+  M.text = p >= 30 ? L(['Perfect lift!', 'Perfekt lyft!']) : p >= 12 ? L(['Good lift!', 'Bra lyft!']) : L(['Missed!', 'Miss!']);
+  if(p >= 25) R.fyrverk.push({ t: 0 });
+}
+function lyftTick(M, dt){
+  M.t += dt;
+  if(M.fas === 'sikta'){ const fart = 1.6 + M.i * 0.45; M.p = (1 - Math.cos(M.t * fart * Math.PI)) / 2; }
+  else if(M.fas === 'lyfter' && M.t >= 1.3){
+    if(M.i < 2){ M.i++; M.fas = 'sikta'; M.t = 0; M.falt = lyftFalt(M.l[M.i]); }
+    else lyftKlar(M);
+  }
+}
+function lyftKlar(M){
+  M.fas = 'klar'; M.summa = M.poang.reduce((a, b) => a + b, 0);
+  const L0 = lyftIdag(), fore = L0.basta;
+  S.lyft = { dag: L0.dag, basta: Math.max(L0.basta, M.summa), forsok: L0.forsok + 1, belonad: L0.belonad };
+  if(!S.lyft.belonad){ S.lyft.belonad = true; ge(0, LYFT_DIA); M.dia = LYFT_DIA; }
+  PL.h('lyft', { plats: 'f' + S.lyft.forsok, poang: M.summa });
+  spara();
+  if(S.lyft.basta > fore) PL.tillServern({ nu: true });   // ny bästa: kompisarna ser den direkt
+}
+// topplistan för söndagen: jag och kompisarna som har lyft i dag
+const lyftLista = () => [{ namn: L(['You', 'Du']) + ' (' + S.smek + ')', p: lyftIdag().basta, jag: 1 }]
+  .concat((R.vlista?.vanner || PL.vanner.cachad()?.vanner || []).filter(v => v.idag && v.idag.tips > 0).map(v => ({ namn: v.namn, p: v.idag.tips })))
+  .sort((a, b) => b.p - a.p);
+// kortet överst i Kompisar
+function lyftKort(r, y){
+  const L0 = lyftIdag(), kvar = LYFT_FORSOK - L0.forsok, text = L(['Your three strongest members lift against your friends\'.', 'Dina tre starkaste medlemmar lyfter mot kompisarnas.']);
+  const n = rader(text, r.w - 186, 12).length, h = sondag() ? Math.max(92, 54 + n * 15 + (L0.forsok ? 18 : 0)) : 54;   // kortet växer med texten
+  lapp(r.x, y, r.w, h - 8, { nal: '#e8604c', farg: sondag() ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
+  rit(G.ikon('hantel'), r.x + 10, y + 8);
+  if(!sondag()){ stycke(L(['Every Sunday: a lift contest against your friends.', 'Varje söndag: lyfttävling mot dina kompisar.']), r.x + 50, y + 18, r.w - 60, { size: 12, lh: 15, bold: 1 }); return h; }
+  txt(L(['Sunday lift contest', 'Söndagens lyfttävling']), r.x + 50, y + 18, { size: 14, bold: 1, max: r.w - 60 });
+  if(!lyftKan()){ txt(L(['Opens at level 3.', 'Öppnar på nivå 3.']), r.x + 50, y + 42, { size: 12, farg: '#7c4a2a', max: r.w - 60 }); return h; }
+  stycke(text, r.x + 50, y + 34, r.w - 186, { size: 12, lh: 15 });
+  if(L0.forsok) txt(L(['Best today: {0}', 'Bästa i dag: {0}'], L0.basta), r.x + 50, y + 42 + n * 15, { size: 12, bold: 1, farg: '#6e4a10', max: r.w - 186 });
+  knapp('tavla', r.x + r.w - 126, y + 22, 116, 44, kvar > 0 ? L(['Compete', 'Tävla']) : L(['Done', 'Klart']), lyftStart, { farg: 'orange', size: 14, av: kvar <= 0, avFn: () => toast(L(['No tries left – see you next Sunday!', 'Inga försök kvar – vi ses nästa söndag!'])) });
+  return h;
 }
 // ---------- veckans händelse (s5) ----------
 // Ett tema i 7 dagar (data.js HANDELSER): träningen i temat ger +50 % (Nyårslöftet: fler medlemmar), tre mål med mynt,
@@ -1942,7 +2064,7 @@ function uppdatera(dt){
   for(const f of R.folk) folkTick(f, dt);
   R.folk = R.folk.filter(f => f.ts !== 'borta');
   for(const p of R.pers) persTick(p, dt);
-  buTick(dt); dammTick(dt); glidTick(dt); landTick(dt); passTick(dt);
+  buTick(dt); dammTick(dt); glidTick(dt); landTick(dt); passTick(dt); if(R.modal && R.modal.typ === 'lyft') lyftTick(R.modal, dt);
   if(turboPa() !== !!R.turboPa){ R.turboPa = turboPa(); musikFart(R.turboPa ? 1.12 : 1); }   // musiken går fortare under turbo (a10)
   for(const o of R.spoken) o.t += dt; R.spoken = R.spoken.filter(o => o.t < 0.5);
   R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
@@ -2038,6 +2160,9 @@ function tipsKoll(){
   if(S.stj && !S.tips.stj){ const f = R.folk.find(f => f.m === S.stj && f.ts !== 'in' && f.ts !== 'ut');
     if(f){ const m = S.stj; visaTips('stj', L(['Star member! {0} wants to {1} and needs {2} sessions. Reward: {3} diamonds and a gold card in the album.', 'Stjärnmedlem! {0} vill {1} och behöver {2} pass. Belöning: {3} diamanter och ett guldkort i albumet.'], m.n, L(STJARNMAL[m.mal].namn), m.krav, STJ_DIA),
       { ik: 'stjarna', farg: ['#fff0a0', '#f6d050', '#c8962c'], ytor: ['stjarnmedlem'], giltig: () => S.stj === m, varld: () => R.folk.includes(f) && !f.dold && f.ts !== 'ut' ? { x: f.x, y: f.y - (G.FAY * 2 + 30) / TS } : null }); return; } }
+  // söndagens lyfttävling (s6): första söndagen, en gång
+  if(!S.tips.lyft && lyftVantar()){ visaTips('lyft', L(['It\'s Sunday: lift contest! Tap Friends and let your three strongest members lift against your friends\'.', 'Det är söndag: lyfttävling! Tryck på Kompisar och låt dina tre starkaste medlemmar lyfta mot kompisarnas.']),
+    { mal: 'kompisar', ik: 'hantel', giltig: lyftVantar }); return; }
   // veckans händelse (s5): första veckan, en gång
   if(!S.tips.hand && handAktiv()){ visaTips('hand', L(['This week: {0}! {1} Tap here for the week\'s goals.', 'Den här veckan: {0}! {1} Tryck här för veckans mål.'], L(handTema().namn), L(handTema().text)),
     { mal: 'handelse', ik: 'pokal', farg: ['#fff0a0', '#f6d050', '#c8962c'], giltig: handAktiv }); return; }
@@ -2120,7 +2245,7 @@ async function start(){
   PL.startaStats(befintlig);
   PL.startaButik(() => {});
   PL.startaNotiser({ lage: () => { const tak = kassaTim() * 3600e3; return { kassaFull: S.ips > 0 ? Date.now() + tak : null, kassaSumma: fmt(S.ips * kassaTim() * 3600 * 0.5), gym: S.gymNamn, ko: Math.min(9, 3 + niva()) }; },
-    serverInfo: () => ({ namn: S.smek, stjarnor: Math.round(R.betyg * 10) / 10, svit: S.dag.svit, idag: S.idagDag === idag() ? S.idagIn : 0 }), oppnad: () => {} });
+    serverInfo: () => ({ namn: S.smek, stjarnor: Math.round(R.betyg * 10) / 10, svit: S.dag.svit, idag: S.idagDag === idag() ? S.idagIn : 0, tips: S.lyft && S.lyft.dag === idag() ? S.lyft.basta : 0 }), oppnad: () => {} });
   PL.startaUppdatering();
   hamtaVanner();
   document.addEventListener('visibilitychange', () => { if(document.hidden) spara(); });
@@ -2146,7 +2271,7 @@ window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: 
   spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
   kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla, nyttGolv: () => { OCC = occ(); },
   gymRuta: () => ({ x0: zsx(IX) - 16 * R.zoom, x1: zsx(IX + IC()) + 16 * R.zoom, y0: zsy(IY) - 64 * R.zoom, y1: zsy(IY + IR()) + 16 * R.zoom }),
-  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, inkMult, handelse: (id) => { R.handTest = id; S.hand = null; if(id) handKoll(); return S.hand; }, handBonus, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
+  zoom: (z) => { if(z == null){ R.zoom = zoomPassa(); S.zoom = null; } else { R.zoom = snapZoom(z); S.zoom = R.zoom; } centrera(); return R.zoom; }, zoomSteg, spawna, personal: personalPa, passLage, startaPass, inkMult, sondag: (v) => { R.sondagTest = !!v; }, handelse: (id) => { R.handTest = id; S.hand = null; if(id) handKoll(); return S.hand; }, handBonus, tips: () => R.tips && { id: R.tips.id, text: R.tips.text, mal: R.tips.mal }, tipsKoll, offline: (sek) => { R.modal = null; offlineRuta(sek); return R.modal; } };
 // provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
 function bot(o = {}){
   if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }

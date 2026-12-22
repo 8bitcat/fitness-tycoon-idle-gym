@@ -194,13 +194,16 @@ export function tillServern(o = {}){
     const i = serverInfo() || {}, nu = Date.now();
     const reg = { namn: i.namn, sprak: LANG, token: N.token && !N.av ? N.token : null, rang: i.stjarnor | 0, streak: i.svit | 0 };
     const nyckel = JSON.stringify(reg), id = JSON.stringify([reg.namn, reg.sprak, reg.token]);
+    // tips = söndagens lyftpoäng (s6, 0–99): servern höjer talet samma dag men sänker det aldrig. o.nu skickar direkt när
+    // poängen har höjts (högst tre försök per söndag), annars följer den med som vanligt.
     const dagen = () => {
-      if(!(i.idag > 0)) return;
+      const tips = Math.min(99, i.tips | 0);
+      if(!(i.idag > 0) && !(tips > 0)) return;
       const d = new Date(), dag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const nyDag = dag !== dagSkickad.dag, andrad = i.idag !== dagSkickad.idag;
-      if(!nyDag && !(andrad && (o.gomd || nu - dagSkickad.t >= DAG_PAUS))) return;
-      dagSkickad = { dag, idag: i.idag, t: nu }; serverRaknare.dag++;
-      vanner.rapportera({ dag, stjarnor: Math.min(99, i.idag), streak: i.svit | 0, rang: i.stjarnor | 0 });
+      const nyDag = dag !== dagSkickad.dag, andrad = i.idag !== dagSkickad.idag || tips > (dagSkickad.tips | 0);
+      if(!nyDag && !(andrad && (o.gomd || o.nu || nu - dagSkickad.t >= DAG_PAUS))) return;
+      dagSkickad = { dag, idag: i.idag, tips, t: nu }; serverRaknare.dag++;
+      vanner.rapportera({ dag, stjarnor: Math.min(99, i.idag | 0), tips, streak: i.svit | 0, rang: i.stjarnor | 0 });
     };
     const skickaReg = regSkickad === null || id !== regId || (nyckel !== regSkickad && nu - regT >= DAG_PAUS);
     if(skickaReg && !regPagar && nu - regFel >= REG_OMFORSOK){

@@ -60,7 +60,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if((await S()).modal){ await bild('efter-guiden-modal'); await stang(); }
   await bild('spelet');
   // stjärnmedlemmar (s2) kommer bara i sin egen del av testet, så att deras tips inte står i vägen för de andra tipsen
-  await p.evaluate(() => { window.SPEL.S().stjNasta = Date.now() + 864e5; window.SPEL.S().tips.hand = 1; });   // stjärnmedlemmar (s2) och veckans tips (s5) bara i sina egna block
+  await p.evaluate(() => { window.SPEL.S().stjNasta = Date.now() + 864e5; window.SPEL.S().tips.hand = 1; window.SPEL.S().tips.lyft = 1; });   // stjärnmedlemmar (s2) och veckans tips (s5) bara i sina egna block
 
   // ---- alla skärmar ----
   await p.evaluate(() => window.SPEL.ge(500000, 500));
@@ -540,6 +540,49 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await p.evaluate(() => { const R = window.SPEL.R(); R.modal = null; R.tips = null; window.SPEL.zoom(null); }); await p.waitForTimeout(150); await bild('hand-vimplar');
     await p.evaluate(() => { window.SPEL.handelse('nyar'); window.SPEL.oppna('handelse'); }); await p.waitForTimeout(150); await bild('hand-nyar'); await stang();
     await p.evaluate((spar) => { const s = window.SPEL.S(), R = window.SPEL.R(); window.SPEL.handelse(null); for(const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(spar)); s.tips.hand = 1; R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.spar); }
+
+  // stadens starkaste (s6): på söndagar pekar ett tips på Kompisar, kortet där startar lyfttävlingen, tre lyft med markören
+  // ger 0–99 poäng, första försöket ger 10 diamanter, och bästa poängen går till servern som «tips» i /dag
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const spar = JSON.stringify(s);
+      s.mal = Math.max(s.mal, 12); s.lyft = null; delete s.tips.lyft; s.medl.forEach((m, i) => { if(i < 3) m.xp = Math.max(m.xp, [25, 12, 4][i]); });
+      R.tips = null; R.modal = null; s.pol.length = 0; window.SPEL.sondag(true); window.SPEL.fart(1); window.SPEL.zoom(null); window.SPEL.tipsKoll();
+      return { spar, dia: s.dia, medl: s.medl.length, tips: window.SPEL.tips() }; });
+    console.log('söndag:', fore.medl, 'medlemmar, tips:', fore.tips && fore.tips.text);
+    if(!fore.tips || fore.tips.id !== 'lyft' || fore.tips.mal !== 'kompisar') fel.push('tipset om lyfttävlingen: ' + JSON.stringify(fore.tips));
+    await p.waitForTimeout(150); await bild('lyft-tips');
+    if(!(await tryck(/^kompisar$/))) fel.push('Kompisar gick inte att trycka på');
+    await p.evaluate(() => { window.SPEL.R().vlista = { kod: '123456', vanner: [{ kod: '111111', namn: 'Mighty Moose', idag: { stjarnor: 4, tips: 61 } }, { kod: '222222', namn: 'Sunny Lynx', idag: { stjarnor: 2, tips: 38 } }] }; });
+    await p.waitForTimeout(200); await bild('lyft-kompisar');
+    if(await p.evaluate(() => !!window.SPEL.R().tips)) fel.push('tipset om lyfttävlingen stod kvar');
+    if(!(await tryck(/^tavla$/))) fel.push('Tävla gick inte att trycka på');
+    await p.waitForTimeout(200);
+    const m0 = await p.evaluate(() => { const M = window.SPEL.R().modal; return M && { typ: M.typ, fas: M.fas, falt: M.falt }; });
+    if(!m0 || m0.typ !== 'lyft' || m0.fas !== 'sikta') fel.push('lyfttävlingen startade inte: ' + JSON.stringify(m0));
+    else {
+      await bild('lyft-sikta');
+      // första lyftet med ett riktigt tryck (poängen beror på när), de två andra mitt i det gröna fältet
+      if(!(await tryck(/^lyftKnapp$/, 100))) fel.push('Lyft! gick inte att trycka på');
+      const f1 = await p.evaluate(() => { const M = window.SPEL.R().modal; return { fas: M.fas, poang: M.poang.slice() }; });
+      if(f1.fas !== 'lyfter' || f1.poang.length !== 1 || f1.poang[0] < 0 || f1.poang[0] > 33) fel.push('första lyftet: ' + JSON.stringify(f1));
+      for(let i = 1; i < 3; i++){
+        await p.evaluate(() => { window.SPEL.spola(1.4); const M = window.SPEL.R().modal; M.t = Math.acos(1 - 2 * M.mitt) / ((1.6 + M.i * 0.45) * Math.PI); window.SPEL.spola(0.01); M.p = M.mitt; });
+        await p.waitForTimeout(60);
+        await p.evaluate(() => { const R = window.SPEL.R(), M = R.modal; M.p = M.mitt; R.kn.find(k => k.id === 'lyftKnapp').f(); });
+        if(i === 1){ await p.evaluate(() => window.SPEL.spola(0.6)); await p.waitForTimeout(100); await bild('lyft-perfekt'); }
+      }
+      await p.evaluate(() => window.SPEL.spola(1.5)); await p.waitForTimeout(600);
+      const klar = await p.evaluate(() => { const s = window.SPEL.S(), M = window.SPEL.R().modal; return { fas: M && M.fas, poang: M && M.poang, summa: M && M.summa, lyft: s.lyft, dia: s.dia }; });
+      console.log('lyften:', JSON.stringify(klar));
+      if(klar.fas !== 'klar' || klar.poang[1] < 25 || klar.poang[2] < 25 || klar.lyft.basta !== klar.summa || klar.lyft.forsok !== 1 || klar.dia !== fore.dia + 10) fel.push('lyfttävlingens resultat: ' + JSON.stringify(klar));
+      const dag = stub.anrop.filter(a => a.vag === '/dag' && a.kropp && a.kropp.tips > 0).pop();
+      console.log('/dag med lyftpoängen:', JSON.stringify(dag && dag.kropp));
+      if(!dag || dag.kropp.tips !== klar.summa) fel.push('lyftpoängen skickades inte som tips i /dag: ' + JSON.stringify(dag && dag.kropp));
+      await bild('lyft-resultat');
+      if(!(await tryck(/^lyftKlar$/))) fel.push('Klart gick inte att trycka på');
+      await p.waitForTimeout(200); await bild('lyft-topplista');
+    }
+    await p.evaluate((spar) => { const s = window.SPEL.S(), R = window.SPEL.R(); window.SPEL.sondag(false); for(const k of Object.keys(s)) delete s[k]; Object.assign(s, JSON.parse(spar)); s.tips.lyft = 1; R.vlista = null; R.folk.length = 0; R.pers.length = 0; R.tips = null; R.modal = null; window.SPEL.nyttGolv(); window.SPEL.personal(); window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.spar); }
 
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();

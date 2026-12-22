@@ -4,7 +4,7 @@
 //
 //   const { stubbaServern } = require('./serverstub.cjs');            (från spel/: '../tools/serverstub.cjs')
 //   const stub = await stubbaServern(page, { nere: false });           före page.goto
-//   stub.anrop → [{ t, vag, metod }]    stub.per('/dag') → antal      stub.nere = true → 500 överallt från nu
+//   stub.anrop → [{ t, vag, metod, kropp }]    stub.per('/dag') → antal      stub.nere = true → 500 överallt från nu
 //
 // Svaren följer kontraktet i server/README.md. stats.8bitcat.io och appar.8bitcat.io får tomma svar, så att
 // provkörningarna inte heller syns i statistiken eller hämtar «Fler spel».
@@ -14,10 +14,10 @@ async function stubbaServern(page, o = {}) {
   const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
   await page.route(/^https:\/\/gym\.8bitcat\.io\//, (route) => {
     const q = route.request(), u = new URL(q.url()), vag = u.pathname;
-    stub.anrop.push({ t: Date.now(), vag, metod: q.method() });
+    let kropp = {}; try { kropp = JSON.parse(q.postData() || '{}') || {}; } catch { /* ingen kropp */ }
+    stub.anrop.push({ t: Date.now(), vag, metod: q.method(), kropp });
     if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET,POST,OPTIONS' } });
     if (stub.nere) return route.fulfill({ status: 500, contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: 'error code: 1101' });
-    let kropp = {}; try { kropp = JSON.parse(q.postData() || '{}') || {}; } catch { /* ingen kropp */ }
     if (vag === '/reg') return json(route, 200, { kod: KOD });
     if (vag === '/dag') return json(route, 200, { ok: true });
     if (vag === '/vanner') return json(route, 200, { kod: KOD, vanner: [] });
