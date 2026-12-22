@@ -1,11 +1,12 @@
 // Spelar igenom Fitness Tycoon som en ny spelare i iPhone-storlek (390×844, notch) och tar bilder av alla skärmar.
-// node spel/testa.cjs [--lang de] [--snabb]   → bilderna hamnar i spel/bilder/ (git ignorerar dem).
+// node spel/testa.cjs [--lang de] [--snabb] [--server-nere]   → bilderna hamnar i spel/bilder/ (git ignorerar dem).
 // Guiden spelas genom att trycka på de riktiga tryckytorna (window.SPEL.kn()), inte på fasta koordinater.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = __dirname, UT = path.join(ROT, 'bilder');
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
-const LANG = arg('--lang') || 'sv', SNABB = process.argv.includes('--snabb');
+const LANG = arg('--lang') || 'sv', SNABB = process.argv.includes('--snabb'), NERE = process.argv.includes('--server-nere');
+const { stubbaServern } = require('../tools/serverstub.cjs');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
 setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 480000);
 const T0 = Date.now();
@@ -14,10 +15,9 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   const port = srv.address().port; fs.mkdirSync(UT, { recursive: true });
   for(const f of fs.readdirSync(UT)) if(f.startsWith(LANG + '-')) fs.unlinkSync(path.join(UT, f));
   const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SNABB ? 1 : 2 }), fel = [];
-  // fel från vänservern gym.8bitcat.io räknas för sig och fäller inte testet (Cloudflare-avbrottet 21–22 dec); alla andra fel gör det
-  const SERVER_RE = /gym\.8bitcat\.io/; let serverFel = 0; const serverAnrop = [];
-  p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() !== 'error') return; if(SERVER_RE.test(m.text()) || (/Failed to load resource/.test(m.text()) && SERVER_RE.test(m.location()?.url || ''))){ serverFel++; return; } if(!/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text()); });
-  p.on('request', q => { if(SERVER_RE.test(q.url())) serverAnrop.push({ t: Date.now(), vag: new URL(q.url()).pathname, metod: q.method() }); });
+  // vänservern är en stubbe (tools/serverstub.cjs): provkörningen anropar aldrig gym.8bitcat.io. --server-nere ger 500 överallt.
+  const stub = await stubbaServern(p, { nere: NERE });
+  p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text()); });
   // statistikens händelser hamnar i window.__h, så att testet kan se vad som mäts (p2)
   await p.addInitScript(() => { let v; window.__h = []; Object.defineProperty(window, 'stats8', { configurable: true, get: () => v, set: (x) => { v = x; if(!x) return;
     const h0 = x.h, b0 = x.butik; x.h = (n, f) => { window.__h.push({ n, ...(f || {}) }); return h0.call(x, n, f); }; if(b0) x.butik = (pl) => { window.__h.push({ n: 'butik_oppnad', plats: pl }); return b0.call(x, pl); }; } }); });
@@ -312,10 +312,23 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(!e.some(x => x.n === 'butik_oppnad' && x.plats === 'dia_brist_offline_x2')) fel.push('för lite diamanter öppnade butiken utan plats'); }
 
   // anropen till vänservern: /reg en gång per session, /dag högst var 10:e minut (testet tar några minuter)
-  { const min = (Date.now() - T0) / 60e3, per = (v) => serverAnrop.filter(a => a.vag === v).length;
-    console.log(`vänservern gym.8bitcat.io: ${serverAnrop.length} anrop på ${min.toFixed(1)} min (/reg ${per('/reg')}, /dag ${per('/dag')}, /vanner ${per('/vanner')}), ${serverFel} fel ignorerade`);
-    if(per('/reg') > 3) fel.push(`för många /reg: ${per('/reg')} på ${min.toFixed(1)} min (högst en per session)`);
-    if(per('/dag') > 2 + Math.ceil(min / 10)) fel.push(`för många /dag: ${per('/dag')} på ${min.toFixed(1)} min (högst en per 10 min)`); }
+  { const min = (Date.now() - T0) / 60e3;
+    console.log(`vänservern (stubbe${NERE ? ', nere' : ''}): ${stub.anrop.length} anrop på ${min.toFixed(1)} min (/reg ${stub.per('/reg')}, /dag ${stub.per('/dag')}, /vanner ${stub.per('/vanner')})`);
+    if(stub.per('/reg') > 3) fel.push(`för många /reg: ${stub.per('/reg')} på ${min.toFixed(1)} min (högst en per session)`);
+    if(stub.per('/dag') > 2 + Math.ceil(min / 10)) fel.push(`för många /dag: ${stub.per('/dag')} på ${min.toFixed(1)} min (högst en per 10 min)`); }
+
+  // en timmes spel med inblippningar hela tiden, på en låtsad klocka: så många anrop gör spelet till servern per timme
+  { if((await S()).modal) await stang();
+    const fore = { reg: stub.per('/reg'), dag: stub.per('/dag') };
+    await p.evaluate(() => { const d0 = Date.now.bind(Date); let off = 0; window.__klocka = (ms) => { off += ms; }; Date.now = () => d0() + off; });
+    for(let min = 0; min < 60; min++){
+      await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); for(let k = 0; k < 6; k++){ window.__klocka(10000); s.idagIn++; R.serverPing = true; window.SPEL.spola(10); } });
+      await p.waitForTimeout(5); }
+    await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await p.waitForTimeout(500);
+    const tim = { reg: stub.per('/reg') - fore.reg, dag: stub.per('/dag') - fore.dag };
+    console.log(`en timmes spel: /reg ${tim.reg}, /dag ${tim.dag} (${tim.reg + tim.dag} skrivningar)`);
+    if(tim.reg + tim.dag > (NERE ? 14 : 10)) fel.push('för många anrop till servern på en timme: ' + JSON.stringify(tim)); }
   console.log(fel.length ? 'FEL:\n' + [...new Set(fel)].join('\n') : 'inga fel');
   await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
 });

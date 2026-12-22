@@ -5,6 +5,7 @@
 // Sparfilen (ett gym som kommit en bit) spelas fram av provspelaren (window.SPEL.bot) första gången: app/store/spar.json.
 // Bilderna: 1 gymmet fullt med medlemmar, 2 byggmenyn (salarna), 3 personalen, 4 de tio gymmen, 5 medlemsalbumet.
 const fs = require('fs'), path = require('path'), http = require('http');
+const { stubbaServern } = require('./serverstub.cjs');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = path.resolve(__dirname, '..'), SPEL = path.join(ROT, 'spel'), SPAR = path.join(ROT, 'app', 'store', 'spar.json');
 const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
@@ -18,7 +19,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port, fel = [];
   const br = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11'] });
-  const blockera = (pg) => pg.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|gym\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
+  const blockera = async (pg) => { await stubbaServern(pg); await pg.route(/github\.io/, (r) => r.fulfill({ status: 503, body: '' })); };   // vänservern och statistiken är stubbar (tools/serverstub.cjs)
   // sparfilen: provspelaren spelar fram ett gym med salar, personal och starka medlemmar
   if (!fs.existsSync(SPAR)) {
     const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h } }); await blockera(pg);

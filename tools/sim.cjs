@@ -2,13 +2,14 @@
 // node tools/sim.cjs [dagar=14] [pass per dag=3] [minuter per pass=8]
 // Spelaren trycker själv i passen och är borta mellan dem (offlineintäkten räknas som i spelet: ips × min(borta, kassaskåp) × 0,5).
 const fs = require('fs'), path = require('path'), http = require('http');
+const { stubbaServern } = require('./serverstub.cjs');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = path.join(__dirname, '..', 'spel');
 const [DAGAR, PASS, MIN] = [process.argv[2] || 14, process.argv[3] || 3, process.argv[4] || 8].map(Number);
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.ttf': 'font/ttf' };
 const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
-  const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 390, height: 844 } }); await stubbaServern(p);   // aldrig mot gym.8bitcat.io
   p.on('pageerror', e => console.log('FEL', String(e.stack || e).slice(0, 400)));
   await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?lang=sv&notch=1`);
   await p.evaluate(() => localStorage.clear()); await p.reload();
