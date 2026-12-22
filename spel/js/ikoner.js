@@ -1,20 +1,39 @@
 import { PAL, Pix, mix, mul, hash, T, cache, KRAM, SKUGGA, KONTUR, GUMMI, BETONG, TEGEL, FOG, STAL, SVART, TURK, ORANGE, GULD, ROST, TRA, GRON, VITT, GLAS, LERA, LILA, ROD, BLA, PAPPER, ROSA, MATTA, LEVF, canv, sudd, del, box, rund, kloss, ror, rorH, stolpe, balk, skiva, viktskiva, matta, golvmatta, dyna, skarm, poly, karta, sk, laggSkugga, vikt, vaxt } from './bas.js';
 import { figPix, FW, FH, FAX, FAY, HUD, HAR, OGA } from './figur.js';
 // ---------- appikonen (64×64, hela rutan fylld) ----------
-// Ritas som 32×32 bildpunkter och dubblas, så att figuren och bakgrunden har samma pixelstorlek.
-// En stark medlem (steg 3) lyfter skivstången framför en tegelvägg med ljuset bakom sig.
+// Ett porträtt ritat direkt i 64×64: en stark medlem med pannband och skivstång över axlarna, framför ett strålande ljus.
 export function appikon(){
   return cache('appikon', () => {
-    const B = Pix(32, 32), fog = 0x6c2e2c;
-    for(let y = 0; y < 32; y++) for(let x = 0; x < 32; x++){ const r = Math.floor(y / 4), o = (r % 2) * 4, bx = (x + o) % 8, k = hash(Math.floor((x + o) / 8), r, 3);
-      B.px(x, y, y % 4 === 3 || bx === 7 ? fog : y % 4 === 0 ? (k > 0.5 ? TEGEL[0] : TEGEL[1]) : k < 0.3 ? TEGEL[1] : k > 0.8 ? TEGEL[3] : TEGEL[2]); }
-    for(let y = 0; y < 32; y++) for(let x = 0; x < 32; x++){ const d = Math.hypot(x - 15.5, y - 15); if(d < 13.4) B.px(x, y, d > 12.3 ? GULD[2] : d > 10.2 ? GULD[1] : d > 7.6 ? GULD[0] : KRAM); }
-    B.rect(0, 27, 32, 5, TURK[2]); B.rect(0, 27, 32, 1, TURK[0]); B.rect(0, 28, 32, 1, TURK[1]); B.rect(0, 31, 32, 1, TURK[3]);
-    const F = figPix({ hud: 1, har: 1, frisyr: 0, troja: 0, byxa: 0, linne: 1, flicka: 0, sko: 1 }, 2, 'lyft', 0, false, 0, 0, false);
-    let topp = 0; ut: for(; topp < FH; topp++) for(let x = 0; x < FW; x++) if(F.get(x, topp) >= 0) break ut;
-    for(let y = 0; y < FH; y++) for(let x = 0; x < FW; x++){ const c = F.get(x, y); if(c >= 0) B.px(x + 16 - FAX, y - topp + 1, c); }
-    const P = Pix(64, 64);
-    for(let y = 0; y < 32; y++) for(let x = 0; x < 32; x++) P.rect(x * 2, y * 2, 2, 2, B.get(x, y));
+    const P = Pix(64, 64), h = [0xffe4cc, 0xf8c8a0, 0xe0a07c, 0xb87058], hr = [0xc07c44, 0x8c5430, 0x643820, 0x442418], cx = 31.5, cy = 26;
+    // ljusstrålar i turkost och ett varmt sken bakom huvudet
+    for(let y = 0; y < 64; y++) for(let x = 0; x < 64; x++){ const d = Math.hypot(x - cx, y - cy), st = Math.floor((Math.atan2(y - cy, x - cx) / Math.PI + 1) * 8 + 0.5) % 2;
+      P.px(x, y, d < 21 ? 0xfff4b0 : d < 24 ? 0xf8d450 : d < 25.5 ? 0xdca434 : st ? (d < 36 ? 0x62d0be : 0x4cbcae) : d < 36 ? 0x3fa7a0 : 0x32908e); }
+    // stången och skivorna
+    del(P, (Q) => { rorH(Q, 0, 45, 64, 4, STAL); for(let i = 0; i < 64; i += 3) Q.px(i, 46, STAL[0]); });
+    const skivor = (x, w, y, hh, r) => del(P, (Q) => { rund(Q, x, y, w, hh, r); Q.rect(x + 1, y + 1, w - 2, 1, r[0]); Q.rect(x + 1, y + 2, 2, hh - 5, r[0]); Q.rect(x + 1, y + 3, 1, 6, KRAM); Q.rect(x + w - 3, y + 2, 2, hh - 4, r[2]); Q.rect(x + w - 1, y + 2, 1, hh - 4, r[3]); Q.rect(x + 1, y + hh - 2, w - 2, 1, r[3]); });
+    skivor(9, 5, 36, 22, GULD); skivor(50, 5, 36, 22, GULD); skivor(1, 8, 31, 32, ORANGE); skivor(55, 8, 31, 32, ORANGE);
+    // axlar, armar och linne
+    del(P, (Q) => { for(const [y, a, b] of [[48, 20, 43], [49, 17, 46], [50, 15, 48], [51, 14, 49], [52, 13, 50], [53, 13, 50], [54, 12, 51], [55, 12, 51], [56, 12, 51], [57, 12, 51], [58, 12, 51], [59, 13, 50], [60, 13, 50], [61, 14, 49], [62, 14, 49], [63, 15, 48]]) for(let x = a; x <= b; x++) Q.px(x, y, x < a + 3 || y < 50 ? h[0] : x > b - 3 ? h[3] : x > b - 7 ? h[2] : h[1]);
+      for(let y = 53; y < 64; y++){ Q.px(20, y, h[2]); Q.px(43, y, h[3]); } });
+    del(P, (Q) => { for(let y = 50; y < 64; y++){ const a = y < 54 ? 23 - (y > 51 ? 1 : 0) : 21, b = 63 - a; for(let x = a; x <= b; x++){ if(y < 56 && Math.hypot(x - 31.5, (y - 49) * 1.1) < 7.5) continue; Q.px(x, y, x < a + 2 ? TURK[0] : x > b - 4 ? TURK[2] : TURK[1]); } }
+      for(let x = 24; x < 40; x++) Q.px(x, 60 + (Math.abs(x - 31.5) > 5 ? -1 : 0), TURK[2]); Q.rect(31, 58, 2, 6, TURK[2]); }, 0.6);
+    // halsen och händerna runt stången
+    del(P, (Q) => { Q.rect(27, 41, 10, 10, h[2]); Q.rect(27, 46, 8, 5, h[1]); Q.rect(27, 41, 10, 4, h[3]); });
+    for(const hx of [15, 41]) del(P, (Q) => { rund(Q, hx, 42, 8, 9, h); for(let i = 0; i < 3; i++) Q.rect(hx + 1, 44 + i * 2, 7, 1, h[2]); Q.rect(hx + 1, 43, 5, 1, h[0]); });
+    // huvudet: öron, ansikte, hår och pannband
+    for(const ex of [15, 44]) del(P, (Q) => { rund(Q, ex, 26, 5, 8, h); Q.rect(ex + 2, 28, 1, 4, h[3]); });
+    del(P, (Q) => { for(let y = 11; y <= 44; y++){ const k = y > 36 ? [0, 0, 1, 2, 3, 5, 7, 10][y - 37] ?? 11 : y < 14 ? 14 - y : 0; for(let x = 18 + k; x <= 45 - k; x++) Q.px(x, y, x < 20 + k ? h[0] : x > 42 - k ? h[2] : y > 41 ? h[2] : h[1]); } });
+    del(P, (Q) => { for(const [y, a, b] of [[5, 27, 37], [6, 23, 42], [7, 21, 44], [8, 19, 45], [9, 18, 46], [10, 17, 46], [11, 17, 47], [12, 16, 47], [13, 16, 47], [14, 16, 47], [15, 16, 47], [16, 16, 47], [17, 16, 47]]) for(let x = a; x <= b; x++) Q.px(x, y, x + y < 30 ? hr[0] : x > 42 || y > 15 ? hr[2] : hr[1]);
+      Q.rect(16, 18, 3, 9, hr[1]); Q.rect(45, 18, 3, 9, hr[2]); for(const [x, y, l] of [[22, 9, 8], [20, 11, 6], [28, 7, 9], [30, 11, 7]]) Q.rect(x, y, l, 1, hr[0]); Q.rect(24, 8, 5, 1, 0xdca060); for(const [x, y, l] of [[34, 9, 7], [38, 12, 5], [26, 13, 6]]) Q.rect(x, y, l, 1, hr[2]); Q.rect(29, 3, 4, 2, hr[1]); Q.rect(29, 3, 2, 1, hr[0]); Q.rect(34, 4, 4, 1, hr[2]); });
+    del(P, (Q) => { Q.rect(16, 16, 32, 6, ORANGE[2]); Q.rect(16, 16, 32, 1, ORANGE[0]); Q.rect(16, 17, 28, 2, ORANGE[1]); Q.rect(16, 21, 32, 1, ORANGE[3]); Q.rect(16, 19, 32, 1, KRAM); Q.rect(43, 17, 5, 4, ORANGE[3]); });
+    P.rect(19, 22, 26, 1, h[2]);
+    // ögon med glimt, ögonbryn, kinder och ett brett leende
+    for(const [ex, s] of [[22, 0], [36, 1]]){ P.rect(ex, 24, 6, 2, hr[3]); P.px(s ? ex + 6 : ex - 1, 25, hr[3]); P.rect(ex, 27, 5, 7, 0x2a1c2a); P.rect(ex + 1, 26, 3, 1, 0x2a1c2a); P.rect(ex + 1, 34, 3, 1, 0x2a1c2a); P.rect(ex + 1, 27, 2, 3, 0xffffff); P.px(ex + 3, 32, 0xffffff); P.rect(ex + 1, 33, 2, 1, 0x7c4c5c); }
+    for(const kx of [19, 40]){ P.rect(kx, 35, 5, 2, 0xf8a088); P.rect(kx + 1, 34, 3, 1, 0xf8b098); }
+    P.rect(31, 32, 2, 2, h[2]); P.rect(30, 34, 3, 1, h[3]);
+    P.rect(25, 36, 14, 1, 0x7c2838); P.rect(26, 37, 12, 2, 0xfff8ec); P.rect(26, 39, 12, 1, 0x9c3040); P.rect(27, 40, 10, 1, 0xd8505c); P.rect(29, 41, 6, 1, 0x7c2838); P.px(25, 37, 0x7c2838); P.px(38, 37, 0x7c2838);
+    // svettdroppar i ljuset
+    for(const [x, y] of [[11, 20], [52, 17]]) del(P, (Q) => karta(Q, x, y, ['.a.', '.a.', 'aba', 'abb', '.b.'], { a: 0xd0f4ff, b: 0x68bcec }));
     return canv(P);
   });
 }
@@ -64,7 +83,10 @@ const IKON = {
   pil(P){ pilUpp(P, ORANGE); },
   bock(P){ const g = GRON; karta(P, 1, 2, ['...........ab.', '..........abbc', '.........abbcc', '........abbcc.', '.......abbcc..', 'ab....abbcc...', 'abb..abbcc....', '.abbabbcc.....', '..abbbcc......', '...bbcc.......', '....cc........'], { a: g[0], b: g[1], c: g[3] }); },
   kryss(P){ karta(P, 2, 2, ['ab.......abb', 'abb.....abbc', '.abb...abbc.', '..abb.abbc..', '...abbbbc...', '....abbc....', '...abbbbc...', '..abbccbbc..', '.abbc..cbbc.', 'abbc....cbbc', 'bbc......cbc', '.c........c.'], F3(ROD)); },
-  kompis(P){ byst(P, LOOK2, 0, 5, 0); del(P, (Q) => byst(Q, LOOK1, 0, -2, 3)); },
+  // två kompisar, axel mot axel: egna små huvuden, så att båda ansiktena syns
+  kompis(P){ const K = ['..hhhhh..', '.hihhhhh.', 'hihhhhhhg', 'hhsssshhg', 'hssssssdg', 'hsosssodg', '.sosssod.', '.rssmssd.', '..sssdd..', '.ttttttu.', 'tvtttttuu', 'tvtttttuu'];
+    const f = (hud, h, t) => ({ h: h[1], i: h[0], g: h[2], s: hud[1], d: hud[2], r: mix(hud[1], ROD[1], 0.4), o: SVART[3], m: ROD[2], t: t[1], v: t[0], u: t[2] });
+    del(P, (Q) => karta(Q, 6, 1, K, f(PAL.hud[3], [ORANGE[0], ORANGE[2], ORANGE[3]], GULD))); del(P, (Q) => karta(Q, 1, 3, K, f(PAL.hud[0], [TRA[1], TRA[3], TRA[4]], TURK))); },
   album(P){ del(P, (Q) => { rund(Q, 4, 1, 11, 11, [KRAM, VITT[1], VITT[3]]); }); del(P, (Q) => { Q.rect(1, 3, 12, 12, KRAM); Q.rect(1, 14, 12, 1, VITT[2]); Q.rect(12, 3, 1, 12, VITT[2]); Q.rect(2, 4, 10, 8, GLAS[1]); Q.rect(2, 4, 10, 2, GLAS[0]); Q.rect(2, 10, 10, 2, GRON[2]); Q.rect(2, 9, 10, 1, GRON[1]); Q.rect(4, 10, 6, 2, TURK[2]); Q.rect(5, 6, 4, 4, PAL.hud[0][1]); Q.rect(5, 6, 1, 4, PAL.hud[0][0]); Q.rect(5, 5, 4, 2, TRA[3]); Q.px(6, 8, SVART[3]); Q.px(8, 8, SVART[3]); Q.px(10, 5, GULD[1]); }); },
   blixt(P){ karta(P, 3, 1, ['.....aabb.', '....awbb..', '....awbb..', '...awbb...', '...awbb...', '..awbbbbbb', '..aabbbbbc', '.....abbc.', '....abbc..', '....abc...', '...abc....', '...ac.....', '..ac......', '..c.......'], F3(GULD)); },
   klocka(P){ P.ellips(8, 8, 7, 7, TRA[3]); P.ellips(8, 8, 6, 6, TRA[1]); for(const [x, y] of [[3, 5], [4, 4], [5, 3], [6, 2], [7, 2], [2, 7], [2, 6]]) P.px(x, y, TRA[0]); P.ellips(8, 8, 5, 5, PAPPER[2]); P.ellips(8, 8, 4, 4, KRAM); for(const [x, y] of [[8, 4], [12, 8], [8, 12], [4, 8]]) P.px(x, y, SVART[1]); P.rect(8, 5, 1, 4, SVART[3]); P.rect(8, 8, 3, 1, ROD[1]); P.px(8, 8, SVART[3]); },

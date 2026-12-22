@@ -4,7 +4,8 @@
 const fs = require('fs'), path = require('path'), http = require('http');
 const { stubbaServern } = require('./serverstub.cjs');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
-const ROT = path.join(__dirname, '..', 'spel'), UT = path.join(__dirname, 'out', 'omritning');
+const ROT = path.resolve(process.env.SPEL || path.join(__dirname, '..', 'spel'))   // SPEL=.tmp-fore/spel tar bilderna ur den gamla koden
+    , UT = path.join(__dirname, 'out', 'omritning');
 const LAGE = process.argv[2] || 'efter', FILTER = process.argv[3] ? new RegExp(process.argv[3]) : null;
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
 setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 240000);
@@ -24,12 +25,17 @@ const satt = (pg, g, zoom) => pg.evaluate(({ g, zoom }) => {
   S.lokal = g.lokal; S.mal = g.mal; S.mynt = 1234; S.dia = 85; S.pol = []; S.saker = []; S.personal = { ...(g.pers || {}) }; S.nyttMarke = {}; S.stjNasta = Date.now() + 864e5;
   for(const k of ['hand', 'lyft', 'tema', 'fore', 'stj', 'kedja', 'uppg', 'pol', 'pt', 'starkKam']) S.tips[k] = 1;
   SPEL.nyttGolv(); const x0 = 4, saknas = [];
-  for(const [id, n, tr] of g.saker){ const p = SPEL.forstaPlats(id); if(!p){ saknas.push(id); continue; } S.saker.push({ u: S.nid++, id, x: p.x, y: p.y, n, trasig: tr ? 1 : 0 }); SPEL.nyttGolv(); }
+  for(const [id, n, tr] of g.saker){ // sprid ut sakerna: en gång på minst en ruta runt varje, baklängst först
+    const bas = SPEL.forstaPlats(id); let p = null;
+    const fri = (x, y, m) => { const d = window.__SAKER[id]; return S.saker.every(q => { const e = window.__SAKER[q.id]; return x + d.w + m[0] <= q.x || q.x + e.w + m[0] <= x || y + d.h + m[1] <= q.y || q.y + e.h + m[1] <= y; }); };
+    for(const m of [[1, 2], [1, 1], [0, 1]]){ if(p || !bas) break; for(let y = 0; y < 40 && !p; y++) for(let x = 0; x < 40 && !p; x++) if(SPEL.kanStalla(id, x, y) && fri(x, y, m)) p = { x, y }; }
+    p = p || bas; if(!p){ saknas.push(id); continue; } S.saker.push({ u: S.nid++, id, x: p.x, y: p.y, n, trasig: tr ? 1 : 0 }); SPEL.nyttGolv(); }
   R.folk.length = 0; R.pers.length = 0; SPEL.personal(); SPEL.fart(0);
   for(let i = 0; i < (g.folk || 0); i++) SPEL.spawna(true);
   for(let i = 0; i < 30; i++){ SPEL.spola(0.5); const k = R.folk.find(f => f.ts === 'ko'); if(R.modal) R.modal = null; R.tips = null; }
   S.medl.forEach((m, i) => { m.xp = [2, 12, 40][i % 3]; });
   S.lokal = g.lokal; S.mal = g.mal; S.mynt = 1234; R.bu = null; R.modal = null; R.tips = null; R.toast = null; R.pop.length = 0; R.fyrverk.length = 0;
+  for(const s of S.saker) if(g.pass !== 0 && ['yoga', 'spin', 'pump', 'hyrox'].includes(s.id)) s._pass = { t: 0, dur: 50 };
   SPEL.malForbi(); SPEL.zoom(zoom == null ? null : zoom); return saknas;
 }, { g, zoom });
 const kam = (pg, x, y) => pg.evaluate(([x, y]) => { SPEL.kamera(x * 32 - 195, y * 32 - 480); }, [x, y]);
@@ -58,7 +64,7 @@ const SCENER = {
   'ruta-belon': ruta('belon', { titel: 'Nivå 9!', text: 'Bygg en bastu', mynt: 20000, dia: 30, upp: ['bastu', 'spin'], ny: true }),
   'ruta-offline': async (pg) => { await satt(pg, V.vaningen); await pg.evaluate(() => { SPEL.S().ips = 3; SPEL.offline(3 * 3600); }); },
   'ruta-sak': async (pg) => { await satt(pg, V.vaningen); await pg.evaluate(() => { const S = SPEL.S(); S.mynt = 99999; SPEL.oppna('sak', { s: S.saker.find(s => s.id === 'knaboj') }); }); },
-  'ruta-fore': ruta('fore'),
+  'ruta-fore': async (pg) => { await satt(pg, V.vaningen); await pg.evaluate(() => SPEL.oppna('fore', { m: SPEL.S().medl[2] })); },
 };
 const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
@@ -70,7 +76,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
       pg.on('pageerror', e => fel.push(namn + ': ' + (e.stack || e)));
       await pg.addInitScript(() => { let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; localStorage.clear(); });
       await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html?lang=sv&testkop=1&testnotis=1&notch=1`);
-      try { await pg.waitForFunction(() => window.SPEL, null, { timeout: 30000 }); await pg.waitForTimeout(300); await SCENER[namn](pg); await pg.waitForTimeout(600); if(!/^(ruta|guiden)/.test(namn)) await pg.evaluate(() => { const R = SPEL.R(); R.modal = null; R.tips = null; R.toast = null; }); await pg.waitForTimeout(60); await pg.screenshot({ path: path.join(UT, `${namn}-${LAGE}.png`) }); n++; } catch(e){ fel.push(namn + ': ' + e.message); }
+      try { await pg.waitForFunction(() => window.SPEL, null, { timeout: 30000 }); await pg.evaluate(async () => { window.__SAKER = (await import('./js/data.js')).SAKER; }); await pg.waitForTimeout(300); await SCENER[namn](pg); await pg.waitForTimeout(600); if(!/^(ruta|guiden)/.test(namn)) await pg.evaluate(() => { const R = SPEL.R(); R.modal = null; R.tips = null; R.toast = null; }); await pg.waitForTimeout(60); await pg.screenshot({ path: path.join(UT, `${namn}-${LAGE}.png`) }); n++; } catch(e){ fel.push(namn + ': ' + e.message); }
       await pg.close();
     }
   }));

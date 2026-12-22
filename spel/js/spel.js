@@ -725,8 +725,9 @@ function ritaPassKnappar(){
 }
 function skylt(cx, y, text){
   g.font = `700 13px ${FONT}`; const w = Math.round((g.measureText(text).width + 20) / 2) * 2, x = Math.round((cx - w / 2) / 2) * 2;
-  g.fillStyle = '#56321e'; g.fillRect(x - 2, y - 2, w + 4, 22); g.fillStyle = '#2a1c1e'; g.fillRect(x, y, w, 18);
-  g.fillStyle = '#3fa7a0'; g.fillRect(x, y, w, 2); g.fillStyle = '#e8643c'; g.fillRect(x, y + 16, w, 2);
+  const p = (c, X, Y, B, H) => { g.fillStyle = c; g.fillRect(x + X, y + Y, B, H); };
+  p('#2a1c1e', -4, -4, w + 8, 26); p('#e8b030', -2, -2, w + 4, 22); p('#fff4b0', -2, -2, w + 4, 2); p('#9c6018', -2, 18, w + 4, 2);   // mässingsram
+  p('#281e2a', 0, 0, w, 18); p('#3fa7a0', 0, 0, w, 2); p('#62d0be', 2, 0, 8, 2); p('#e8643c', 0, 16, w, 2); p('#443a4c', 0, 2, w, 2);
   txt(text, x + w / 2, y + 10, { size: 13, bold: 1, farg: '#fff0a0', align: 'center' });
 }
 // maskiner som rör sig när någon tränar på dem (a6): löpbandet rullar, cykelhjulen snurrar, rodden glider och säcken gungar
@@ -850,7 +851,7 @@ function kork(x, y, w, h){
     for(let i = 26; i < h - 40; i += 26){ const k = A.hash(i, h, 7), l = 8 + r2(k * 10); p('#94582f', 6, i + r2(k * 6), 2, l); p('#94582f', w - 8, i + r2((1 - k) * 6), 2, l); }
     p('#4a2a1c', 12, 12, w - 24, h - 24);
     p('#d8a670', 14, 14, w - 28, h - 28);                                                          // korken
-    for(let yy = 14; yy < h - 16; yy += 4) for(let xx = 14; xx < w - 16; xx += 4){ const k = A.hash(xx, yy, 5), k2 = A.hash(yy, xx, 8); if(k < 0.34) p(k < 0.09 ? '#a87044' : k < 0.2 ? '#c48e58' : '#ecc490', xx + (k2 > 0.5 ? 2 : 0), yy + (k2 > 0.7 ? 2 : 0), k < 0.12 ? 4 : 2, 2); }
+    for(let yy = 14; yy < h - 16; yy += 4) for(let xx = 14; xx < w - 16; xx += 4){ const k = A.hash(xx, yy, 5), k2 = A.hash(yy, xx, 8); if(k < 0.2) p(k < 0.04 ? '#c08a58' : k < 0.12 ? '#cc9a66' : '#e8bc88', xx + (k2 > 0.5 ? 2 : 0), yy + (k2 > 0.7 ? 2 : 0), k < 0.07 ? 4 : 2, 2); }
     p('#9c6840', 14, 14, w - 28, 4); p('#b88050', 14, 18, w - 28, 2); p('#9c6840', 14, 14, 2, h - 28); p('#b88050', 16, 18, 2, h - 32);   // ramens skugga på korken
     p('#f0c894', 16, h - 16, w - 32, 2);
     for(const [L, T] of [[1, 1], [0, 1], [1, 0], [0, 0]]){                                        // hörnbeslag i mässing med skruv
@@ -1092,9 +1093,12 @@ const MODAL = {
         lapp(r.x + 2, y, r.w - 4, h - 8, { nal: nu ? '#f6d050' : klar ? '#86c04a' : '#a89a88', farg: nu ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
         // planritning i skala: rutorna som gymmet har
         const sk = 3, pw = l.c * sk, ph = l.r * sk, px = r.x + 14 + (52 - pw) / 2, py = y + 12 + (48 - ph) / 2;
-        g.fillStyle = '#56321e'; g.fillRect(r2(px) - 2, r2(py) - 2, pw + 4, ph + 4);
-        g.fillStyle = klar || nu ? ['#a89a88', '#c8945c', '#e0b880', '#f0e6dc'][l.golv] : '#7a6a60'; g.fillRect(r2(px), r2(py), pw, ph);
-        g.fillStyle = '#e8643c'; g.fillRect(r2(px + 3), r2(py + ph - 2), 4, 2);
+        { const X = r2(px), Y = r2(py), w = r2(pw), hh = r2(ph), ok = klar || nu, f = (c, a, b, B, H) => { g.fillStyle = c; g.fillRect(X + a, Y + b, B, H); };
+          const golv = ok ? [['#a49886', '#bcb09c', '#887c70'], ['#c88c50', '#e4ac6c', '#a4683a'], ['#e8c48c', '#f8dcac', '#c89c64'], ['#f0e6d4', '#fff8ec', '#d0c0a8']][l.golv] : ['#8c8074', '#9c9084', '#746860'];
+          const vagg = ok ? [['#a8503e', '#e48c68'], ['#a8503e', '#e48c68'], ['#3fa7a0', '#b4f4e4'], ['#54485a', '#8c7c94']][Math.min(3, Math.floor(i / 2.6))] : ['#64584e', '#8c8074'];
+          f('rgba(42,28,30,.25)', 0, hh + 4, w + 4, 2); f('#3a2018', -4, -8, w + 8, hh + 12); f(vagg[0], -2, -6, w + 4, hh + 8); f(vagg[1], -2, -6, w + 4, 2);
+          f(golv[0], 0, 0, w, hh); for(let q = 0; q < hh; q += 6) for(let c = 0; c < w; c += 6) if((q + c) / 6 % 2) f(golv[1], c, q, Math.min(6, w - c), Math.min(6, hh - q)); f(golv[2], 0, 0, w, 2); f(golv[2], 0, 0, 2, hh);
+          f('#ffc494', 6, hh, 6, 2); f('#e8643c', 6, hh + 2, 6, 2); }
         txt(L(['Gym {0}', 'Gym {0}'], i + 1), r.x + 40, y + 76, { size: 12, bold: 1, align: 'center' });
         txt(L(l.namn), r.x + 82, y + 20, { size: 15, bold: 1, max: r.w - 200 });
         stycke(L(l.text), r.x + 82, y + 38, r.w - 196, { size: 12, lh: 15 });
@@ -1195,16 +1199,28 @@ const MODAL = {
       const pose = M.fas === 'sikta' ? ['knaboj', 0] : M.t < 0.4 ? ['knaboj', 2] : M.poang[M.poang.length - 1] >= 12 ? ['lyft', 0] : ['ledsen', 0];
       // lyftplattformen och medlemmen i spelets vanliga skala (1 bildpunkt = 2×2), så att pixlarna är lika stora som i gymmet
       const fc = G.figur(m.l, steg(m), pose[0], pose[1], false, 0, m.g), cx = r2(r.x + (r.w - 90) / 2), gy = y + sh - 48;
-      g.fillStyle = '#56321e'; g.fillRect(cx - 62, gy, 124, 20); g.fillStyle = '#a46a3a'; g.fillRect(cx - 60, gy + 2, 120, 16); g.fillStyle = '#e8b878'; g.fillRect(cx - 60, gy + 2, 120, 2);
-      g.fillStyle = '#7a4e3a'; g.fillRect(cx - 2, gy + 4, 4, 12);
+      const X0 = r2(r.x), Y0 = r2(y), sb = r2(r.w), dx = cx - X0, dy = r2(gy) - Y0;
+      platta(`lyft${sb}.${sh}.${dx}`, X0, Y0, sb, sh, 0, (p) => {   // tävlingshallen: tegelvägg med strålkastarljus, vimplar, gummigolv och plattform
+        const x1 = sb - 8, y1 = sh - 8, gl = dy - 14;
+        for(let j = 0; 8 + j * 8 < gl; j++) for(let i = -1; i * 16 < x1; i++){ const bx = Math.max(8, 8 + i * 16 + (j % 2) * 8), e = Math.min(x1, 8 + i * 16 + (j % 2) * 8 + 16), Y = 8 + j * 8; if(e <= bx) continue;
+          const av = Math.hypot(bx + 8 - dx, (Y - gl + 40) * 0.8), k = A.hash(i, j, 3), T = av < 62 ? ['#e48c68', '#f4b08c', '#c86a4c'] : av < 100 ? ['#c86a4c', '#e48c68', '#a8503e'] : k < 0.3 ? ['#a8503e', '#c86a4c', '#823a34'] : ['#94463a', '#b4604a', '#743230'];
+          p(T[2], bx, Y, e - bx, 8); p(T[0], bx, Y, e - bx - 2, 6); p(T[1], bx, Y, e - bx - 2, 2); }
+        p('#3a303e', 8, gl - 10, x1 - 8, 10); p('#7c6e78', 8, gl - 10, x1 - 8, 2); p('#281e2a', 8, gl - 2, x1 - 8, 2);
+        p('#544648', 8, gl, x1 - 8, y1 - gl); p('#40343a', 8, gl, x1 - 8, 4); for(let i = 0; i < 90; i++) p(i % 2 ? '#685858' : '#40343a', 8 + r2(A.hash(i, 1, 2) * (x1 - 12)), gl + 6 + r2(A.hash(i, 2, 5) * (y1 - gl - 10)), 2, 2);
+        for(let i = 0; 10 + i * 20 < x1 - 14; i++){ const c = [['#f8d450', '#fff4b0', '#dca434'], ['#e8604c', '#ff9a84', '#a83034'], ['#3fa7a0', '#b4f4e4', '#2a7a80']][i % 3]; for(let k = 0; k < 5; k++){ p(c[0], 10 + i * 20 + k * 2, 12 + k * 2, 16 - k * 4 > 0 ? 16 - k * 4 : 2, 2); p(c[1], 10 + i * 20 + k * 2, 12 + k * 2, 2, 2); } } p('#64382a', 8, 10, x1 - 8, 2);
+        p('rgba(30,26,20,.35)', dx - 66, dy + 24, 136, 4); p('#3a2018', dx - 68, dy - 6, 136, 32);                                             // plattformen
+        p('#40343a', dx - 66, dy - 4, 132, 20); p('#54485a', dx - 66, dy - 4, 132, 2); p('#d29856', dx - 40, dy - 4, 80, 20); p('#f0c484', dx - 40, dy - 4, 80, 2); for(let i = 0; i < 3; i++) p('#ac7040', dx - 40, dy + 2 + i * 6, 80, 2);
+        p('#e8643c', dx - 66, dy + 16, 132, 8); p('#ffc494', dx - 66, dy + 16, 132, 2); p('#9c3a2c', dx - 66, dy + 22, 132, 2);
+      });
       rit(fc, cx - fc.width, gy + 4 - fc.height * 2);
       const mx = r.x + r.w - 76, my = y + 24, mw = 36, mh = sh - 60;
-      g.fillStyle = '#2a1c1e'; g.fillRect(mx - 4, my - 4, mw + 8, mh + 8);
-      g.fillStyle = '#7a4e3a'; g.fillRect(mx, my, mw, mh);
+      const q = (c, a, b, B, H) => { g.fillStyle = c; g.fillRect(a, b, B, H); };
+      q('#3a2018', mx - 8, my - 8, mw + 16, mh + 16); q('#e8b030', mx - 6, my - 6, mw + 12, mh + 12); q('#fff4b0', mx - 6, my - 6, mw + 12, 2); q('#fff4b0', mx - 6, my - 6, 2, mh + 10); q('#9c6018', mx - 6, my + mh + 4, mw + 12, 2); q('#9c6018', mx + mw + 4, my - 4, 2, mh + 10);
+      q('#281e2a', mx - 2, my - 2, mw + 4, mh + 4); q('#54485a', mx, my, mw, mh); q('#3a303e', mx, my, mw, 4); for(let i = 1; i < 10; i++) q('#7c6e78', mx, r2(my + mh * i / 10), i % 5 ? 8 : 16, 2);
       const fy = r2(my + mh * (1 - M.mitt - M.falt / 2)), fh = r2(mh * M.falt);
-      g.fillStyle = '#67a63e'; g.fillRect(mx, fy, mw, fh); g.fillStyle = '#a8d65a'; g.fillRect(mx, fy, mw, 2);
+      q('#5ea83c', mx, fy, mw, fh); q('#8ccc50', mx, fy, mw, r2(fh / 2)); q('#dcf49c', mx, fy, mw, 2); q('#387030', mx, fy + fh - 2, mw, 2);
       const py = r2(my + mh * (1 - M.p));
-      g.fillStyle = '#2a1c1e'; g.fillRect(mx - 12, py - 4, mw + 24, 8); g.fillStyle = '#f6d050'; g.fillRect(mx - 10, py - 2, mw + 20, 4);
+      q('#3a2018', mx - 14, py - 6, mw + 28, 12); q('#f8d050', mx - 12, py - 4, mw + 24, 8); q('#fff8c0', mx - 12, py - 4, mw + 24, 2); q('#b47820', mx - 12, py + 2, mw + 24, 2);
       if(M.fas === 'lyfter') txt(M.text, r.x + r.w / 2 - 40, y + 30, { size: 20, bold: 1, align: 'center', farg: '#fff8ec', kant: '#56321e', max: r.w - 120 });
       y += sh + 10;
       // poängen hittills
@@ -1219,7 +1235,7 @@ const MODAL = {
     // resultatet och söndagens topplista
     const L0 = lyftIdag(), kvar = LYFT_FORSOK - L0.forsok, basta = M.l.reduce((a, b) => (b.xp > a.xp ? b : a), M.l[0]);
     lapp(r.x, y, r.w, 168, { nal: '#e8604c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
-    rit(G.figur(basta.l, steg(basta), 'jubel', Math.floor(R.t * 4), false, 0, basta.g), r.x + 24, y + 30);
+    rit(G.figur(basta.l, steg(basta), 'jubel', Math.floor(R.t * 4), false, 0, basta.g), r.x + 22, y + 18);
     txt(L(['{0} points', '{0} poäng'], M.summa), r.x + 130, y + 40, { size: 24, bold: 1, max: r.w - 140 });
     txt(M.poang.join(' + '), r.x + 130, y + 68, { size: 13, farg: '#6e4a10', max: r.w - 140 });
     txt(L(['Best today: {0}', 'Bästa i dag: {0}'], L0.basta), r.x + 130, y + 94, { size: 14, bold: 1, max: r.w - 140 });
@@ -1310,7 +1326,7 @@ const MODAL = {
       if(synligKnapp(r, y, h)){
         lapp(r.x + 2, y, r.w - 4, h - 8, { nal: las ? '#a89a88' : '#e8604c' });
         g.fillStyle = '#e8d4b4'; g.fillRect(r.x + 10, y + 8, 64, 84);
-        rit(G.figur(G.slumpLook(() => 0.37), 1, id === 'stad' ? 'moppa' : id === 'pt' ? 'coach' : id === 'yoga' ? 'yoga' : id === 'pump' ? 'pump' : id === 'spin' ? 'cykel' : id === 'hyrox' ? 'coach' : 'disk', Math.floor(R.t * 5), false, id), r.x + 12, y + 12);
+        rit(G.figur(G.slumpLook(() => 0.37), 1, id === 'stad' ? 'moppa' : id === 'pt' ? 'coach' : id === 'yoga' ? 'yoga' : id === 'pump' ? 'pump' : id === 'spin' ? 'cykel' : id === 'hyrox' ? 'coach' : 'disk', Math.floor(R.t * 5), false, id), r.x + 10, y + 4);
         txt(L(d.namn), r.x + 84, y + 20, { size: 15, bold: 1, max: r.w - 200 });
         stycke(L(d.text), r.x + 84, y + 40, r.w - 200, { size: 12, lh: 15 });
         txt(`${n + (id === 'pt' ? S.gratisPT || 0 : 0)}/${d.max}`, r.x + 84, y + 86, { size: 13, bold: 1, farg: '#3d6cb8' });
@@ -1486,7 +1502,7 @@ const MODAL = {
         if(!synligKnapp(r, yy, ch)) return;
         lapp(x + 3, yy + 6, cw - 6, ch - 12, { nal: '#e8643c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
         rit(G.stjMarke(), x + 10, yy + 12);
-        rit(G.figur(k.l, 2, 'jubel', Math.floor(R.t * 3), false, 0, k.g), x + cw / 2 - G.FAX * 2, yy + 8);
+        rit(G.figur(k.l, 2, 'jubel', Math.floor(R.t * 3), false, 0, k.g), x + cw / 2 - G.FAX * 2, yy - 2);
         txt(k.n, x + cw / 2, yy + 84, { size: 13, bold: 1, align: 'center', max: cw - 12 });
         const rr = rader(L(STJARNMAL[k.mal].namn), cw - 16, 10, true).slice(0, 2);
         rr.forEach((t, j) => txt(t, x + cw / 2, yy + 98 + j * 12, { size: 10, bold: 1, align: 'center', farg: '#8a5a14', max: cw - 12 })); });
@@ -1498,7 +1514,7 @@ const MODAL = {
     lista.forEach((m, i) => { const x = r.x + (i % kol) * cw, yy = y + Math.floor(i / kol) * ch;
       if(!synligKnapp(r, yy, ch)) return;
       lapp(x + 3, yy + 6, cw - 6, ch - 12, { nal: ['#a89a88', '#3fa7a0', '#f6d050'][steg(m)] });
-      rit(G.figur(m.l, steg(m), steg(m) === 2 ? 'jubel' : 'sta', Math.floor(R.t * 3), false, 0, m.g), x + cw / 2 - G.FAX * 2, yy + 8);
+      rit(G.figur(m.l, steg(m), steg(m) === 2 ? 'jubel' : 'sta', Math.floor(R.t * 3), false, 0, m.g), x + cw / 2 - G.FAX * 2, yy - 2);
       txt(m.n, x + cw / 2, yy + 84, { size: 13, bold: 1, align: 'center', max: cw - 12 });
       txt(L(STEGNAMN[steg(m)]), x + cw / 2, yy + 100, { size: 11, align: 'center', farg: ['#6e6458', '#2a7a78', '#a87020'][steg(m)] });
       const nx = STEG_XP[steg(m) + 1];
@@ -1526,7 +1542,7 @@ const MODAL = {
     const r = modalRam(L(['Star member', 'Stjärnmedlem']), { h: 372 });
     let y = r.y + 6;
     g.fillStyle = '#e8d4b4'; g.fillRect(r.x + 4, y, 72, 88); rit(G.stjMarke(), r.x + 8, y + 4);
-    rit(G.figur(m.l, steg(m), 'sta', Math.floor(R.t * 5), false, 0, m.g), r.x + 10, y + 12);
+    rit(G.figur(m.l, steg(m), 'sta', Math.floor(R.t * 5), false, 0, m.g), r.x + 8, y + 2);
     txt(m.n, r.x + 90, y + 16, { size: 18, bold: 1, farg: '#fff8ec', kant: '#56321e', max: r.w - 96 });
     stycke(L(['Wants to {0}.', 'Vill {0}.'], L(sm.namn)), r.x + 90, y + 42, r.w - 96, { size: 14, lh: 17, bold: 1, farg: '#fff8ec', kant: '#56321e' });
     y += 100;
@@ -1846,7 +1862,7 @@ function foreCanvas(m, w, k){
   const kol = [Math.floor(w * 0.27 / 2) * 2, Math.floor(w * 0.73 / 2) * 2];
   [[0, 'sta', 0, L(['Before', 'Före']), '#a89a88'], [2, 'jubel', 1, L(['After', 'Efter']), '#e8643c']].forEach(([st, pose, fr, rub, nal], i) => {
     const cx = kol[i]; lapp2(cx - 40, 76, 80, 24, nal); t(rub, cx, 89, { size: 13, bold: 1 });
-    ri(G.figur(m.l, st, pose, fr, false, 0, m.g), cx - G.FW, 104); });
+    ri(G.figur(m.l, st, pose, fr, false, 0, m.g), cx - G.FW, 92); });
   const ax = Math.floor(w / 4) * 2 - 12, ay = 132, P = ['#ffb890', '#e8643c', '#b04428', '#2a1c1e'];
   f(P[3], ax - 2, ay - 2, 16, 12); f(P[1], ax, ay, 12, 8); f(P[0], ax, ay, 12, 2); f(P[2], ax, ay + 6, 12, 2);
   for(let i = 0; i < 7; i++){ const h = 22 - i * 4; if(h <= 0) break; f(P[3], ax + 12 + i * 2, ay + 4 - h / 2 - 2, 2, h + 4); f(i === 0 ? P[2] : P[1], ax + 12 + i * 2, ay + 4 - h / 2, 2, h); f(P[0], ax + 12 + i * 2, ay + 4 - h / 2, 2, 2); }
@@ -2108,7 +2124,7 @@ function ritaGuide(){
   const by = R.place ? placeringY() - bh - 10 : (mal ? mal.y < H * 0.55 : st.nere) ? H - SB - 132 - bh : ST + 130;
   R.guideRuta = { y: by, h: bh };
   lapp(12, by, W - 24, bh, { nal: '#e8604c' });
-  rit(G.figur({ hud: 2, har: 2, frisyr: 4, troja: 4, byxa: 0, linne: 0, flicka: 1, sko: 1 }, 1, 'coach', Math.floor(R.t * 5), false, 'pt'), 18, by + 30);
+  rit(G.figur({ hud: 2, har: 2, frisyr: 4, troja: 4, byxa: 0, linne: 0, flicka: 1, sko: 1 }, 1, 'coach', Math.floor(R.t * 5), false, 'pt'), 16, by + 4);
   stycke(guideText(st), 86, by + 26, W - 120, { size: 14, lh: 18 });
   knapp('guideHoppa', 22, by + bh - 48, Math.max(96, textBredd(L(['Skip', 'Hoppa över']), 12, true) + 28), 36, L(['Skip', 'Hoppa över']), guideHoppa, { farg: 'gra', size: 12, platt: 1 });
 }

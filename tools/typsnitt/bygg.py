@@ -38,6 +38,13 @@ SIFFROR = {
     'nine':  {'top': 'c', 'upp': 'vh', 'mid': 'ch', 'lag': 'h', 'bot': 'vc'},
     # B har rundade hörn till vänster som 8, så «Bygg» och «Butik» läses som «8ygg» och «Gutik». Rak rygg.
     'B':     {'top': 'vc', 'upp': 'vh', 'mid': 'vc', 'lag': 'vh', 'bot': 'vc'},
+    # C och G har krokar som med kanten sluter bokstaven, så «Club» läses som «Olub» och «Gym» som «8ym» (omritningen).
+    # Raka ändar utan krok. I raden 'mid' betyder V/H en lodrät linje som fortsätter, inte en vågrät.
+    # S och Z: samma sak («Sara» och «Zara» lästes som «8ara»). S är 5:an med rundat hörn, Z har hel topplinje.
+    'S':     {'top': 'ch', 'upp': 'v', 'mid': 'c', 'lag': 'h', 'bot': 'vc'},
+    'Z':     {'top': 'vch', 'upp': 'h', 'mid': 'c', 'lag': 'v', 'bot': 'vch'},
+    'C':     {'top': 'ch', 'upp': 'v', 'mid': 'V', 'lag': 'v', 'bot': 'ch'},
+    'G':     {'top': 'ch', 'upp': 'v', 'mid': 'VH', 'lag': 'vh', 'bot': 'ch'},
 }
 
 
@@ -51,7 +58,10 @@ def rektanglar(m, ritning):
     ut = []
     for rad, kol in ritning.items():
         y0, y1 = ys[rad]
-        if rad in ('bot', 'mid', 'top'):
+        if kol.isupper():
+            for k in kol.lower():
+                ut.append((lod[k][0], y0, lod[k][1], y1))
+        elif rad in ('bot', 'mid', 'top'):
             # sammanhängande rutor i raden blir en enda rektangel (inga skarvar)
             x0 = x1 = None
             for k in 'vch':
