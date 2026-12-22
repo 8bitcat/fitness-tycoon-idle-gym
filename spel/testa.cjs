@@ -7,13 +7,19 @@ const ROT = __dirname, UT = path.join(ROT, 'bilder');
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const LANG = arg('--lang') || 'sv', SNABB = process.argv.includes('--snabb');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
-setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 300000);
+setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 480000);
 const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port; fs.mkdirSync(UT, { recursive: true });
   for(const f of fs.readdirSync(UT)) if(f.startsWith(LANG + '-')) fs.unlinkSync(path.join(UT, f));
   const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SNABB ? 1 : 2 }), fel = [];
-  p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text()); });
+  // fel från vänservern gym.8bitcat.io räknas för sig och fäller inte testet (Cloudflare-avbrottet 21–22 dec); alla andra fel gör det
+  const SERVER_RE = /gym\.8bitcat\.io/; let serverFel = 0; const serverAnrop = [];
+  p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() !== 'error') return; if(SERVER_RE.test(m.text()) || (/Failed to load resource/.test(m.text()) && SERVER_RE.test(m.location()?.url || ''))){ serverFel++; return; } if(!/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text()); });
+  p.on('request', q => { if(SERVER_RE.test(q.url())) serverAnrop.push({ t: Date.now(), vag: new URL(q.url()).pathname, metod: q.method() }); });
+  // statistikens händelser hamnar i window.__h, så att testet kan se vad som mäts (p2)
+  await p.addInitScript(() => { let v; window.__h = []; Object.defineProperty(window, 'stats8', { configurable: true, get: () => v, set: (x) => { v = x; if(!x) return;
+    const h0 = x.h, b0 = x.butik; x.h = (n, f) => { window.__h.push({ n, ...(f || {}) }); return h0.call(x, n, f); }; if(b0) x.butik = (pl) => { window.__h.push({ n: 'butik_oppnad', plats: pl }); return b0.call(x, pl); }; } }); });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`);
   await p.evaluate(() => localStorage.clear()); await p.reload();
   await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
@@ -285,6 +291,26 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
       if(m.typ !== 'personal' || !(m.scroll > 0)) fel.push('skylten öppnade inte Personal vid yogaläraren: ' + JSON.stringify(m));
       if(!(await kn()).some(k => k.id === 'anst-yoga' || /yoga/.test(k.id))) console.log('(yogaläraren är låst på den här nivån)'); await stang(); } }
 
+  // mätningen: butiken en gång per väg in med plats, och turbo, myntpåse, x2 borta och gåvan (p2)
+  { if((await S()).modal) await stang();
+    const hh = () => p.evaluate(() => window.__h.splice(0)); await hh();
+    for(const [id, pl] of [['butik', 'knapp'], ['myntHud', 'mynt'], ['diaHud', 'diamanter']]){
+      await tryck(new RegExp('^' + id + '$')); const e = (await hh()).filter(x => x.n === 'butik_oppnad');
+      if(e.length !== 1 || e[0].plats !== pl) fel.push(`butik_oppnad från ${id}: ${JSON.stringify(e)}`); await stang(); }
+    await p.evaluate(() => { window.SPEL.S().dia += 100; window.SPEL.oppna('butik', { plats: 'test' }); }); await hh();
+    for(const id of ['turbo', 'myntpaket']){ let k = null;
+      for(let v = 0; v < 4000 && !k; v += 120){ await p.evaluate((v) => { window.SPEL.R().scroll = Math.min(v, window.SPEL.R().scrollMax); }, v); await p.waitForTimeout(40); k = (await kn()).find(k => k.id === id); }
+      if(k) await tryck(new RegExp('^' + id + '$')); }
+    await stang();
+    await p.evaluate(() => window.SPEL.offline(3 * 3600)); await p.waitForTimeout(100); await tryck(/^offDubbel$/);
+    await p.evaluate(() => { window.SPEL.S().dag.tagen = false; window.SPEL.oppna('gava'); }); await p.waitForTimeout(100); await tryck(/^hamtaGava$/); await stang();
+    await p.evaluate(() => { window.SPEL.S().dia = 0; window.SPEL.oppna('offline', { mynt: 10 }); }); await p.waitForTimeout(100); await tryck(/^offDubbel$/); await stang();
+    const e = await hh(), namn = e.map(x => x.n);
+    console.log('mätningen:', JSON.stringify(e.map(x => x.n + (x.plats ? ':' + x.plats : ''))));
+    for(const n of ['turbo', 'myntpase', 'offline_x2', 'gava_hamtad']) if(!namn.includes(n)) fel.push('ingen händelse ' + n);
+    if(!e.some(x => x.n === 'butik_oppnad' && x.plats === 'dia_brist_offline_x2')) fel.push('för lite diamanter öppnade butiken utan plats'); }
+
+  console.log(`vänservern gym.8bitcat.io: ${serverAnrop.length} anrop (${[...new Set(serverAnrop.map(a => a.vag))].join(', ')}), ${serverFel} fel ignorerade`);
   console.log(fel.length ? 'FEL:\n' + [...new Set(fel)].join('\n') : 'inga fel');
   await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
 });

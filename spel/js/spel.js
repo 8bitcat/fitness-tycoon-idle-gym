@@ -827,9 +827,9 @@ function ritaHud(){
   x += w1 + 6; { const st = R.myntStuds > 0.1 ? 4 : R.myntStuds > 0 ? 2 : 0;   // räknaren studsar när ett mynt landar (a7)
   tralapp(x, y - st, w2, h); rit(G.ikon('mynt'), x + 4, y + 3 - st); txt(fmt(R.visMynt ?? S.mynt), x + 40, y + h / 2 - 1 - st, { size: 15, bold: 1, farg: '#fff0a0', kant: '#56321e' }); }
   if(S.turbo > Date.now()){ rit(G.ikon('blixt'), x + w2 - 32, y + 3); }
-  yta('myntHud', x, y, w2, h, () => oppna('butik'));
+  yta('myntHud', x, y, w2, h, () => oppna('butik', { plats: 'mynt' }));
   x += w2 + 6; tralapp(x, y, w3, h); rit(G.ikon('diamant'), x + 4, y + 3); txt(fmt(S.dia), x + 38, y + h / 2 - 1, { size: 15, bold: 1, farg: '#b8ecff', kant: '#56321e' });
-  yta('diaHud', x, y, w3, h, () => oppna('butik'));
+  yta('diaHud', x, y, w3, h, () => oppna('butik', { plats: 'diamanter' }));
   x += w3 + 6;
   knapp('gava', x, y, h, h, '', () => oppna('gava'), { farg: 'gul', ik: 'gava', prick: !S.dag.tagen || (S.utm && S.utm.klar && !S.utm.tagen), platt: 1 });
   knapp('meny', x + h + 6, y, h, h, '', () => oppna('meny'), { farg: 'tra', ik: 'meny', platt: 1 });
@@ -873,7 +873,7 @@ function ritaHud(){
   const ky = H - SB - 66, kh = 56, kw = r2((W - 16 - 16) / 3);
   knapp('bygg', 8, ky, kw, kh, L(['Build', 'Bygg']), () => oppna('bygg'), { farg: 'gron', ik: 'bygg', prick: Object.keys(S.nyttMarke).some(k => SAKER[k]) });
   knapp('personal', 16 + kw, ky, kw, kh, L(['Staff', 'Personal']), () => oppna('personal'), { farg: 'turk', ik: 'personal', prick: Object.keys(S.nyttMarke).some(k => PERSONAL[k]) });
-  knapp('butik', 24 + kw * 2, ky, kw, kh, L(['Shop', 'Butik']), () => { PL.h && window.stats8?.butik?.('start'); oppna('butik'); }, { farg: 'orange', ik: 'butik', prick: startpaketAktivt() });
+  knapp('butik', 24 + kw * 2, ky, kw, kh, L(['Shop', 'Butik']), () => oppna('butik', { plats: 'knapp' }), { farg: 'orange', ik: 'butik', prick: startpaketAktivt() });
   // små knappar till vänster ovanför, 44 punkter höga och med namnet under
   for(const [i, id, namn, farg, ik] of [[0, 'kompisar', L(['Friends', 'Kompisar']), 'lila', 'kompis'], [1, 'album', L(['Album', 'Album']), 'tra', 'album']]){
     const bx = 8 + i * 64;
@@ -881,7 +881,7 @@ function ritaHud(){
     txt(namn, bx + 28, ky - 13, { size: 11, bold: 1, farg: '#fff8ec', kant: '#2a1c1e', align: 'center', max: 62 });
     yta(id + '-namn', bx, ky - 22, 56, 18, () => oppna(id)); }
   if(S.turbo > Date.now()){ const k = Math.ceil((S.turbo - Date.now()) / 60e3); lapp(W - 112, ky - 46, 104, 34, { nal: '#f6d050' }); rit(G.ikon('blixt'), W - 108, ky - 45); txt(L(['x2 · {0} min', 'x2 · {0} min'], k), W - 72, ky - 29, { size: 13, bold: 1 }); }
-  else if(startpaketAktivt()){ knapp('startpaketHud', 136, ky - 68, W - 144, 44, L(['Offer', 'Erbjudande']) + ' · ' + erbjudandeTid(), () => oppna('butik'), { farg: 'gul', size: 13, ik: 'startpaket', platt: 1 }); }   // hela ordet och tiden som är kvar
+  else if(startpaketAktivt()){ knapp('startpaketHud', 136, ky - 68, W - 144, 44, L(['Offer', 'Erbjudande']) + ' · ' + erbjudandeTid(), () => oppna('butik', { plats: 'erbjudande' }), { farg: 'gul', size: 13, ik: 'startpaket', platt: 1 }); }   // hela ordet och tiden som är kvar
 }
 // golvet ovanpå: tryckytor för medlemmar i kö, pölar och saker
 function varldsYtor(){
@@ -901,7 +901,7 @@ function oppna(typ, data = {}){
   R.modal = { typ, ...data }; R.scroll = 0; ljud('klick');
   if(typ === 'bygg'){ if(!S.guide.klar && S.guide.steg === 0) { R.flik = 'service'; guideNasta(); }
     else { const m = malNr(S.mal); if(S.guide.klar && m.typ === 'har' && SAKER[m.id] && !malKlart(m) && SAKER[m.id].niva <= niva()) R.flik = SAKER[m.id].kat; } }   // fliken där målets sak finns
-  if(typ === 'butik'){ PL.h('butik_oppnad'); }
+  if(typ === 'butik') PL.butik(data.plats || 'okand');   // p2: en gång per väg in, med platsen
   if(typ === 'mal' && !S.guide.klar && S.guide.steg === 5) guideKlar(true);
 }
 function stang(){ R.modal = null; ljud('klick'); }
@@ -1014,7 +1014,7 @@ const MODAL = {
         const kx = lr.x + lr.w - 104, ky = y + 34;
         if(las) lastNiva(d.niva, kx, ky);
         else if(max){ txt(L(['Max {0}', 'Högst {0}'], d.max), kx + 48, ky + 16, { size: 13, bold: 1, align: 'center' }); }
-        else knapp('kort-' + id, kx, ky, 94, 40, gratisStaty ? L(['Free', 'Gratis']) : fmt(pris), () => valjBygg(id), { farg: d.dia ? 'turk' : 'gron', ik: gratisStaty ? null : d.dia ? 'diamant' : 'mynt', size: 14, av: !gratisStaty && (d.dia ? S.dia < pris : S.mynt < pris) && id !== 'reception', avFn: () => { toast(L(['Not enough yet – keep training!', 'Inte tillräckligt än – fortsätt träna!'])); if(d.dia) oppna('butik'); } });
+        else knapp('kort-' + id, kx, ky, 94, 40, gratisStaty ? L(['Free', 'Gratis']) : fmt(pris), () => valjBygg(id), { farg: d.dia ? 'turk' : 'gron', ik: gratisStaty ? null : d.dia ? 'diamant' : 'mynt', size: 14, av: !gratisStaty && (d.dia ? S.dia < pris : S.mynt < pris) && id !== 'reception', avFn: () => { toast(L(['Not enough yet – keep training!', 'Inte tillräckligt än – fortsätt träna!'])); if(d.dia) oppna('butik', { plats: 'dia_brist_' + id }); } });
       }
       y += h;
     }
@@ -1098,9 +1098,9 @@ const MODAL = {
     }
     txt(L(['Use diamonds', 'Använd diamanter']), r.x + 4, y + 14, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' }); y += 30;
     const turboPa = S.turbo > Date.now();
-    rad('turbo', 96, L(['Turbo x2', 'Turbo x2']), L(['Double income and more members for 15 minutes.', 'Dubbla intäkter och fler medlemmar i 15 minuter.']), 'blixt', '20', () => { if(S.dia < 20) return oppnaDiaBrist(); S.dia -= 20; S.turbo = Math.max(Date.now(), S.turbo) + 15 * 60e3; ljud('kop'); spara(); toast(L(['Turbo on!', 'Turbon är på!'])); }, { kfarg: 'turk', kik: 'diamant', nal: '#3fa7a0' });
+    rad('turbo', 96, L(['Turbo x2', 'Turbo x2']), L(['Double income and more members for 15 minutes.', 'Dubbla intäkter och fler medlemmar i 15 minuter.']), 'blixt', '20', () => { if(S.dia < 20) return oppnaDiaBrist('turbo'); S.dia -= 20; PL.h('turbo', { pris: 20 }); S.turbo = Math.max(Date.now(), S.turbo) + 15 * 60e3; ljud('kop'); spara(); toast(L(['Turbo on!', 'Turbon är på!'])); }, { kfarg: 'turk', kik: 'diamant', nal: '#3fa7a0' });
     const paket = Math.max(500, Math.round(Math.max(S.ips, 1) * 20 * 60 * inkMult()));
-    rad('myntpaket', 96, L(['Coin bag', 'Myntpåse']), L(['{0} coins right now (20 minutes of income).', '{0} mynt direkt (20 minuters intäkter).'], fmt(paket)), 'mynt', '25', () => { if(S.dia < 25) return oppnaDiaBrist(); S.dia -= 25; ge(paket); ljud('kassa'); spara(); }, { kfarg: 'turk', kik: 'diamant', nal: '#3fa7a0' });
+    rad('myntpaket', 96, L(['Coin bag', 'Myntpåse']), L(['{0} coins right now (20 minutes of income).', '{0} mynt direkt (20 minuters intäkter).'], fmt(paket)), 'mynt', '25', () => { if(S.dia < 25) return oppnaDiaBrist('myntpase'); S.dia -= 25; PL.h('myntpase', { pris: 25, mynt: paket }); ge(paket); ljud('kassa'); spara(); }, { kfarg: 'turk', kik: 'diamant', nal: '#3fa7a0' });
     y += 6;
     knapp('aterstall', r.x + 2, y, r.w - 4, 40, L(['Restore purchases', 'Återställ köp']), async () => { const n = await PL.aterstall(); toast(n === 'web' ? L(['Restore works in the app.', 'Återställning fungerar i appen.']) : n === 'fel' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : L(['Purchases restored: {0}', 'Återställda köp: {0}'], n)); }, { farg: 'tra', size: 14 });
     y += 50;
@@ -1319,14 +1319,14 @@ const MODAL = {
     txt('+' + fmt(uppRaknat(M.mynt)), x + w / 2, y + 128, { size: 24, bold: 1, align: 'center' });   // räknas upp (a9)
     stycke(M.tak ? L(['The till was full! It holds {0} hours.', 'Kassan blev full! Den rymmer {0} timmar.'], kassaTim()) : L(['Your members kept training.', 'Medlemmarna fortsatte träna.']), x + 44, y + 160, w - 88, { size: 13 });
     let ky = y + 196;
-    if(guld){ knapp('offGuld', x + 36, ky, bw, 56, '', () => { ge(M.mynt); oppna('butik'); }, { farg: 'gul', platt: 1 });
+    if(guld){ knapp('offGuld', x + 36, ky, bw, 56, '', () => { ge(M.mynt); oppna('butik', { plats: 'borta_guld' }); }, { farg: 'gul', platt: 1 });
       const lyft = R.trycker === 'offGuld' ? 2 : 0;
       rit(G.ikon(PL.PRODUKTER.guldkort.ikon), x + 44, ky + 10 + lyft);
       txt(L(['With the Gold Card: +{0}', 'Med Guldkortet: +{0}'], fmt(M.guld)), x + 84, ky + 19 + lyft, { size: 15, bold: 1, farg: '#fff8ec', kant: FARG.gul[2], max: bw - 56 });
       txt(L(['2× income and {0} hours in the till', '2× intäkt och {0} timmars kassa'], kassaTim() * 2), x + 84, ky + 37 + lyft, { size: 12, bold: 1, farg: '#6e4a10', max: bw - 56 });
       ky += 66; }
     // ×2 med hela orden, inte «x2 · 10» som lästes som x8
-    knapp('offDubbel', x + 36, ky, bw, 48, L(['Collect ×2 for {0}', 'Hämta ×2 för {0}'], 10), () => { if(S.dia < 10) return oppnaDiaBrist(); S.dia -= 10; ge(M.mynt * 2); R.modal = null; ljud('kassa'); R.fyrverk.push({ t: 0 }); }, { farg: 'turk', size: 15, ik: 'diamant' });
+    knapp('offDubbel', x + 36, ky, bw, 48, L(['Collect ×2 for {0}', 'Hämta ×2 för {0}'], 10), () => { if(S.dia < 10) return oppnaDiaBrist('offline_x2'); S.dia -= 10; PL.h('offline_x2', { pris: 10, mynt: M.mynt * 2 }); ge(M.mynt * 2); R.modal = null; ljud('kassa'); R.fyrverk.push({ t: 0 }); }, { farg: 'turk', size: 15, ik: 'diamant' });
     knapp('offHamta', x + 36, ky + 56, bw, 48, L(['Collect', 'Hämta']), () => { ge(M.mynt); R.modal = null; ljud('kassa'); }, { farg: 'gron', size: 15 });
   },
   notisfraga(M){
@@ -1340,19 +1340,19 @@ const MODAL = {
     knapp('notisNej', x + r2(w / 2) + 8, y + h - 84, r2(w / 2 - 44), 50, L(['Not now', 'Inte nu']), () => { R.modal = null; PL.nejNotis(); }, { farg: 'tra', size: 14 });
   },
 };
-function oppnaDiaBrist(){ toast(L(['Not enough diamonds.', 'Inte tillräckligt med diamanter.'])); oppna('butik'); }
+function oppnaDiaBrist(vad){ toast(L(['Not enough diamonds.', 'Inte tillräckligt med diamanter.'])); oppna('butik', { plats: 'dia_brist_' + vad }); }
 function efterBelon(M){
   // första gymnivån: vad nivån är och vad den öppnade (m5)
   if(M.ny && !S.tips.niva) visaTips('niva', L(['Every 3 goals raise the gym level. Level {0} unlocked: {1}.', 'Var tredje mål höjer gymnivån. Nivå {0} öppnade: {1}.'], niva(), (M.upp || []).map(k => L((SAKER[k] || PERSONAL[k]).namn)).join(', ')), { mal: 'mal' });
   // notisfrågan efter första framgången (aldrig vid start)
   if(!S.notisFragad && S.guide.klar && PL.kanFraga()){ S.notisFragad = true; setTimeout(() => { if(!R.modal && !R.place) oppna('notisfraga'); }, 600); }
   // nybörjarpaketet: en gång, från session 3, efter att lokalen byggts ut första gången
-  if(!S.startpaket.visad && !S.kop.startpaket && S.sessioner >= 3 && S.lokal >= 1){ S.startpaket.visad = Date.now(); PL.h('erbjudande_visat', { plats: 'startpaket' }); setTimeout(() => { if(!R.modal && !R.place) oppna('butik'); }, 900); }
+  if(!S.startpaket.visad && !S.kop.startpaket && S.sessioner >= 3 && S.lokal >= 1){ S.startpaket.visad = Date.now(); PL.h('erbjudande_visat', { plats: 'startpaket' }); setTimeout(() => { if(!R.modal && !R.place) oppna('butik', { plats: 'erbjudande_auto' }); }, 900); }
 }
 function hamtaGava(){
   const k = DAGKORT[S.dag.kort % 7], bonus = 1 + Math.min(1, (S.dag.svit - 1) * 0.1);
   const m = k.mynt ? Math.round(dagMynt(niva()) * k.mynt * bonus) : 0;
-  ge(m, k.dia || 0); S.dag.tagen = true; S.dag.kort++;
+  ge(m, k.dia || 0); PL.h('gava_hamtad', { plats: 'dag' + (S.dag.kort % 7 + 1), mynt: m, dia: k.dia || 0, svit: S.dag.svit }); S.dag.tagen = true; S.dag.kort++;
   ljud('gava'); R.fyrverk.push({ t: 0 }); spara();
   R.modal = null; oppna('belon', { titel: L(['Daily gift', 'Dagens gåva']), text: L(['Streak: {0} days in a row', 'Svit: {0} dagar i rad'], S.dag.svit), mynt: m, dia: k.dia, ik: 'gava' });
 }
@@ -1376,7 +1376,7 @@ function placera(){
   else {
     const d = SAKER[P.id];
     if(P.id === 'staty' && S.gratisStaty > 0) S.gratisStaty--;
-    else if(d.dia){ if(S.dia < d.dia) return; S.dia -= d.dia; }
+    else if(d.dia){ if(S.dia < d.dia) return; S.dia -= d.dia; PL.h('dia_sak', { plats: P.id, pris: d.dia }); }
     else { const pris = P.id === 'reception' ? 0 : prisFor(P.id, antal(P.id)); if(S.mynt < pris) return; S.mynt -= pris; }
     S.saker.push({ u: S.nid++, id: P.id, x: P.x, y: P.y, n: 1, _land: 0 });   // a8: den landar (_land sparas inte)
     PL.h('byggt', { plats: P.id });

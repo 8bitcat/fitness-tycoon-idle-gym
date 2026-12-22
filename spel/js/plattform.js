@@ -15,6 +15,8 @@ export const DAG = 864e5;
 // ---------- statistik ----------
 export function startaStats(befintlig){ try { st8()?.start(STATS_APP, { version: VERSION, befintlig }); } catch { /* ok */ } }
 export const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ok */ } };
+// butiken öppnad, en gång per väg in: knapp, mynt, diamanter, erbjudande, erbjudande_auto, borta_guld, dia_brist_<vad>, vagg, niva (p2)
+export const butik = (plats) => { try { const s = st8(); if(s?.butik) s.butik(plats); else s?.h('butik_oppnad', { plats }); } catch { /* ok */ } };
 
 // ---------- köpen (StoreKit 2 via @capgo/native-purchases) ----------
 // Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.fitnesstycoonidlegym.<nyckel>).
