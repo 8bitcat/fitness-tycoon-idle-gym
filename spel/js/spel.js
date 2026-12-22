@@ -5,7 +5,7 @@ import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { ljudStart, ljud, musik, musikFart, installning, satt as sattLjud } from './ljud.js';
 import { VERSION } from './config.js';
 import * as G from './grafik.js';
-import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL } from './data.js';
+import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL, STJARNMAL } from './data.js';
 import * as PL from './plattform.js';
 
 const Q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
@@ -38,7 +38,8 @@ function nyttSpel(){
     dag: { senast: '', kort: 0, svit: 0, tagen: true, forra: '' }, utm: null,
     sist: Date.now(), ips: 0, turbo: 0, kop: {}, tx: [], sessioner: 0, speldagar: 0, forstaDag: idag(), sistDag: '',
     startpaket: { visad: 0 }, notisFragad: false, glad: 0, gymNamn: 'Pump Club', smek: SMEK_A[Math.floor(Math.random() * 10)] + ' ' + SMEK_B[Math.floor(Math.random() * 10)],
-    utmKlara: 0, idagIn: 0, idagDag: '', gratisStaty: 0, gratisPT: 0, nyttMarke: {}, tips: {} };
+    utmKlara: 0, idagIn: 0, idagDag: '', gratisStaty: 0, gratisPT: 0, nyttMarke: {}, tips: {},
+    stj: null, stjKort: [], stjNasta: 0, stjDag: { dag: '', n: 0 } };
 }
 let S;
 const befintlig = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
@@ -147,6 +148,7 @@ function ledigPlats(s){ const p = platser(s); for(let i = 0; i < p.length; i++) 
 // ---------- medlemmar ----------
 function nyMedlem(){
   // stamkunder kommer tillbaka och fortsätter bli starkare; nya kommer till när gymmet växer
+  if(stjVantar()) return S.stj;   // stjärnmedlemmen (s2) går före
   const tak = 8 + niva() * 5 + S.lokal * 6;
   let m;
   const ute = S.medl.filter(x => !R.folk.some(f => f.m === x));
@@ -161,6 +163,7 @@ function spawna(vidDorren){
   const m = nyMedlem(); if(!m) return;
   const vanster = Math.random() < 0.5;
   const f = { m, x: vanster ? -0.5 : LOT_C + 0.5, y: TROTT + 0.5, vag: [], ts: 'in', t: 0, fi: Math.random() * 4, pass: 2 + Math.floor(Math.random() * 2), sak: null, plats: -1, onskan: null, vant: 0, dir: vanster ? 3 : 2 };
+  if(m === S.stj) f.pass = Math.max(1, m.krav - m.har);   // stjärnmedlemmen stannar tills målet är nått (s2)
   f.vag = utvag().reverse().concat([{ x: dorrIn().x + 0.5, y: dorrIn().y + 0.5 }]);
   f.vag.unshift({ x: DX() + 0.5, y: TROTT + 0.5 });
   // guidens första medlem står redan utanför dörren och går rakt in (annars väntade guiden 11 s på någon från gatan)
@@ -181,6 +184,7 @@ function valjOnskan(f){
   const lista = lediga.length && Math.random() < 0.8 ? lediga : typer;
   f.onskan = lista[Math.floor(Math.random() * lista.length)];
   if(!S.guide.klar && S.guide.steg <= 4 && har('bank')) f.onskan = 'bank';
+  if(f.m === S.stj) f.onskan = STJARNMAL[S.stj.mal].typ;   // stjärnmedlemmen vill bara sitt mål (s2)
   return true;
 }
 function sokPlats(f){
@@ -223,6 +227,7 @@ function efterPass(f){
   lamna(f, true);
 }
 function lamna(f, glad){
+  if(f.m === S.stj) R.stjTillbaka = Date.now() + 30e3;   // stjärnmedlemmen kommer tillbaka om en stund (s2)
   f.sak = null; f.plats = -1; f.ts = 'ut'; f.glad = glad;
   if(!glad){ R.ledsen = Math.min(4, R.ledsen + 1); f.ledsenT = 2; }
   const di = dorrIn();
@@ -253,6 +258,7 @@ function passKlart(f){
   s.smuts = (s.smuts || 0) + 1;
   if(s.smuts >= 6){ s.smuts = 0; const t = tillgang(s); if(t.length){ const [px, py] = t[Math.floor(Math.random() * t.length)]; if(!S.pol.some(p => p.x === px && p.y === py) && S.pol.length < 6) S.pol.push({ x: px, y: py }); } }
   if(S.utm && S.utm.typ === d.typ && !S.utm.klar) S.utm.har++;
+  if(f.m === S.stj && d.typ === STJARNMAL[S.stj.mal].typ) stjPass(f);
   f.ptBonus = false;
   f.sak = null; f.plats = -1;
   efterPass(f);
@@ -332,6 +338,7 @@ function folkTick(f, dt){
     case 'vantar': {
       f.t += dt; f.vant += dt;
       if(f.t > 1.2){ f.t = 0; const p = sokPlats(f); if(p){ tillTraning(f); break; } }
+      if(f.m === S.stj){ if(f.vant > 25) lamna(f, true); break; }   // stjärnmedlemmen byter inte önskan; går glad och kommer tillbaka (s2)
       if(f.vant > 12){ f.vant = 0; if(!f.bytt){ f.bytt = 1; f.onskan = null; tillTraning(f); } else lamna(f, false); }
       break;
     }
@@ -457,6 +464,45 @@ function nyDag(){
   const typer = Object.keys(utbud());
   const typ = typer.length ? typer[Math.floor(Math.random() * typer.length)] : 'in';
   S.utm = { dag: d, typ, n: typ === 'in' ? 15 + niva() * 4 : 8 + niva() * 3, har: 0, klar: false, tagen: false };
+}
+
+// ---------- stjärnmedlemmar (s2) ----------
+// Ibland kommer en namngiven medlem med ett eget mål («springa 5 km»): ett antal pass på en sak som redan står i gymmet.
+// En PT som peppar räknas dubbelt. Klart = 10 diamanter och ett guldkort i albumet. Från nivå 2, högst två om dagen och
+// minst 15 minuter mellan dem, så att diamanterna inte köper bort väggen (p4).
+const STJ_DIA = 10, STJ_DAG = 2, STJ_PAUS = 15 * 60e3;
+const stjVantar = () => !!S.stj && !R.folk.some(f => f.m === S.stj) && Date.now() >= (R.stjTillbaka || 0);
+const stjSak = (typ) => Object.keys(SAKER).find(k => SAKER[k].typ === typ);
+function stjarnKoll(){
+  if(S.stj || !S.guide.klar || niva() < 2 || R.bu || Date.now() < (S.stjNasta || 0)) return;
+  if(S.stjDag.dag !== idag()) S.stjDag = { dag: idag(), n: 0 };
+  if(S.stjDag.n >= STJ_DAG) return;
+  const U = utbud(), kand = STJARNMAL.map((m, i) => i).filter(i => U[STJARNMAL[i].typ]);
+  if(!kand.length) return;
+  const mal = kand[Math.floor(Math.random() * kand.length)], tagna = new Set(S.stjKort.map(k => k.n));
+  const fria = NAMN.filter(n => !tagna.has(n)), n = (fria.length ? fria : NAMN)[Math.floor(Math.random() * (fria.length || NAMN.length))];
+  S.stj = { n, l: G.slumpLook(), xp: 0, b: 0, g: 0, stj: 1, mal, har: 0, krav: Math.min(8, 4 + Math.floor(niva() / 4)) };
+  S.stjDag.n++; delete S.tips.stj; R.stjTillbaka = 0;
+  PL.h('stjarnmedlem', { plats: STJARNMAL[mal].typ }); spara();
+}
+function stjPass(f){
+  const m = S.stj; m.har = Math.min(m.krav, m.har + (f.ptBonus ? 2 : 1));
+  popText(f.x, f.y - 2.4, `${m.har}/${m.krav}`, '#fff0a0', 'stjarna');
+  if(m.har < m.krav) return;
+  // målet nått: guldkortet, diamanterna och medlemmen blir en vanlig stamkund
+  S.stjKort.push({ n: m.n, l: m.l, mal: m.mal, g: m.g, t: Date.now() });
+  delete m.stj; delete m.har; delete m.krav; delete m.mal; S.medl.push(m);
+  S.stj = null; S.stjNasta = Date.now() + STJ_PAUS; f.pass = 1; f.jubel = 1.4;
+  ge(0, STJ_DIA); ljud('fanfar'); R.fyrverk.push({ t: 0, x: f.x - 1, y: f.y - 1, liten: 1 });
+  R.stjBelon = { n: m.n, mal: S.stjKort[S.stjKort.length - 1].mal };
+  PL.h('stjarnmedlem_klar', { plats: STJARNMAL[R.stjBelon.mal].typ, dia: STJ_DIA, n: S.stjKort.length }); spara();
+}
+// belöningsrutan väntar tills ingen annan ruta, placering eller utbyggnad pågår
+function stjBelonKoll(){
+  if(!R.stjBelon || R.modal || R.place || R.bu || !S.guide.klar) return;
+  const b = R.stjBelon; R.stjBelon = null;
+  oppna('belon', { titel: L(['Star member!', 'Stjärnmedlem!']), text: L(['{0} reached the goal: {1}! A gold card is waiting in the album.', '{0} klarade målet: {1}! Ett guldkort väntar i albumet.'], b.n, L(STJARNMAL[b.mal].namn)), dia: STJ_DIA, ik: 'stjarna' });
+  R.fyrverk.push({ t: 0 });
 }
 
 // ---------- köp i appen ----------
@@ -671,6 +717,8 @@ function ritaFolk(f){
   const x = sx(f.x) - G.FAX * 2, y = sy(f.y) - G.FAY * 2 + 4;
   if(f.stark != null) ritaStark(sx(f.x), sy(f.y) - 24, f.stark, 'stralar');
   rit(c, x, y);
+  // stjärnmedlemmen (s2): en guldstjärna över huvudet som gungar
+  if(f.m === S.stj){ const b = Math.sin(R.t * 4) > 0 ? 2 : 0, bub = f.ts === 'vantar' && f.onskan; rit(G.stjMarke(), sx(f.x) - (bub ? 40 : 12), y - (bub ? 14 : 8) - b); }
   // bubbla med önskan / kö
   if(f.ts === 'vantar' && f.onskan) rit(G.bubbla(TYPIKON[f.onskan] || 'stjarna'), sx(f.x) - 14, y - 32);
   if(f.ts === 'ko' && !S.personal.rec && R.folk.filter(x => x.ts === 'ko')[0] === f){ const b = Math.sin(R.t * 6) > 0 ? 2 : 0; rit(G.bubbla('kassa'), sx(f.x) - 14, y - 34 - b); }
@@ -894,6 +942,8 @@ function varldsYtor(){
   for(const s of S.saker){ const d = SAKER[s.id], t = s.trasig ? 24 : 0; yta('sak-' + s.id + (s.trasig ? '-trasig' : ''), zsx(s.x), (sy(s.y) - t) * Z, d.w * TS * Z, (d.h * TS + t) * Z, () => oppna('sak', { s })); }
   for(const p of S.pol){ const m = Math.max(0, (44 - TS * Z) / 2); yta('pol', zsx(p.x) - m, zsy(p.y) - m, TS * Z + m * 2, TS * Z + m * 2, () => { const i = S.pol.indexOf(p); if(i >= 0){ S.pol.splice(i, 1); ge(3); popText(p.x + 0.5, p.y, '+3'); ljud('stad'); } }); }
   for(const k of R.salSkyltar || []) yta(k.id, k.x, k.y - 4, k.w, k.h + 4, () => { oppna('personal'); R.scrollMal = Object.keys(PERSONAL).indexOf(k.roll) * 110; });
+  // stjärnmedlemmen går att trycka på (s2): rutan med målet
+  { const f = R.folk.find(f => f.m === S.stj && !f.dold); if(f){ const h = Math.max(48, 76 * Z), w = Math.max(44, 40 * Z); yta('stjarnmedlem', zsx(f.x) - w / 2, zsy(f.y) + 4 * Z - h, w, h, () => oppna('stjarna')); } }
   const ko = R.folk.filter(f => f.ts === 'ko');
   if(ko[0]){ const h = Math.max(44, 70 * Z); yta('medlem-in', zsx(ko[0].x) - 22, zsy(ko[0].y) + 4 * Z - h, 44, h, () => blippaIn(ko[0])); }
 }
@@ -1211,6 +1261,23 @@ const MODAL = {
     const kol = 3, cw = r2(r.w / kol), ch = 132;
     const lista = [...S.medl].sort((a, b) => b.xp - a.xp);
     let y = r.y + 4 - R.scroll;
+    // stjärnmedlemmarnas guldkort först (s2): medlemmen, namnet och målet som klarades
+    const kort = S.stjKort || [];
+    if(kort.length){
+      rit(G.ikon('stjarna'), r.x + 2, y + 2); txt(L(['Star members · {0}', 'Stjärnmedlemmar · {0}'], kort.length), r.x + 40, y + 18, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+      y += 36;
+      kort.forEach((k, i) => { const x = r.x + (i % kol) * cw, yy = y + Math.floor(i / kol) * ch;
+        if(!synligKnapp(r, yy, ch)) return;
+        lapp(x + 3, yy + 6, cw - 6, ch - 12, { nal: '#e8643c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
+        rit(G.stjMarke(), x + 10, yy + 12);
+        rit(G.figur(k.l, 2, 'jubel', Math.floor(R.t * 3), false, 0, k.g), x + cw / 2 - G.FAX * 2, yy + 8);
+        txt(k.n, x + cw / 2, yy + 84, { size: 13, bold: 1, align: 'center', max: cw - 12 });
+        const rr = rader(L(STJARNMAL[k.mal].namn), cw - 16, 10, true).slice(0, 2);
+        rr.forEach((t, j) => txt(t, x + cw / 2, yy + 98 + j * 12, { size: 10, bold: 1, align: 'center', farg: '#8a5a14', max: cw - 12 })); });
+      y += Math.ceil(kort.length / kol) * ch + 4;
+      txt(L(['Members', 'Medlemmar']), r.x + 4, y + 12, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' }); y += 26;
+    }
+    const y0 = y + R.scroll - r.y;
     if(!lista.length) txt(L(['No members yet.', 'Inga medlemmar än.']), r.x + 8, y + 20, { size: 14, farg: '#fff8ec', kant: '#56321e' });
     lista.forEach((m, i) => { const x = r.x + (i % kol) * cw, yy = y + Math.floor(i / kol) * ch;
       if(!synligKnapp(r, yy, ch)) return;
@@ -1219,7 +1286,32 @@ const MODAL = {
       txt(m.n, x + cw / 2, yy + 84, { size: 13, bold: 1, align: 'center', max: cw - 12 });
       txt(L(STEGNAMN[steg(m)]), x + cw / 2, yy + 100, { size: 11, align: 'center', farg: ['#6e6458', '#2a7a78', '#a87020'][steg(m)] });
       const nx = STEG_XP[steg(m) + 1]; stapel(x + 12, yy + 108, cw - 24, 8, nx ? (m.xp - STEG_XP[steg(m)]) / (nx - STEG_XP[steg(m)]) : 1, '#f6d050'); });
-    klippSlut(r, Math.ceil(lista.length / kol) * ch + 10);
+    klippSlut(r, y0 + Math.ceil(lista.length / kol) * ch + 10);
+  },
+  // stjärnmedlemmen (s2): vem, målet, hur långt det är kvar och vad det ger
+  stjarna(M){
+    const m = S.stj; if(!m){ R.modal = null; return; }
+    const sm = STJARNMAL[m.mal], sak = stjSak(sm.typ), finns = !!utbud()[sm.typ];
+    const r = modalRam(L(['Star member', 'Stjärnmedlem']), { h: 372 });
+    let y = r.y + 6;
+    g.fillStyle = '#e8d4b4'; g.fillRect(r.x + 4, y, 72, 88); rit(G.stjMarke(), r.x + 8, y + 4);
+    rit(G.figur(m.l, steg(m), 'sta', Math.floor(R.t * 5), false, 0, m.g), r.x + 10, y + 12);
+    txt(m.n, r.x + 90, y + 16, { size: 18, bold: 1, farg: '#fff8ec', kant: '#56321e', max: r.w - 96 });
+    stycke(L(['Wants to {0}.', 'Vill {0}.'], L(sm.namn)), r.x + 90, y + 42, r.w - 96, { size: 14, lh: 17, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+    y += 100;
+    lapp(r.x, y, r.w, 64, { nal: '#e8643c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
+    txt(L(['{0} of {1} sessions', '{0} av {1} pass'], m.har, m.krav), r.x + 14, y + 20, { size: 14, bold: 1, max: r.w - 28 });
+    stapel(r.x + 14, y + 34, r.w - 28, 14, m.har / m.krav, '#e8643c');
+    y += 76;
+    lapp(r.x, y, r.w, 80, { nal: false });
+    rit(G.ikon(TYPIKON[sm.typ] || 'hantel'), r.x + 8, y + 8);
+    const t1 = finns ? L(['Trains on: {0}', 'Tränar på: {0}'], L(SAKER[sak].namn)) : L(['Needs: {0} (in Build)', 'Behöver: {0} (under Bygg)'], L(SAKER[sak].namn));
+    txt(t1, r.x + 46, y + 24, { size: 13, bold: 1, farg: finns ? '#52301e' : '#a02c28', max: r.w - 56 });
+    stycke(L(['A personal trainer who cheers them on counts double.', 'En personlig tränare som peppar räknas dubbelt.']), r.x + 46, y + 46, r.w - 56, { size: 12, lh: 15 });
+    y += 92;
+    txt(L(['Reward', 'Belöning']) + ':', r.x + 4, y + 16, { size: 14, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+    rit(G.ikon('diamant'), r.x + 90, y); txt('+' + STJ_DIA, r.x + 126, y + 16, { size: 14, bold: 1, farg: '#fff8ec', kant: '#56321e' });
+    rit(G.ikon('album'), r.x + 170, y); txt(L(['Gold card', 'Guldkort']), r.x + 206, y + 16, { size: 14, bold: 1, farg: '#fff8ec', kant: '#56321e', max: r.w - 210 });
   },
   gava(M){
     const r = modalRam(L(['Daily gift', 'Dagens gåva']));
@@ -1652,7 +1744,7 @@ function uppdatera(dt){
   for(const o of R.spoken) o.t += dt; R.spoken = R.spoken.filter(o => o.t < 0.5);
   R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
   R.tick += dt;
-  if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); nyDagKoll(); tipsKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
+  if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); stjBelonKoll(); nyDagKoll(); stjarnKoll(); tipsKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
   R.ipsT += dt;
   if(R.ipsT >= 10){ const ips = R.ipsAcc / R.ipsT; S.ips = S.ips ? S.ips * 0.7 + ips * 0.3 : ips; R.ipsAcc = 0; R.ipsT = 0; spara(); if(R.serverPing){ R.serverPing = false; PL.tillServern(); } }
   if(R.guideOmstart){ R.guideOmstart = false; }
@@ -1736,6 +1828,10 @@ function tipsKoll(){
   // första pölen: vad den gör och vad man gör åt den (m9)
   if(!S.tips.pol && S.pol.length){ visaTips('pol', L(['Sweat on the floor lowers the rating. Tap to wipe it up, or hire a cleaner.', 'Svett på golvet sänker betyget. Tryck för att torka, eller anställ en städare.']),
     { ik: 'svett', ytor: ['pol'], varld: () => S.pol[0] ? { x: S.pol[0].x + 0.5, y: S.pol[0].y + 0.3 } : null }); return; }
+  // en stjärnmedlem har kommit in (s2): vem, vad och vad det ger, med en pil över medlemmen
+  if(S.stj && !S.tips.stj){ const f = R.folk.find(f => f.m === S.stj && f.ts !== 'in' && f.ts !== 'ut');
+    if(f){ const m = S.stj; visaTips('stj', L(['Star member! {0} wants to {1} and needs {2} sessions. Reward: {3} diamonds and a gold card in the album.', 'Stjärnmedlem! {0} vill {1} och behöver {2} pass. Belöning: {3} diamanter och ett guldkort i albumet.'], m.n, L(STJARNMAL[m.mal].namn), m.krav, STJ_DIA),
+      { ik: 'stjarna', farg: ['#fff0a0', '#f6d050', '#c8962c'], ytor: ['stjarnmedlem'], giltig: () => S.stj === m, varld: () => R.folk.includes(f) && !f.dold && f.ts !== 'ut' ? { x: f.x, y: f.y - (G.FAY * 2 + 30) / TS } : null }); return; } }
 }
 // Väggen (p3): nästa gym är öppet på nivån men mynten fattas. Hur många dagar det tar räknas på en vanlig speldag
 // (3 pass à 8 minuter och kassan full mellan passen, som provspelaren i rapporten) med och utan Guldkortet. Guldkortet

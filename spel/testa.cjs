@@ -59,6 +59,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   const stang = async () => { const ids = (await kn()).map(k => k.id); if(ids.includes('notisJa')) await tryck(/^notisJa$/); if(ids.includes('belonOk')) await tryck(/^belonOk$/); else if(ids.includes('stang')) await tryck(/^stang$/); else if(ids.includes('offHamta')) await tryck(/^offHamta$/); else await p.evaluate(() => window.SPEL.stang()); };
   if((await S()).modal){ await bild('efter-guiden-modal'); await stang(); }
   await bild('spelet');
+  // stjärnmedlemmar (s2) kommer bara i sin egen del av testet, så att deras tips inte står i vägen för de andra tipsen
+  await p.evaluate(() => { window.SPEL.S().stjNasta = Date.now() + 864e5; });
 
   // ---- alla skärmar ----
   await p.evaluate(() => window.SPEL.ge(500000, 500));
@@ -399,6 +401,41 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(upp[0] !== 40 || (upp[2] && upp[1] !== 41)) fel.push('uppgraderingsmålet med id räknade fel: ' + JSON.stringify(upp));
     if((await S()).modal) await stang();
     await p.evaluate((f) => { const s = window.SPEL.S(), R = window.SPEL.R(); s.lokal = f.lokal; s.mal = f.mal; s.saker = f.saker; s.nid = f.nid; R.folk.length = 0; window.SPEL.nyttGolv(); window.SPEL.zoom(null); }, fore.f); }
+
+  // stjärnmedlemmar (s2): en namngiven medlem med ett mål kommer in med en stjärna, tipset säger vad den vill, ett tryck på
+  // medlemmen öppnar rutan, och när målet är nått kommer belöningen (10 diamanter) och ett guldkort i albumet
+  { if((await S()).modal) await stang();
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const f = { mal: s.mal, tips: JSON.stringify(s.tips), dia: s.dia };
+      s.mal = Math.max(s.mal, 7); R.tips = null; R.modal = null; R.folk.length = 0; s.stj = null; s.stjNasta = 0; s.stjDag = { dag: '', n: 0 }; s.stjKort = []; delete s.tips.stj; window.SPEL.fart(1); window.SPEL.zoom(1);
+      window.SPEL.spola(1.2); return { f, stj: s.stj && { n: s.stj.n, mal: s.stj.mal, krav: s.stj.krav } }; });
+    console.log('stjärnmedlem:', JSON.stringify(fore.stj));
+    if(!fore.stj) fel.push('ingen stjärnmedlem kom');
+    else {
+      let lage = null;
+      for(let i = 0; i < 80 && !(lage && lage.tips === 'stj'); i++){ lage = await p.evaluate(() => { window.SPEL.spola(0.5); const R = window.SPEL.R(), s = window.SPEL.S();
+        if(R.modal) R.modal = null; if(R.tips && R.tips.id !== 'stj') R.tips = null; const f = R.folk.find(f => f.m === s.stj); return { tips: R.tips && R.tips.id, ts: f && f.ts }; }); }
+      console.log('stjärnmedlemmen:', JSON.stringify(lage));
+      if(!lage || lage.tips !== 'stj') fel.push('tipset om stjärnmedlemmen kom inte: ' + JSON.stringify(lage));
+      await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(), f = R.folk.find(f => f.m === s.stj); window.SPEL.fart(0); if(f) window.SPEL.kamera(f.x * 32 - 195, f.y * 32 - 380); });
+      await p.waitForTimeout(150); await bild('stjarnmedlem-tips');
+      const t = await p.evaluate(() => window.SPEL.tips()); console.log('tips stjärna:', t && t.text);
+      if(!(await tryck(/^stjarnmedlem$/))) fel.push('stjärnmedlemmen gick inte att trycka på');
+      const ruta = await p.evaluate(() => window.SPEL.R().modal && window.SPEL.R().modal.typ); await bild('stjarnmedlem-ruta');
+      if(ruta !== 'stjarna') fel.push('trycket på stjärnmedlemmen öppnade ' + ruta);
+      const tipsKvar = await p.evaluate(() => !!window.SPEL.R().tips); if(tipsKvar) fel.push('tipset om stjärnmedlemmen försvann inte vid trycket');
+      await stang();
+      // målet nås: ett pass kvar, sedan spola tills medlemmen är klar
+      const d0 = await p.evaluate(() => { const s = window.SPEL.S(); s.stj.har = s.stj.krav - 1; window.SPEL.fart(1); return s.dia; });
+      let klar = null;
+      for(let i = 0; i < 160 && !klar; i++){ klar = await p.evaluate(() => { window.SPEL.spola(0.5); const s = window.SPEL.S(), R = window.SPEL.R();
+        if(R.modal && !(R.modal.typ === 'belon' && R.modal.ik === 'stjarna')) R.modal = null; if(R.tips) R.tips = null;
+        return R.modal && R.modal.typ === 'belon' && R.modal.ik === 'stjarna' ? { stj: !!s.stj, kort: s.stjKort.length, dia: s.dia, titel: R.modal.titel, text: R.modal.text } : null; }); }
+      console.log('stjärnmedlem klar:', JSON.stringify(klar), 'diamanter före', d0);
+      if(!klar || klar.stj || klar.kort !== 1 || klar.dia < d0 + 10) fel.push('stjärnmedlemmens mål: ' + JSON.stringify(klar));
+      await p.evaluate(() => window.SPEL.fart(0)); await p.waitForTimeout(600); await bild('stjarnmedlem-klar'); await stang();
+      await p.evaluate(() => window.SPEL.oppna('album')); await p.waitForTimeout(200); await bild('album-stjarnkort'); await stang();
+    }
+    await p.evaluate((f) => { const s = window.SPEL.S(), R = window.SPEL.R(); s.mal = f.mal; s.tips = JSON.parse(f.tips); s.stj = null; s.stjNasta = Date.now() + 3600e3; R.tips = null; R.modal = null; window.SPEL.fart(1); window.SPEL.zoom(null); }, fore.f); }
 
   // kompisrutan: koden när servern svarar, och «Inte ansluten» (aldrig ett evigt «…») när den inte gör det, med ett nytt försök när rutan öppnas
   { if((await S()).modal) await stang();

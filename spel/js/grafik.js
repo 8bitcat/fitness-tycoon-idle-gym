@@ -1163,6 +1163,13 @@ export function bubbla(ikonNamn){
     P.rect(2, 1, 10, 11, KRAM); P.rect(1, 2, 12, 9, KRAM); P.rect(2, 11, 10, 1, VITT[1]); P.rect(12, 3, 1, 8, VITT[1]); P.rect(5, 12, 3, 1, KRAM); P.px(6, 13, KRAM); P.px(7, 12, VITT[1]);
     (MINI[ikonNamn] || MINI.stjarna)(P, 2, 2); P.kontur(); return canv(P); });
 }
+// Stjärnmedlemmens märke (s2): en liten guldstjärna 11×11 med glimt och sel-out, över huvudet och på guldkorten
+export function stjMarke(){
+  return cache('stjm', () => { const P = Pix(13, 13), r = GULD;
+    for(const [j, a, b] of [[0, 5, 5], [1, 5, 5], [2, 4, 6], [3, 4, 6], [4, 0, 10], [5, 1, 9], [6, 2, 8], [7, 2, 8], [8, 1, 9], [9, 1, 3], [9, 7, 9], [10, 0, 1], [10, 9, 10]])
+      for(let x = a; x <= b; x++) P.px(x + 1, j + 1, x + j < 9 ? r[0] : x > 6 && j > 5 || j > 8 ? r[2] : r[1]);
+    P.px(5, 4, KRAM); P.px(4, 6, KRAM); P.kontur(); return canv(P); });
+}
 // Pussel: vattenpöl (smuts) 16×10
 export function pol(){ return cache('pol', () => { const P = Pix(16, 10); P.ellips(8, 5, 6, 3, 0x6cc4e4, 0.85); P.ellips(8, 5, 5, 2, 0x8cd4ec, 0.9); P.rect(4, 4, 3, 1, 0xd8f4f8); P.px(5, 3, 0xd8f4f8); P.px(11, 6, 0xd8f4f8); P.px(13, 2, 0x6cc4e4, 0.85); return canv(P); }); }
 export function stjarnPuff(){ return ikon('stjarna'); }

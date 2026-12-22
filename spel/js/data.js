@@ -149,6 +149,18 @@ export const dagMynt = (niva) => 150 + niva * 220;
 
 // Medlemmarnas namn (internationella, så att de passar på alla språk)
 export const NAMN = ['Ada', 'Ali', 'Alma', 'Ana', 'Ben', 'Bo', 'Cleo', 'Dan', 'Eli', 'Ella', 'Emil', 'Eva', 'Finn', 'Gus', 'Hana', 'Ida', 'Ivan', 'Jade', 'Jon', 'Kim', 'Lea', 'Leo', 'Liv', 'Luca', 'Mai', 'Max', 'Mia', 'Milo', 'Nadia', 'Nico', 'Noor', 'Ola', 'Otto', 'Pia', 'Rafa', 'Rosa', 'Sam', 'Sara', 'Sven', 'Tara', 'Tim', 'Uma', 'Vik', 'Yara', 'Zoe', 'Hugo', 'Ines', 'Jamal', 'Kenji', 'Lina', 'Mateo', 'Nina', 'Oscar', 'Priya', 'Rami', 'Sofia', 'Tobias', 'Wei', 'Yusuf', 'Zara'];
+// Stjärnmedlemmar (s2): ibland kommer en namngiven medlem med ett eget mål. typ = önskan (passen räknas där), namn = målet.
+// Bara mål vars maskin redan står i gymmet väljs. Klart = diamanter och ett guldkort i albumet.
+export const STJARNMAL = [
+  { typ: 'spring', namn: ['run 5 km', 'springa 5 km'] }, { typ: 'bank', namn: ['bench press 100 kg', 'bänka 100 kg'] },
+  { typ: 'cykel', namn: ['cycle 20 km', 'cykla 2 mil'] }, { typ: 'curl', namn: ['get bigger arms', 'få större armar'] },
+  { typ: 'rodd', namn: ['row 2,000 metres', 'ro 2 000 meter'] }, { typ: 'boxa', namn: ['learn to box', 'lära sig boxas'] },
+  { typ: 'pullup', namn: ['do a pull-up', 'klara en pull-up'] }, { typ: 'knaboj', namn: ['squat 100 kg', 'böja 100 kg'] },
+  { typ: 'kabel', namn: ['get a stronger back', 'få en starkare rygg'] }, { typ: 'yoga', namn: ['touch the floor', 'nå golvet med händerna'] },
+  { typ: 'spin', namn: ['make it through a spin class', 'klara ett helt spinpass'] }, { typ: 'pump', namn: ['lift to the beat', 'lyfta i takt med musiken'] },
+  { typ: 'hyrox', namn: ['finish a hybrid race', 'klara ett hybridlopp'] }, { typ: 'rigg', namn: ['do a muscle-up', 'klara en muscle-up'] },
+  { typ: 'klattra', namn: ['climb to the top', 'klättra hela vägen upp'] }, { typ: 'ring', namn: ['win a sparring round', 'vinna en sparringrunda'] },
+];
 export const STEG_XP = [0, 6, 20];          // xp för steg 1 (i form) och 2 (stark)
 export const STEGNAMN = [['Beginner', 'Nybörjare'], ['In shape', 'I form'], ['Strong', 'Stark']];
 // önskan → ikon i pratbubblan
