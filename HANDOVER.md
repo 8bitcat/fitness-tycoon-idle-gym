@@ -10,7 +10,7 @@
   appikonen och nya App Store-bilder (`node tools/storebilder.cjs alla` och `iap`), eftersom butiken visar den gamla grafiken.
 - **1.0 (bygge 2) ligger hos App Review sedan 21 dec**, reviewSubmission `f470c73d…`, AFTER_APPROVAL. Alla 7 köp i samma inskick.
   174 länder utan Kina, gratis. Rör inte inskicket medan det ligger hos Apple.
-- TestFlight: bygge 2 IN_BETA_TESTING, Carl INSTALLED.
+- TestFlight: bygge 3 (omritningen) IN_BETA_TESTING, Carl INSTALLED. Bygge 2 finns också där. Job-000428 är avslutat, notis och KLAR är skickade 22 dec.
 - Inget arbete pågår, ingen loop, inget köjobb och ingen bakgrundsprocess i den här sessionen.
 - **Rapportens förslag: 40/41 byggda och committade på master** (framsteg.mjs). Inget är pushat eller släppt.
   Det enda kvar är p6 (PPO-test), satt som `--vantar` eftersom det kräver att 1.0 är READY_FOR_SALE.
@@ -21,6 +21,8 @@
 
 ## Nästa steg (när tornet väcker mig)
 1. **När 1.0 är READY_FOR_SALE:**
+   - Merga först: `git checkout master && git merge omritning`. Annars släpps den gamla grafiken.
+   - Sedan 1.1 med ny appikon och nya App Store-bilder (se Läget).
    - Släpp allt som självuppdatering: `node tools/slapp.mjs 1.0.1 "<titel>"`, sedan pusha med `bash tools/push.sh`.
      Det skapar paketet, version.json och taggen.
    - Kolla först: `node spel/testa.cjs --snabb --lang sv` och `--lang de` ska sluta «inga fel»,
@@ -29,7 +31,7 @@
    - Släppet tar också med klientfixen (högst ett /reg + /dag per 10 min, cirka 8 skrivningar per speltimme i stället för 720).
 2. **p6:** PPO-test av produktsidan via ASC-API:t, när 1.0 är READY_FOR_SALE. Sedan `framsteg.mjs … --klar p6`.
 3. **Vid avslag från Apple:** läs skälet, rätta, bygg nytt via BYGGKO (`jobb.mjs ny --ko bygg …`), sedan `asc-app.mjs bygge` + `skicka`.
-   Observera att master nu innehåller alla 40 förslag. Ska bara skälet rättas: gör det från taggen/commiten för 1.0
+   Observera att master innehåller alla 40 förslag och grenen `omritning` dessutom den nya grafiken. Ska bara skälet rättas: gör det från taggen/commiten för 1.0
    (bygge 2) och lägg förslagen i nästa version.
 4. **TestFlight-kontroll av s8:** att «Dela» på före/efter-bilden delar PNG-filen på en riktig iPhone (Web Share med filer).
    Fungerar det inte delas bara text och länk.
