@@ -30,7 +30,7 @@
 - Serverfixen (ff3930c, version e11dd34a) skriver bara vid ändring. Rollback: `cd server && npx wrangler rollback 16f32473-a343-4036-bebd-d1af3e6263ff` (tagg `server-fore-skrivfix`).
 - Klientfixen (högst ett /dag per 10 min) går ut som självuppdatering först när 1.0 är READY_FOR_SALE.
 - **Provkörningar med snabbspolad klocka får aldrig gå mot gym.8bitcat.io**, bara mot en stub i Playwright (page.route) eller `wrangler dev --local` på en egen port (8967; 8787/8799/8841 används av andra sessioner).
-- Mät skrivna rader per dygn: Cloudflare GraphQL `durableObjectsPeriodicGroups` (sum rowsWritten per namespaceId), token ur wrangler-inloggningen.
+- Mät skrivna rader per dygn: `node tools/cf-rader.mjs 2026-12-22` (Cloudflare GraphQL, token ur wrangler-inloggningen; kör `npx wrangler whoami` i server/ först om den har gått ut).
 
 ## Kvar att städa
 - En kommentar i `ios-linux/asc-xtool.mjs:74` nämner fortfarande Museum Tycoon (påverkar inget).
