@@ -1,6 +1,13 @@
 # Överlämning – Fitness Tycoon: Idle Gym (22 dec 2026)
 
 ## Läget
+- **Omritningen (22 dec, gren `omritning`):** all grafik är omritad i kod, 37 vyer. Moduler: `spel/js/bas.js` (palett och ritverktyg),
+  `rum.js`, `figur.js`, `saker.js`, `ikoner.js`; panelerna och knapparna ligger i `spel.js` (platta/kork/lapp/knapp).
+  Före och efter: https://kingensdator.taildec823.ts.net/rapport/fitness-tycoon-idle-gym-omritning/
+  Bilderna: `node tools/omritning.cjs efter`, sidan: `python tools/omritning-sida.py "<släpptext>"`.
+- TestFlight 1.0 bygge 3 innehåller omritningen och de 40 förslagen. Bygge 2 är det som granskas. Grenen är inte mergad till master eller pushad.
+- **När 1.0 är READY_FOR_SALE:** merga `omritning` till master och släpp som självuppdatering. Skicka samtidigt in version 1.1 med den nya
+  appikonen och nya App Store-bilder (`node tools/storebilder.cjs alla` och `iap`), eftersom butiken visar den gamla grafiken.
 - **1.0 (bygge 2) ligger hos App Review sedan 21 dec**, reviewSubmission `f470c73d…`, AFTER_APPROVAL. Alla 7 köp i samma inskick.
   174 länder utan Kina, gratis. Rör inte inskicket medan det ligger hos Apple.
 - TestFlight: bygge 2 IN_BETA_TESTING, Carl INSTALLED.
