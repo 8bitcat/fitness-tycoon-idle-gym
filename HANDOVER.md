@@ -4,7 +4,9 @@
 - Självuppdatering 1.0.3 ligger på origin/master (omritad grafik, guide, läsbarhet; inget nytt innehåll, inget AI-ljud). Grenen `slapp-1.0.1`, arbetsmappen C:/GamesProjects/_gym-101.
 - 1.1 bygge 4 (hela omritning-grenen, 40 förslag) är VALID och IN_BETA_TESTING, 0 ljudfiler. Version 1.1 är skapad i ASC (AFTER_APPROVAL), texter och granskningsanteckning uppe på 15 språk.
 - **Bilderna till 1.1 är uppe (23 dec 15:26): 75 st, bara 6,9", alla 15 språk COMPLETE och kontrollerade mot filerna.** Ladda inte upp dem igen.
-- Kvar: mät balansen i 1.1 (krav.mjs) → koll (CHN av) → bygge → skicka. Kör inte `pris`. Sedan KLAR till «Mapp för implementerade rapporter».
+- **1.1 bygge 4 är inskickad 23 dec 16:55: inskick 4ad17641-702d-4132-9f9f-4708d9addff5, WAITING_FOR_REVIEW, AFTER_APPROVAL.** Rör inte inskicket.
+- Balansen: bygge 4 har siffrorna FÖRE balansen (klarar inte alla mål). Rättningen ligger i grenen `balans` (ab33387, C:/GamesProjects/_balans/fitnesstycoonidlegym, krav.mjs: I BALANS). «balans fixaren» äger den. Ingen självuppdatering ut medan 1.1 granskas.
+- Efter godkännandet: slå ihop omritning med master, släpp balansen.
 - Pusha INTE omritning till master förrän 1.1 är READY_FOR_SALE. Därefter: PPO-testet p6.
 
 ## Ljudet väntar på Carl (23 dec)

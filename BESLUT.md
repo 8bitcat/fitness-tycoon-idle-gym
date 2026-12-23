@@ -89,3 +89,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-23: Självuppdateringen bär bara omritningen och rättningar (grund 55535fa). Klättervägg, isbad, boxningsring, gymkedja med mera går via granskningen i 1.1.
 - 2026-12-23: AI-ljudet (14 filer) saknar Carls godkännande och är avstängt från 1.0.2 (`LJUD_GODKANT = false` i app/build.mjs). Det gick ut i 1.0 och 1.0.1. Syntljud spelas och musik saknas tills Carl säger ja.
 - 2026-12-23: Balansen i 1.1 är inte mätt (spelet är inte kopplat till balansagenten). Carl bad om inskick i dag, så inskicket väntar inte; «balans fixaren» har fått uppgiften.
+- 2026-12-23 16:55: 1.1 bygge 4 inskickad (4ad17641) fast bygget har siffrorna före balansen. Skäl: Carl bad om inskick i dag, och för ett släppt spel släpper «balans fixaren» balansen för sig (NYTT-SPEL.md steg 6).
