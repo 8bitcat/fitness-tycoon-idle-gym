@@ -350,7 +350,7 @@ export default {
   "Upgrade the Hybrid lane": "Upgrade de Hybrid-baan",
   "Build a boxing ring": "Bouw een boksring",
   "Upgrade a spin studio to Pro": "Upgrade een spinzaal naar Pro",
-  "Check in 10,000 members": "Check 10.000 leden in",
+  "Check in 12,000 members": "Check 12.000 leden in",
   "Get 20 members really strong": "Maak 20 leden echt sterk",
   "climb the wall": "klimmen",
   "take an ice bath": "een ijsbad nemen",

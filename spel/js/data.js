@@ -135,7 +135,7 @@ export const MAL = [
   { typ: 'starka', s: 2, n: 12, mynt: 80000, namn: ['Get 12 members really strong', 'Få 12 medlemmar riktigt starka'] },
   { typ: 'uppg', id: 'hyrox', n: 2, mynt: 60000, dia: 40, namn: ['Upgrade the Hybrid lane', 'Uppgradera Hybrid-banan'] },
   { typ: 'in', n: 5000, mynt: 100000, dia: 50, namn: ['Check in 5,000 members', 'Blippa in 5 000 medlemmar'] },
-  { typ: 'in', n: 10000, mynt: 120000, dia: 50, namn: ['Check in 10,000 members', 'Blippa in 10 000 medlemmar'] },
+  { typ: 'in', n: 12000, mynt: 120000, dia: 50, namn: ['Check in 12,000 members', 'Blippa in 12 000 medlemmar'] },
   { typ: 'lokal', n: 9, mynt: 150000, dia: 100, namn: ['Open the City Arena', 'Öppna stadsarenan'] },
   { typ: 'har', id: 'boxring', n: 1, mynt: 120000, dia: 50, namn: ['Build a boxing ring', 'Bygg en boxningsring'] },
   { typ: 'uppg', id: 'spin', n: 3, mynt: 100000, namn: ['Upgrade a spin studio to Pro', 'Uppgradera en spinsal till Proffs'] },

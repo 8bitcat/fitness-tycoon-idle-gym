@@ -350,7 +350,7 @@ export default {
   "Upgrade the Hybrid lane": "Oppgrader Hybrid-banen",
   "Build a boxing ring": "Bygg en boksering",
   "Upgrade a spin studio to Pro": "Oppgrader en spinsal til Pro",
-  "Check in 10,000 members": "Sjekk inn 10 000 medlemmer",
+  "Check in 12,000 members": "Sjekk inn 12 000 medlemmer",
   "Get 20 members really strong": "Gjør 20 medlemmer skikkelig sterke",
   "climb the wall": "klatre på veggen",
   "take an ice bath": "ta et isbad",

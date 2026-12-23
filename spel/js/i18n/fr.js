@@ -350,7 +350,7 @@ export default {
   "Upgrade the Hybrid lane": "Améliore la piste Hybrid",
   "Build a boxing ring": "Construis un ring de boxe",
   "Upgrade a spin studio to Pro": "Améliore un studio de spin en Pro",
-  "Check in 10,000 members": "Accueille 10 000 membres",
+  "Check in 12,000 members": "Accueille 12 000 membres",
   "Get 20 members really strong": "Rends 20 membres vraiment forts",
   "climb the wall": "grimper au mur",
   "take an ice bath": "prendre un bain glacé",

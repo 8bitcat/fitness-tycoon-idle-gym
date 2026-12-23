@@ -184,7 +184,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
 
   // målet «Uppgradera en maskin»: pilen pekar på den billigaste även innan mynten räcker (m10)
   { if((await S()).modal) await stang();
-    const fore = await p.evaluate(() => { const s = window.SPEL.S(); const f = { mal: s.mal, mynt: s.mynt }; s.mal = 8; s.mynt = 0; s.saker.forEach(x => { if(x.n > 1) x.n = 1; }); window.SPEL.centrera(); return f; });
+    const fore = await p.evaluate(() => { const s = window.SPEL.S(); const f = { mal: s.mal, mynt: s.mynt }; s.mal = 3; s.mynt = 0; s.saker.forEach(x => { if(x.n > 1) x.n = 1; }); window.SPEL.centrera(); return f; });
     await p.waitForTimeout(200); await bild('pil-uppg-utan-mynt');
     const pilar = await p.evaluate(() => window.SPEL.R().pilar); console.log('uppgraderingspilar utan mynt:', pilar);
     if(!pilar) fel.push('ingen pil över en maskin när målet är att uppgradera och mynten inte räcker');
@@ -199,13 +199,14 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
 
   // medan du var borta: ×2 med hela orden och Guldkortet med det riktiga beloppet efter 2 timmar (u9)
   { if((await S()).modal) await stang();
-    const ruta = (sek) => p.evaluate((sek) => { const s = window.SPEL.S(); s.ips = 3; delete s.kop.guldkort; delete s.kop.vip; const M = window.SPEL.offline(sek); return M && { mynt: M.mynt, guld: M.guld, tak: M.tak }; }, sek);
+    const ruta = (sek) => p.evaluate((sek) => { const s = window.SPEL.S(); s.ips = 3; delete s.kop.guldkort; delete s.kop.vip; delete s.guldDag; s.startpaket = { visad: 1 }; window.SPEL.R().erbj = null;   // högst ett erbjudande per pass
+      const M = window.SPEL.offline(sek); return M && { mynt: M.mynt, guld: M.guld, tak: M.tak }; }, sek);
     const kort = await ruta(3600); await p.waitForTimeout(100); const k1 = (await kn()).map(k => k.id); await bild('offline-1tim');
     if(!kort || kort.guld || k1.includes('offGuld')) fel.push('Guldkortet visades efter 1 timme: ' + JSON.stringify(kort));
     await tryck(/^offHamta$/);
     const lang = await ruta(3 * 3600); await p.waitForTimeout(100); await bild('offline-3tim'); const k3 = await kn();
     console.log('borta 3 tim:', JSON.stringify(lang));
-    if(!lang || lang.guld !== Math.round(3 * 2 * 3 * 3600 * 0.5)) fel.push('fel Guldkort-belopp efter 3 timmar: ' + JSON.stringify(lang));
+    if(!lang || lang.guld !== 3 * 2 * 60 * 7   /* 3 timmar borta = 7 minuters intäkt, data.js BORTA */) fel.push('fel Guldkort-belopp efter 3 timmar: ' + JSON.stringify(lang));
     for(const id of ['offGuld', 'offDubbel', 'offHamta']) if(!k3.some(k => k.id === id)) fel.push('borta-rutan saknar ' + id);
     const a = k3.find(k => k.id === 'offGuld'), b = k3.find(k => k.id === 'offDubbel'), c = k3.find(k => k.id === 'offHamta');
     if(a && b && c && (a.y + a.h > b.y || b.y + b.h > c.y)) fel.push('knapparna i borta-rutan ligger över varandra');
@@ -321,7 +322,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   // Guldkortet vid väggen: en gång per gym, med gymmets namn och dagarna, och knappen öppnar butiken vid Guldkortet (p3)
   { if((await S()).modal) await stang();
     const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const f = { lokal: s.lokal, mal: s.mal, mynt: s.mynt, ips: s.ips, kop: { ...s.kop }, turbo: s.turbo };
-      R.toast = null; s.lokal = 7; s.mal = 39; s.mynt = 100000; s.ips = 130; s.kop = {}; s.turbo = 0; delete s.tips.vagg7; delete s.tips.vagg8; R.tips = null; window.SPEL.zoom(null); window.SPEL.tipsKoll(); return f; });
+      R.toast = null; s.startpaket = { visad: 1 }; R.erbj = null; s.lokal = 7; s.mal = 39; s.mynt = 100000; s.ips = 130; s.kop = {}; s.turbo = 0; delete s.tips.vagg7; delete s.tips.vagg8; R.tips = null; window.SPEL.zoom(null); window.SPEL.tipsKoll(); return f; });
     await p.waitForTimeout(200); const t = await p.evaluate(() => window.SPEL.tips()); await bild('vagg-guldkort');
     console.log('väggen:', t && t.text);
     if(!t || t.id !== 'vagg7' || !/Sporthallen|Sports Hall|Sporthalle/.test(t.text) || !/\d/.test(t.text)) fel.push('ingen Guldkort-lapp vid väggen: ' + JSON.stringify(t));
@@ -333,7 +334,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
       await stang(); }
     const igen = await p.evaluate(() => { window.SPEL.R().tips = null; window.SPEL.tipsKoll(); return window.SPEL.tips(); });
     if(igen && igen.id === 'vagg7') fel.push('Guldkort-lappen kom igen i samma gym');
-    const med = await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 8; s.mal = 42; s.kop.guldkort = true; window.SPEL.R().tips = null; window.SPEL.tipsKoll(); const a = window.SPEL.tips(); s.kop = {}; window.SPEL.tipsKoll(); return [a, window.SPEL.tips()]; });
+    const med = await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 8; s.mal = 42; s.kop.guldkort = true; window.SPEL.R().tips = null; window.SPEL.tipsKoll(); const a = window.SPEL.tips(); s.kop = {}; window.SPEL.R().erbj = null; window.SPEL.tipsKoll(); return [a, window.SPEL.tips()]; });
     if(med[0]) fel.push('Guldkort-lappen visades fast spelaren har Guldkortet: ' + JSON.stringify(med[0]));
     if(!med[1] || med[1].id !== 'vagg8') fel.push('ingen lapp vid nästa gym: ' + JSON.stringify(med[1]));
     await p.evaluate(() => { window.SPEL.S().mynt = 2e7; }); await p.waitForTimeout(200);
@@ -343,7 +344,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   // belöningsrutan för en ny nivå: «Dubbla allt med Guldkortet», bara utan Guldkortet och bara vid ny nivå (p5)
   { if((await S()).modal) await stang();
     const kop0 = await p.evaluate(() => { const s = window.SPEL.S(), k = { ...s.kop }; s.kop = {}; window.SPEL.R().toast = null; return k; });
-    const belon = (ny) => p.evaluate((ny) => { window.SPEL.oppna('belon', { titel: 'Nivå 9!', text: 'Bygg en bastu', mynt: 20000, dia: 30, upp: ny ? ['bastu', 'spin'] : [], ny }); }, ny);
+    const belon = (ny) => p.evaluate((ny) => { window.SPEL.oppna('belon', { titel: 'Nivå 9!', text: 'Bygg en bastu', mynt: 20000, dia: 30, upp: ny ? ['bastu', 'spin'] : [], ny, guld: ny }); }, ny);
     await belon(true); await p.waitForTimeout(500); await bild('niva-guldkort');
     const k = await kn(), gk = k.find(x => x.id === 'belonGuld'), ok = k.find(x => x.id === 'belonOk');
     if(!gk) fel.push('ingen Guldkort-rad i rutan för ny nivå'); else if(ok && gk.y + gk.h > ok.y) fel.push('Guldkort-raden ligger över Härligt!');
@@ -353,7 +354,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await p.evaluate(() => { window.SPEL.S().kop.guldkort = true; }); await belon(true); await p.waitForTimeout(100); if((await kn()).some(x => x.id === 'belonGuld')) fel.push('Guldkort-raden syns fast spelaren har Guldkortet'); await stang();
     await p.evaluate((k) => { window.SPEL.S().kop = k; }, kop0); }
 
-  // myntpåsen ger 2 timmars intäkt, högst 3 om dagen, och vid väggen går resten att betala med diamanter (p4)
+  // myntpåsen ger 20 minuters intäkt, högst 3 om dagen, och vid väggen går resten att betala med diamanter (p4)
   { if((await S()).modal) await stang();
     const fore = await p.evaluate(() => { const s = window.SPEL.S(); const f = { lokal: s.lokal, mal: s.mal, mynt: s.mynt, ips: s.ips, dia: s.dia, turbo: s.turbo, kop: { ...s.kop } }; s.ips = 100; s.dia = 500; s.turbo = 0; s.kop = {}; delete s.pase; window.SPEL.oppna('butik'); window.__h.splice(0); return f; });
     let k = null; for(let v = 0; v < 4000 && !k; v += 120){ await p.evaluate((v) => { window.SPEL.R().scroll = Math.min(v, window.SPEL.R().scrollMax); }, v); await p.waitForTimeout(40); k = (await kn()).find(k => k.id === 'myntpaket'); }
@@ -362,17 +363,17 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     const e = await p.evaluate(() => window.__h.filter(x => x.n === 'myntpase')), dia = await p.evaluate(() => window.SPEL.S().dia);
     console.log('myntpåsar:', e.map(x => x.mynt).join(', '), '· diamanter kvar', dia);
     if(e.length !== 1 || dia !== 500 - 25) fel.push(`myntpåsen: ${e.length} köp och ${dia} diamanter kvar (ska vara 1 och 475)`);
-    if(!e[0] || e[0].mynt < 100 * 7200 * 0.99) fel.push('myntpåsen gav inte 2 timmars intäkt: ' + JSON.stringify(e[0]));
+    if(!e[0] || e[0].mynt !== 100 * 1200) fel.push('myntpåsen gav inte 20 minuters intäkt: ' + JSON.stringify(e[0]));
     await stang();
     // väggen: 85 % av Sporthallen i mynt, resten med diamanter
-    const v = await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 7; s.mal = 39; s.ips = 130; s.mynt = 3400000; s.dia = 500; window.SPEL.zoom(null); window.SPEL.oppna('gymstege'); window.__h.splice(0); return true; });
+    const v = await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 7; s.mal = 39; s.ips = 130; s.mynt = 527000; s.dia = 500; window.SPEL.zoom(null); window.SPEL.oppna('gymstege'); window.__h.splice(0); return true; });
     let b2 = null; for(let y = 0; y < 2000 && !b2; y += 100){ await p.evaluate((y) => { window.SPEL.R().scroll = Math.min(y, window.SPEL.R().scrollMax); }, y); await p.waitForTimeout(40); b2 = (await kn()).find(k => k.id === 'byggutDia'); }
     await bild('vagg-diamanter');
     if(!b2) fel.push('ingen diamantknapp vid väggen med 85 % av priset');
     else { await tryck(/^byggutDia$/, 0); const r = await p.evaluate(() => { window.SPEL.spola(2.5); const s = window.SPEL.S(); return { lokal: s.lokal, dia: s.dia, mynt: s.mynt, e: window.__h.filter(x => x.n === 'vagg_dia') }; });
       console.log('väggen med diamanter:', JSON.stringify(r));
-      if(r.lokal !== 8 || r.dia !== 500 - 77 || r.mynt > 1000 || r.e.length !== 1) fel.push('resten med diamanter: ' + JSON.stringify(r)); await stang(); }
-    const lag = await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 7; s.mynt = 3000000; window.SPEL.oppna('gymstege'); return true; });
+      if(r.lokal !== 8 || r.dia !== 500 - 12 || r.mynt > 1000 || r.e.length !== 1) fel.push('resten med diamanter: ' + JSON.stringify(r)); await stang(); }
+    const lag = await p.evaluate(() => { const s = window.SPEL.S(); s.lokal = 7; s.mynt = 465000; window.SPEL.oppna('gymstege'); return true; });
     await p.waitForTimeout(100); for(let y = 0; y < 2000; y += 200){ await p.evaluate((y) => { window.SPEL.R().scroll = Math.min(y, window.SPEL.R().scrollMax); }, y); await p.waitForTimeout(30); if((await kn()).some(k => k.id === 'byggutDia')){ fel.push('diamantknappen syns fast mynten bara räcker till 75 %'); break; } }
     await stang();
     await p.evaluate((f) => { const s = window.SPEL.S(); Object.assign(s, f); window.SPEL.zoom(null); }, fore); }
@@ -588,7 +589,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   // diamanter en gång, gymmets eget golv är gratis och ett köpt golv kan väljas igen utan att kosta något
   { if((await S()).modal) await stang();
     const fore = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); const spar = JSON.stringify(s);
-      s.mal = Math.max(s.mal, 12); window.SPEL.malForbi(); s.dia = 200; delete s.tips.tema; s.tema = { golv: null, vagg: null, kopt: {} };
+      s.mal = Math.max(s.mal, 12); window.SPEL.malForbi(); s.dia = 400; delete s.tips.tema; s.tema = { golv: null, vagg: null, kopt: {} };
       R.tips = null; R.modal = null; s.pol.length = 0; window.SPEL.fart(1); window.SPEL.zoom(null); window.SPEL.tipsKoll();
       return { spar, tips: window.SPEL.tips() }; });
     console.log('golv och väggar, tips:', fore.tips && fore.tips.text);
@@ -603,14 +604,14 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await bild('tema-ruta');
     if(!(await tryck(/^tema-golv-neon$/))) fel.push('neongolvet gick inte att trycka på');
     const k1 = await p.evaluate(() => { const s = window.SPEL.S(); return { dia: s.dia, tema: JSON.parse(JSON.stringify(s.tema)) }; });
-    if(k1.dia !== 140 || k1.tema.golv !== 'neon' || !k1.tema.kopt['golv.neon']) fel.push('köpet av neongolvet: ' + JSON.stringify(k1));
+    if(k1.dia !== 270 || k1.tema.golv !== 'neon' || !k1.tema.kopt['golv.neon']) fel.push('köpet av neongolvet: ' + JSON.stringify(k1));
     await p.waitForTimeout(200); await bild('tema-neon-vald');
     if(!(await tryck(/^tema-golv-eget$/))) fel.push('gymmets eget golv gick inte att trycka på');
     if(!(await tryck(/^tema-golv-neon$/))) fel.push('neongolvet gick inte att välja igen');
     await p.evaluate(() => { window.SPEL.R().scroll = 400; }); await p.waitForTimeout(200);   // väggarna ligger under golven
     if(!(await tryck(/^tema-vagg-neon$/))) fel.push('neonväggen gick inte att trycka på');
     const k2 = await p.evaluate(() => { const s = window.SPEL.S(); return { dia: s.dia, tema: JSON.parse(JSON.stringify(s.tema)) }; });
-    if(k2.dia !== 80 || k2.tema.golv !== 'neon' || k2.tema.vagg !== 'neon') fel.push('neongolvet igen och neonväggen: ' + JSON.stringify(k2));
+    if(k2.dia !== 110 || k2.tema.golv !== 'neon' || k2.tema.vagg !== 'neon') fel.push('neongolvet igen och neonväggen: ' + JSON.stringify(k2));
     await stang(); await p.waitForTimeout(200); await bild('tema-gymmet-neon');
     await p.evaluate(() => { const s = window.SPEL.S(); s.dia = 200; s.tema = { golv: 'skola', vagg: 'skola', kopt: { 'golv.skola': 1, 'vagg.skola': 1 } }; });
     await p.waitForTimeout(200); await bild('tema-gymmet-skola');
