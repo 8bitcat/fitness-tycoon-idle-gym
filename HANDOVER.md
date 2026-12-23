@@ -5,7 +5,7 @@
 - 1.1 bygge 4 (hela omritning-grenen, 40 förslag) är VALID och IN_BETA_TESTING, 0 ljudfiler. Version 1.1 är skapad i ASC (AFTER_APPROVAL), texter och granskningsanteckning uppe på 15 språk.
 - **Bilderna till 1.1 är uppe (23 dec 15:26): 75 st, bara 6,9", alla 15 språk COMPLETE och kontrollerade mot filerna.** Ladda inte upp dem igen.
 - **1.1 bygge 4 är inskickad 23 dec 16:55: inskick 4ad17641-702d-4132-9f9f-4708d9addff5, WAITING_FOR_REVIEW, AFTER_APPROVAL.** Rör inte inskicket.
-- Balansen: bygge 4 har siffrorna FÖRE balansen (klarar inte alla mål). Rättningen ligger i grenen `balans` (ab33387, C:/GamesProjects/_balans/fitnesstycoonidlegym, krav.mjs: I BALANS). «balans fixaren» äger den. Ingen självuppdatering ut medan 1.1 granskas.
+- Balansen: bygge 4 har siffrorna FÖRE balansen (klarar inte alla mål). Rättningen ligger i grenen `balans` (grenens senaste commit, C:/GamesProjects/_balans/fitnesstycoonidlegym, krav.mjs: I BALANS). «balans fixaren» äger den. Ingen självuppdatering ut medan 1.1 granskas.
 - Efter godkännandet: släpp `balans` som självuppdatering **1.1.1** till master (den innehåller hela omritning). `node C:/GamesProjects/balansagenten/slapp-gren.mjs C:/GamesProjects/_balans/fitnesstycoonidlegym 1.1.1 master "<text>"`.
   Under tiden går balansen ut som 1.1 bygge 5 till TestFlight.
 - Pusha INTE omritning till master förrän 1.1 är READY_FOR_SALE. Därefter: PPO-testet p6.
