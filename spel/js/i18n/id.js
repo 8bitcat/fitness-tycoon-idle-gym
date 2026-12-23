@@ -350,6 +350,7 @@ export default {
   "Upgrade the Hybrid lane": "Tingkatkan jalur Hybrid",
   "Build a boxing ring": "Bangun ring tinju",
   "Upgrade a spin studio to Pro": "Tingkatkan satu studio spin ke Pro",
+  "Check in 10,000 members": "Check-in 10.000 anggota",
   "Check in 12,000 members": "Check-in 12.000 anggota",
   "Get 20 members really strong": "Buat 20 anggota benar-benar kuat",
   "climb the wall": "memanjat dinding",

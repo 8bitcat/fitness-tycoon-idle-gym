@@ -89,6 +89,7 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-23: Självuppdateringen bär bara omritningen och rättningar (grund 55535fa). Klättervägg, isbad, boxningsring, gymkedja med mera går via granskningen i 1.1.
 - 2026-12-23: AI-ljudet (14 filer) saknar Carls godkännande och är avstängt från 1.0.2 (`LJUD_GODKANT = false` i app/build.mjs). Det gick ut i 1.0 och 1.0.1. Syntljud spelas och musik saknas tills Carl säger ja.
 - 2026-12-23: Balansen i 1.1 är inte mätt (spelet är inte kopplat till balansagenten). Carl bad om inskick i dag, så inskicket väntar inte; «balans fixaren» har fått uppgiften.
+- 2026-12-23 16:55: 1.1 bygge 4 inskickad (4ad17641) fast bygget har siffrorna före balansen. Skäl: Carl bad om inskick i dag, och för ett släppt spel släpper «balans fixaren» balansen för sig (NYTT-SPEL.md steg 6).
 
 ## Balansen i 1.1 (23 dec 2026, gren `balans`)
 - Mätt med balansagenten, tre frön. `node krav.mjs fitnesstycoonidlegym`: **I BALANS**, 18 av 21 mål. De tre andra gäller väntetider, som spelet inte har.
@@ -101,3 +102,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - Betyget fastnade runt 4,0 eftersom varje besviken medlem räknades men aldrig de nöjda. Nu tar nöjda medlemmar bort en del av straffet (`lamna`), så betyget visar andelen nöjda.
 - Betyget ger inte längre ett eget /reg till vänservern. Det följer med /dag.
 - Sparfiler från före balansen (v 1) behåller sitt lägre pris på allt som var upplåst och på nästa gym, sin målbelöning och säljvärdet på sina maskiner (`GAMLA`, `sattPriser`, `flyttaSpar`). Första bortatiden betalas som förut.
+- Den som spelade 1.1 bygge 4 behåller dessutom: gamla priset på golv och väggar, målet 10 000 medlemmar om det var det pågående målet, och myntpåsen på 2 timmars intäkt för de diamanter spelaren hade (en påse per 25 diamanter).

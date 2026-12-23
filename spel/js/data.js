@@ -208,10 +208,15 @@ export const TYPNAMN = { klattra: ['climb the wall', 'klättra'], isbad: ['take 
 
 // ---------- före balansen (sparfiler med v 1) ----------
 // Den som redan spelade behåller sitt pris på det som var upplåst och på nästa gym, belöningen för målet den höll på med och
-// värdet på det som är köpt. Listan i S.fast skapas en gång (spel.js flyttaSpar) och gäller tills spelaren öppnar i en ny stad.
+// värdet på det som är köpt. Golv och väggar behåller sitt gamla pris för alltid. Listan i S.fast skapas en gång (spel.js flyttaSpar) och gäller tills spelaren öppnar i en ny stad.
 export const GAMLA = {saker: {rodd: 1200, blipp: 2000, sack: 3000, pullup: 5000, omkl: 8000, knaboj: 12000, klader: 15000, yoga: 25000, kabel: 45000, rigg: 60000, bastu: 80000, spin: 200000, pump: 400000, hyrox: 900000, klatter: 700000, isbad: 2000000, boxring: 5000000}, pers: {pt: 6000, yoga: 20000, spin: 120000, pump: 250000, hyrox: 600000}, lokal: [0, 1500, 6000, 20000, 60000, 180000, 500000, 1400000, 4000000, 12000000], mal: [60, 80, 120, 100, 200, 200, 400, 400, 450, 1200, 500, 600, 800, 900, 1000, 1200, 2500, 2500, 2800, 3500, 4000, 6000, 5000, 6000, 7000, 8000, 12000, 14000, 16000, 20000, 25000, 50000, 40000, 40000, 60000, 60000, 250000, 300000, 300000, 150000, 100000, 150000, 600000, 250000, 400000, 800000, 600000, 1000000, 1200000, 1500000, 1500000, 1500000, 2000000, 2500000, 2500000, 3000000]};
 const NYA = { saker: Object.fromEntries(Object.keys(SAKER).map(k => [k, SAKER[k].pris])), pers: Object.fromEntries(Object.keys(PERSONAL).map(k => [k, PERSONAL[k].pris])), lokal: LOKALER.map(l => l.pris), mal: MAL.map(m => m.mynt) };
-export function sattPriser(fast){
+// målet «Blippa in 10 000 medlemmar» är 12 000 i dag, men inte för den som redan höll på med det
+const NYTT_IN = { n: 12000, namn: ['Check in 12,000 members', 'Blippa in 12 000 medlemmar'] }, GAMMALT_IN = { n: 10000, namn: ['Check in 10,000 members', 'Blippa in 10 000 medlemmar'] };
+const TEMA_NY = Object.fromEntries(Object.entries(TEMA).map(([typ, l]) => [typ, l.map(t => t.dia)])), TEMA_GAMMAL = { golv: [40, 60, 60, 60], vagg: [40, 40, 60, 60, 60] };
+export function sattPriser(fast, gammalTema){
+  for(const typ in TEMA) TEMA[typ].forEach((t, i) => { t.dia = (gammalTema ? TEMA_GAMMAL : TEMA_NY)[typ][i]; });
+  Object.assign(MAL[MAL.findIndex(m => m.typ === 'in' && (m.n === NYTT_IN.n || m.n === GAMMALT_IN.n))], fast && MAL[fast.mal] && MAL[fast.mal].typ === 'in' && [NYTT_IN.n, GAMMALT_IN.n].includes(MAL[fast.mal].n) ? GAMMALT_IN : NYTT_IN);
   for(const k in SAKER) if(SAKER[k].pris) SAKER[k].pris = fast && fast.niva >= SAKER[k].niva ? Math.min(NYA.saker[k], GAMLA.saker[k] || Infinity) : NYA.saker[k];
   for(const k in PERSONAL) PERSONAL[k].pris = fast && fast.niva >= PERSONAL[k].niva ? Math.min(NYA.pers[k], GAMLA.pers[k] || Infinity) : NYA.pers[k];
   LOKALER.forEach((l, i) => { l.pris = fast && i <= fast.lokal + 1 ? Math.min(NYA.lokal[i], GAMLA.lokal[i]) : NYA.lokal[i]; });

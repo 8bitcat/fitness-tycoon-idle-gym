@@ -350,6 +350,7 @@ export default {
   "Upgrade the Hybrid lane": "Hybrid pistini yükselt",
   "Build a boxing ring": "Boks ringi kur",
   "Upgrade a spin studio to Pro": "Bir spin stüdyosunu Pro yap",
+  "Check in 10,000 members": "10.000 üye giriş yaptır",
   "Check in 12,000 members": "12.000 üye giriş yaptır",
   "Get 20 members really strong": "20 üyeyi gerçekten güçlendir",
   "climb the wall": "duvara tırmanmak",

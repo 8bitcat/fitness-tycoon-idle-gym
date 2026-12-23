@@ -350,6 +350,7 @@ export default {
   "Upgrade the Hybrid lane": "Päivitä Hybrid-rata",
   "Build a boxing ring": "Rakenna nyrkkeilykehä",
   "Upgrade a spin studio to Pro": "Päivitä spin-sali Pro-tasolle",
+  "Check in 10,000 members": "Kirjaa sisään 10 000 jäsentä",
   "Check in 12,000 members": "Kirjaa sisään 12 000 jäsentä",
   "Get 20 members really strong": "Tee 20 jäsenestä todella vahvaa",
   "climb the wall": "kiivetä seinällä",

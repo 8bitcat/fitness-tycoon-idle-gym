@@ -45,10 +45,11 @@ let S;
 const befintlig = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
 try { S = Object.assign(nyttSpel(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = nyttSpel(); }
 // En sparfil från före balansen (v 1): inget pris på det som redan var upplåst höjs, och det som är köpt säljs för minst lika mycket (s.g).
-// Bortatiden före uppdateringen betalas som förut, en gång (S.bortaForut).
+// Bortatiden före uppdateringen betalas som förut, en gång (S.bortaForut). Diamanterna spelaren redan hade räcker till lika stora myntpåsar
+// som förut, 2 timmars intäkt (S.paseForut = antalet), och golv och väggar kostar som förut (S.temaForut).
 function flyttaSpar(){
-  if(S.v === 1){ S.fast = { niva: gymNiva(S.mal), lokal: S.lokal, mal: S.mal }; for(const s of S.saker) if((GAMLA.saker[s.id] || 0) > (SAKER[s.id].pris || 0)) s.g = GAMLA.saker[s.id]; S.bortaForut = true; S.v = 2; }
-  sattPriser(S.fast);
+  if(S.v === 1){ S.fast = { niva: gymNiva(S.mal), lokal: S.lokal, mal: S.mal }; for(const s of S.saker) if((GAMLA.saker[s.id] || 0) > (SAKER[s.id].pris || 0)) s.g = GAMLA.saker[s.id]; S.bortaForut = true; S.temaForut = true; S.paseForut = Math.floor(S.dia / 25); S.v = 2; }
+  sattPriser(S.fast, S.temaForut);
 }
 flyttaSpar();
 function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch { /* fullt */ } }
@@ -1404,7 +1405,7 @@ const MODAL = {
     const turboPa = S.turbo > Date.now();
     rad('turbo', 96, L(['Turbo x2', 'Turbo x2']), L(['Double income and more members for 15 minutes.', 'Dubbla intäkter och fler medlemmar i 15 minuter.']), 'blixt', '20', () => { if(S.dia < 20) return oppnaDiaBrist('turbo'); S.dia -= 20; PL.h('turbo', { pris: 20 }); S.turbo = Math.max(Date.now(), S.turbo) + 15 * 60e3; ljud('kop'); spara(); toast(L(['Turbo on!', 'Turbon är på!'])); }, { kfarg: 'turk', kik: 'diamant', nal: '#3fa7a0' });
     const paket = myntpase(), paseKvar = MYNTPASE_DAG - paseIdag();
-    rad('myntpaket', 96, L(['Coin bag', 'Myntpåse']), L(['{0} coins right now ({1} minutes of income).', '{0} mynt direkt ({1} minuters intäkter).'], fmt(paket), MYNTPASE_MIN) + ' ' + (paseKvar > 0 ? L(['One bag a day.', 'En påse om dagen.']) : L(['New bag tomorrow.', 'Ny påse i morgon.'])), 'mynt', paseKvar > 0 ? '25' : '✓', kopMyntpase, { kfarg: paseKvar > 0 ? 'turk' : 'gra', kik: paseKvar > 0 ? 'diamant' : null, nal: '#3fa7a0' });
+    rad('myntpaket', 96, L(['Coin bag', 'Myntpåse']), L(['{0} coins right now ({1} minutes of income).', '{0} mynt direkt ({1} minuters intäkter).'], fmt(paket), paseMin()) + ' ' + (paseKvar > 0 ? L(['One bag a day.', 'En påse om dagen.']) : L(['New bag tomorrow.', 'Ny påse i morgon.'])), 'mynt', paseKvar > 0 ? '25' : '✓', kopMyntpase, { kfarg: paseKvar > 0 ? 'turk' : 'gra', kik: paseKvar > 0 ? 'diamant' : null, nal: '#3fa7a0' });
     y += 6;
     knapp('aterstall', r.x + 2, y, r.w - 4, 40, L(['Restore purchases', 'Återställ köp']), async () => { const n = await PL.aterstall(); toast(n === 'web' ? L(['Restore works in the app.', 'Återställning fungerar i appen.']) : n === 'fel' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : L(['Purchases restored: {0}', 'Återställda köp: {0}'], n)); }, { farg: 'tra', size: 14 });
     y += 50;
@@ -1722,12 +1723,13 @@ const MODAL = {
 // köper bort väggen (med 3 om dagen nådde provspelaren stadsarenan dag 4 i stället för dag 8). Vid väggen går de sista
 // 20 % av nästa gyms pris att betala med diamanter, 60 per timmes intäkt (med 30 nådde provspelaren stadsarenan dag 5).
 const MYNTPASE_DAG = 1, MYNTPASE_MIN = 20, VAGG_DIA_PER_TIM = 60;
-const myntpase = () => Math.max(500, Math.round(Math.max(S.ips / (turboPa() ? 2 : 1), 1) * MYNTPASE_MIN * 60));
+const paseMin = () => S.paseForut > 0 ? 120 : MYNTPASE_MIN;
+const myntpase = () => Math.max(500, Math.round(S.paseForut > 0 ? Math.max(S.ips, 1) * 7200 * inkMult() : Math.max(S.ips / (turboPa() ? 2 : 1), 1) * MYNTPASE_MIN * 60));
 const paseIdag = () => (S.pase && S.pase.dag === idag() ? S.pase.n : 0);
 function kopMyntpase(){
   if(paseIdag() >= MYNTPASE_DAG){ toast(L(['New bag tomorrow.', 'Ny påse i morgon.'])); return false; }
   if(S.dia < 25){ oppnaDiaBrist('myntpase'); return false; }
-  const paket = myntpase(); S.dia -= 25; S.pase = { dag: idag(), n: paseIdag() + 1 };
+  const paket = myntpase(); S.dia -= 25; if(S.paseForut > 0) S.paseForut--; S.pase = { dag: idag(), n: paseIdag() + 1 };
   PL.h('myntpase', { pris: 25, mynt: paket }); ge(paket); ljud('kassa'); spara(); return true;
 }
 // diamanterna för resten av nästa gym: 60 per timmes intäkt (utan turbo), minst 5; 0 = går inte (för långt kvar, eller låst)
@@ -2050,7 +2052,7 @@ function nyStad(){
   if(!kanNyStad()) return false;
   const ny = nyttSpel();
   for(const k of ['mynt', 'tjanat', 'inTotal', 'lokal', 'mal', 'kassa', 'saker', 'personal', 'medl', 'pol', 'ips', 'nyttMarke', 'stj']) S[k] = ny[k];
-  S.kedja = (S.kedja || 0) + 1; S.zoom = null; delete S.fast; sattPriser();
+  S.kedja = (S.kedja || 0) + 1; S.zoom = null; delete S.fast; sattPriser(null, S.temaForut);
   OCC = occ();
   const p = forstaPlats('reception'); if(p){ S.saker.push({ u: S.nid++, id: 'reception', x: p.x, y: p.y, n: 1 }); OCC = occ(); }   // som efter guiden
   R.folk = []; R.pers = []; R.passKn = []; R.ledsen = 0; R.spawn = 2; R.fokus = null; R.guideMedlem = null; R.tips = null; S.tips.kedja = 1; R.ipsAcc = 0; R.ipsT = 0;
