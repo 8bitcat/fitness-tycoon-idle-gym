@@ -23,7 +23,7 @@ export const butik = (plats) => { try { const s = st8(); if(s?.butik) s.butik(pl
 // once = engångsköp (går att återställa), annars förbrukningsköp. usd = reservpris innan App Store svarat.
 export const PRODUKTER = {
   vip: { usd: '$19.99', kr: 199, once: true, ikon: 'vip', namn: ['VIP Club', 'VIP-klubben'], text: ['Everything: the Gold Card, 500 diamonds, two golden dumbbells and a personal trainer included.', 'Allt: Guldkortet, 500 diamanter, två guldhantlar och en personlig tränare ingår.'], marke: ['Everything', 'Allt'] },
-  guldkort: { usd: '$4.99', kr: 49, once: true, ikon: 'kassa', namn: ['Gold Card', 'Guldkortet'], text: ['Double income forever, and the till holds twice as long while you are away.', 'Dubbla intäkter för alltid, och kassan rymmer dubbelt så länge när du är borta.'], marke: ['Most popular', 'Populärast'] },
+  guldkort: { usd: '$4.99', kr: 49, once: true, ikon: 'kassa', namn: ['Gold Card', 'Guldkortet'], text: ['Double income forever, and the till holds twice as long while you are away.', 'Dubbla intäkter för alltid, och kassan rymmer dubbelt så länge när du är borta.'] },
   startpaket: { usd: '$1.99', kr: 19, once: true, ikon: 'startpaket', namn: ['Starter Pack', 'Nybörjarpaketet'], text: ['5,000 coins, 50 diamonds and a golden dumbbell for the gym.', '5 000 mynt, 50 diamanter och en guldhantel till gymmet.'], marke: ['Starter', 'Start'] },
   shake: { usd: '$0.99', kr: 10, ikon: 'diamant', dia: 40, namn: ['Protein Shake', 'Proteinshake'], text: ['40 diamonds.', '40 diamanter.'] },
   burkS: { usd: '$2.99', kr: 29, ikon: 'proteinburk', dia: 120, namn: ['Small Protein Tub', 'Liten proteinburk'], text: ['120 diamonds.', '120 diamanter.'] },
@@ -176,10 +176,10 @@ export function notisPlan(t = Date.now()){
   const s = lage(), ut = [], tim = Math.min(20, Math.max(9, N.timme | 0));
   if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 0, t: s.kassaFull, body: L(['The till is full! {0} coins are waiting at {1}.', 'Kassan är full! {0} mynt väntar på {1}.'], s.kassaSumma || '', s.gym) });
   ut.push({ id: IDS.morgon, prio: 1, t: kl(1, Math.min(tim, 9), 0), body: L(['The morning session is starting – {0} members are waiting at the door.', 'Morgonpasset börjar – {0} medlemmar står i kö vid dörren.'], Math.max(3, s.ko | 0)) });
-  ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['Your daily gift is waiting at {0}. Keep the streak going!', 'Dagens gåva väntar på {0}. Håll igång sviten!'], s.gym) });
+  ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['Your daily gift is waiting at {0}.', 'Dagens gåva väntar på {0}.'], s.gym) });
   const server = !!(N.token && !N.av);
   if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, tim, 10), body: L(['Your members miss you! The treadmills are waiting at {0}.', 'Medlemmarna saknar dig! Löpbanden väntar på {0}.'], s.gym) });
-  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, tim, 10), body: L(['A week without the gym? Your members got a bit weaker. Come back to {0}!', 'En vecka utan gymmet? Medlemmarna saknar dig. Kom tillbaka till {0}!'], s.gym) });
+  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, tim, 10), body: L(['The gym is just as you left it. Welcome back to {0}!', 'Gymmet står precis som du lämnade det. Välkommen tillbaka till {0}!'], s.gym) });
   for(const n of ut){ n.t = tillat(n.t); n.title = 'Fitness Tycoon'; }
   const perDag = new Map(), beh = [];
   for(const n of ut.sort((a, b) => a.prio - b.prio)){ const d = new Date(n.t).toDateString(), c = perDag.get(d) || 0; if(c < 2){ perDag.set(d, c + 1); beh.push(n); } }
