@@ -10,7 +10,7 @@ const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/p
 const ROT = path.resolve(__dirname, '..'), SPEL = path.join(ROT, 'spel'), SPAR = path.join(ROT, 'app', 'store', 'spar.json');
 const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
 const IAP = process.argv[2] === 'iap';
-const SPRAK = IAP ? ['en'] : process.argv[2] === 'alla' ? ALLA : process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
+const SPRAK = IAP ? ['en'] : process.argv[2] === 'alla' ? ALLA : process.argv[2] ? process.argv[2].split(',') : ['en', 'sv'];
 const VP = IAP ? { w: 402, h: 874 } : { w: 440, h: 956 };   // × 3 = 1206×2622 / 1320×2868
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
 setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 1800000);
@@ -39,7 +39,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h }, deviceScaleFactor: 3 });
     pg.on('pageerror', (e) => fel.push(`${lang}: ${e.message}`));
     await blockera(pg);
-    await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.clear(); s.sist = Date.now(); localStorage.setItem('fitnesstycoon.spel', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar);
+    await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.clear(); s.sist = Date.now(); s.stjNasta = Date.now() + 864e5; s.tips = s.tips || {}; for (const k of ['hand', 'lyft', 'tema', 'fore', 'stj', 'kedja', 'uppg', 'pol', 'pt', 'starkKam', 'vagg5']) s.tips[k] = 1;   /* inga tips eller dialoger i bilderna */ localStorage.setItem('fitnesstycoon.spel', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar);
     await pg.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}&notch=1${IAP ? '&testkop=1' : ''}`);
     await pg.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
     const ev = (f, a) => pg.evaluate(f, a);
@@ -58,6 +58,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     // låt gymmet gå en stund så att medlemmarna kommer in och tränar
     await ev(() => { window.SPEL.spola(40); window.SPEL.R().modal = null; window.SPEL.R().pop.length = 0; window.SPEL.centrera(); });
     await pg.waitForTimeout(2500); await stang();
+    await ev(() => { const R = window.SPEL.R(), S = window.SPEL.S(); for (let i = 0; i < 9 && R.tips; i++) { S.tips[R.tips.id] = 1; R.tips = null; window.SPEL.spola(0.05); } });
     await bild(200);                                                                                       // 1 gymmet
     await tryck(/^bygg$/); await tryck(/^flik-ytor$/); await bild(300); await stang(); await pg.waitForTimeout(300);   // 2 salarna
     await tryck(/^personal$/); await bild(300); await stang(); await pg.waitForTimeout(300);              // 3 personalen

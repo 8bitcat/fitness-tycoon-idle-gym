@@ -36,11 +36,26 @@ A caixa continua enchendo com o app fechado, até um limite que você pode aumen
 VISITE SEUS AMIGOS
 Compartilhe seu código de amigo, visite as academias dos seus amigos e suba no ranking.
 
+MAIS O QUE FAZER AO CRESCER
+Coloque uma parede de escalada, banhos de gelo e um ringue de boxe. Ajude os alunos estrela a alcançar suas metas, comece as aulas você mesmo, participe da competição de levantamento de domingo e abra uma rede de academias na próxima cidade.
+
 Pixel art desenhada à mão. Partidas curtas, com uma mão só, na vertical.
 
 Sem anúncios, sem caixas de recompensa e sem rastreamento. Dá para chegar a todas as academias sem pagar. Compras opcionais: VIP Tudo, Cartão Ouro (renda em dobro), Pacote inicial e pacotes de diamantes.
 
 Disponível em 15 idiomas.
+```
+
+**What's New** (1.1)
+```
+• Todos os gráficos foram redesenhados, dos alunos aos menus.
+• Novo: parede de escalada, banhos de gelo e ringue de boxe.
+• Alunos estrela com metas próprias.
+• Comece a aula você mesmo quando a sala estiver cheia.
+• Um novo tema toda semana e uma competição todo domingo.
+• Novos pisos e paredes, e imagens de antes e depois dos seus alunos.
+• Abra uma rede de academias na próxima cidade depois da City Arena.
+• Guia mais claro, botões maiores e textos mais fáceis de ler.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

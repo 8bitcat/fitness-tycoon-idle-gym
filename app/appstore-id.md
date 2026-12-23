@@ -36,11 +36,26 @@ Kasnya terus terisi walau aplikasi ditutup, sampai batas yang bisa kamu naikkan.
 KUNJUNGI TEMAN-TEMANMU
 Bagikan kode teman, kunjungi gym teman-temanmu, dan naik di papan peringkat.
 
+LEBIH BANYAK KEGIATAN SAAT BERKEMBANG
+Pasang dinding panjat, mandi es, dan ring tinju. Bantu anggota bintang mencapai target mereka, mulai kelas sendiri, ikuti lomba angkat hari Minggu, dan buka jaringan gym di kota berikutnya.
+
 Pixel art gambar tangan. Sesi singkat, satu tangan, layar tegak.
 
 Tanpa iklan, tanpa loot box, dan tanpa pelacakan. Semua gym bisa dicapai tanpa membayar. Pembelian opsional: VIP Semua, Kartu Emas (pendapatan dua kali lipat), Paket Pemula, dan paket berlian.
 
 Tersedia dalam 15 bahasa.
+```
+
+**What's New** (1.1)
+```
+• Semua grafis digambar ulang, dari anggota sampai menu.
+• Baru: dinding panjat, mandi es, dan ring tinju.
+• Anggota bintang datang dengan target sendiri.
+• Mulai kelas sendiri saat studio penuh.
+• Tema baru setiap minggu dan lomba angkat setiap hari Minggu.
+• Lantai dan dinding baru, serta gambar sebelum dan sesudah anggotamu.
+• Buka jaringan gym di kota berikutnya setelah City Arena.
+• Panduan lebih jelas, tombol lebih besar, dan teks lebih mudah dibaca.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

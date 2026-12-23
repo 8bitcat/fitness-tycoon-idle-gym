@@ -36,11 +36,26 @@ Kasa napełnia się, nawet gdy aplikacja jest zamknięta, aż do limitu, który 
 ODWIEDZAJ ZNAJOMYCH
 Udostępnij swój kod znajomego, odwiedzaj siłownie znajomych i wspinaj się w rankingu.
 
+WIĘCEJ DO ZROBIENIA, GDY ROŚNIESZ
+Postaw ściankę wspinaczkową, lodowe kąpiele i ring bokserski. Pomagaj gwiazdom siłowni osiągać ich cele, samodzielnie rozpoczynaj zajęcia, bierz udział w niedzielnych zawodach w podnoszeniu i otwórz sieć siłowni w następnym mieście.
+
 Ręcznie rysowana pikselowa grafika. Krótkie sesje, jedna ręka, pionowo.
 
 Bez reklam, bez loot boxów i bez śledzenia. Do każdej siłowni można dojść bez płacenia. Opcjonalne zakupy: VIP Wszystko, Złota karta (podwójny dochód), Pakiet startowy i pakiety diamentów.
 
 Dostępna w 15 językach.
+```
+
+**What's New** (1.1)
+```
+• Cała grafika narysowana od nowa, od członków po menu.
+• Nowość: ścianka wspinaczkowa, lodowe kąpiele i ring bokserski.
+• Gwiazdy siłowni mają własne cele.
+• Rozpocznij zajęcia, gdy sala jest pełna.
+• Nowy temat co tydzień i zawody w każdą niedzielę.
+• Nowe podłogi i ściany oraz obrazki przed i po.
+• Po City Arena otwórz sieć siłowni w następnym mieście.
+• Czytelniejszy przewodnik, większe przyciski i wyraźniejsze teksty.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

@@ -36,11 +36,26 @@ Uygulama kapalıyken de kasa dolmaya devam eder, yükseltebileceğin bir sınır
 ARKADAŞLARINI ZİYARET ET
 Arkadaş kodunu paylaş, arkadaşlarının salonlarını gez ve sıralamada yüksel.
 
+BÜYÜDÜKÇE DAHA ÇOK İŞ
+Tırmanma duvarı, buz banyoları ve boks ringi ekle. Yıldız üyelerin kendi hedeflerine ulaşmasına yardım et, dersleri kendin başlat, pazar günkü kaldırma yarışmasına katıl ve sonraki şehirde bir salon zinciri aç.
+
 Elle çizilmiş piksel sanat. Kısa oturumlar, tek el, dikey ekran.
 
 Reklam yok, ödül kutusu yok, takip yok. Her salona ödeme yapmadan ulaşılabilir. İsteğe bağlı satın alımlar: VIP Her Şey, Altın Kart (çift gelir), Başlangıç Paketi ve elmas paketleri.
 
 15 dilde mevcut.
+```
+
+**What's New** (1.1)
+```
+• Üyelerden menülere kadar tüm grafikler yeniden çizildi.
+• Yeni: tırmanma duvarı, buz banyoları ve boks ringi.
+• Yıldız üyeler kendi hedefleriyle geliyor.
+• Salon dolunca dersi kendin başlat.
+• Her hafta yeni bir tema, her pazar bir kaldırma yarışması.
+• Yeni zeminler ve duvarlar, üyelerinin önce ve sonra resimleri.
+• City Arena'dan sonra sonraki şehirde bir salon zinciri aç.
+• Daha açık rehber, daha büyük düğmeler ve daha okunaklı yazılar.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

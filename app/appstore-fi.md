@@ -36,11 +36,26 @@ Kassa täyttyy, vaikka sovellus on kiinni, rajaan asti, jota voit nostaa. Joka p
 VIERAILE YSTÄVIEN LUONA
 Jaa kaverikoodisi, vieraile ystäviesi saleilla ja nouse tulostaululla.
 
+LISÄÄ TEKEMISTÄ, KUN KASVAT
+Lisää kiipeilyseinä, jääkylvyt ja nyrkkeilykehä. Auta tähtijäseniä saavuttamaan omat tavoitteensa, aloita tunnit itse, osallistu sunnuntain nostokisaan ja avaa saliketju seuraavassa kaupungissa.
+
 Käsin piirretty pikselitaide. Lyhyet pelit, yksi käsi, pystysuunta.
 
 Ei mainoksia, ei palkintolaatikoita eikä seurantaa. Jokaiseen saliin pääsee maksamatta. Valinnaiset ostokset: VIP Kaikki, Kultakortti (tuplatulot), Aloituspaketti ja timanttipaketit.
 
 Saatavilla 15 kielellä.
+```
+
+**What's New** (1.1)
+```
+• Kaikki grafiikka on piirretty uudelleen jäsenistä valikoihin.
+• Uutta: kiipeilyseinä, jääkylvyt ja nyrkkeilykehä.
+• Tähtijäsenillä on omat tavoitteensa.
+• Aloita tunti itse, kun sali on täynnä.
+• Uusi teema joka viikko ja nostokisa joka sunnuntai.
+• Uusia lattioita ja seiniä sekä ennen ja jälkeen -kuvat jäsenistä.
+• Avaa saliketju seuraavassa kaupungissa City Arenan jälkeen.
+• Selkeämpi opastus, isommat painikkeet ja luettavammat tekstit.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

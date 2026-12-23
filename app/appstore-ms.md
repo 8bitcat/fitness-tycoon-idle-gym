@@ -36,11 +36,26 @@ Laci tunai terus terisi walaupun aplikasi ditutup, sehingga had yang boleh anda 
 LAWATI KAWAN-KAWAN ANDA
 Kongsi kod rakan anda, lawati gim kawan-kawan dan naik di papan pendahulu.
 
+LEBIH BANYAK UNTUK DIBUAT APABILA ANDA BERKEMBANG
+Pasang dinding panjat, mandi ais dan gelanggang tinju. Bantu ahli bintang mencapai matlamat mereka, mulakan kelas sendiri, sertai pertandingan angkat hari Ahad dan buka rangkaian gim di bandar seterusnya.
+
 Seni piksel lukisan tangan. Sesi pendek, satu tangan, mod menegak.
 
 Tiada iklan, tiada kotak ganjaran dan tiada penjejakan. Setiap gim boleh dicapai tanpa membayar. Pembelian pilihan: VIP Semua, Kad Emas (pendapatan dua kali ganda), Pek Permulaan dan pek berlian.
 
 Tersedia dalam 15 bahasa.
+```
+
+**What's New** (1.1)
+```
+• Semua grafik dilukis semula, daripada ahli hingga menu.
+• Baharu: dinding panjat, mandi ais dan gelanggang tinju.
+• Ahli bintang datang dengan matlamat sendiri.
+• Mulakan kelas sendiri apabila studio penuh.
+• Tema baharu setiap minggu dan pertandingan angkat setiap Ahad.
+• Lantai dan dinding baharu, serta gambar sebelum dan selepas ahli anda.
+• Buka rangkaian gim di bandar seterusnya selepas City Arena.
+• Panduan lebih jelas, butang lebih besar dan teks lebih mudah dibaca.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

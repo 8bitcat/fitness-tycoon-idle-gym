@@ -1,7 +1,7 @@
 # Fitness Tycoon: Idle Gym – the English App Store page (en-US, primary language)
 
 Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). The Swedish page is `app/appstore.md`.
-The 13 other languages (`app/appstore-<locale>.md`) are translated from this file. No **What's New** on 1.0.
+The 13 other languages (`app/appstore-<locale>.md`) are translated from this file.
 No price words (free, gratis …) anywhere in the metadata (APPLE-FEL.md).
 
 **Name** (max 30)
@@ -38,11 +38,26 @@ The till keeps filling when the app is closed, up to a limit you can raise. A gi
 VISIT YOUR FRIENDS
 Share your friend code, visit your friends' gyms and climb the leaderboard.
 
+MORE TO DO AS YOU GROW
+Add a climbing wall, ice baths and a boxing ring. Help star members reach their own goals, start the classes yourself, enter the Sunday lift contest and open a gym chain in the next city.
+
 Hand-drawn pixel art. Short sessions, one hand, portrait.
 
 No ads, no loot boxes and no tracking. Every gym can be reached without paying. Optional purchases: VIP Everything, Gold Card (double income), Starter Pack and diamond packs.
 
 Available in 15 languages.
+```
+
+**What's New** (1.1)
+```
+• All graphics are redrawn, from the members to the menus.
+• New: climbing wall, ice baths and boxing ring.
+• Star members come with goals of their own.
+• Start the class yourself when the studio is full.
+• A new theme every week and a lift contest every Sunday.
+• New floors and walls, and before and after pictures of your members.
+• Open a gym chain in the next city after the City Arena.
+• A clearer guide, bigger buttons and easier texts.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

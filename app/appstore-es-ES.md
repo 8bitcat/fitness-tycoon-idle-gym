@@ -36,11 +36,26 @@ La caja sigue llenándose con la app cerrada, hasta un límite que puedes subir.
 VISITA A TUS AMIGOS
 Comparte tu código de amigo, visita los gimnasios de tus amigos y sube en la clasificación.
 
+MÁS QUE HACER AL CRECER
+Añade un rocódromo, baños de hielo y un ring de boxeo. Ayuda a los socios estrella a cumplir sus metas, empieza las clases tú mismo, participa en la competición de levantamiento del domingo y abre una cadena de gimnasios en la siguiente ciudad.
+
 Pixel art dibujado a mano. Partidas cortas, con una mano, en vertical.
 
 Sin anuncios, sin cajas de botín y sin rastreo. Todos los gimnasios se pueden alcanzar sin pagar. Compras opcionales: VIP Todo, Tarjeta Oro (ingresos dobles), Pack inicial y packs de diamantes.
 
 Disponible en 15 idiomas.
+```
+
+**What's New** (1.1)
+```
+• Todos los gráficos están redibujados, de los socios a los menús.
+• Nuevo: rocódromo, baños de hielo y ring de boxeo.
+• Socios estrella con sus propias metas.
+• Empieza la clase tú mismo cuando la sala esté llena.
+• Un tema nuevo cada semana y una competición cada domingo.
+• Nuevos suelos y paredes, e imágenes del antes y después de tus socios.
+• Abre una cadena de gimnasios en la siguiente ciudad después de la City Arena.
+• Guía más clara, botones más grandes y textos más fáciles de leer.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

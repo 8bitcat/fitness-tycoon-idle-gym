@@ -37,11 +37,26 @@ Kassan fylls på även när appen är stängd, upp till en gräns som du kan hö
 BESÖK DINA VÄNNER
 Dela din kompiskod, besök kompisarnas gym och klättra på topplistan.
 
+MER ATT GÖRA NÄR DU VÄXER
+Ställ ut en klättervägg, isbad och en boxningsring. Hjälp stjärnmedlemmar att nå sina egna mål, starta passen själv, var med i söndagens lyfttävling och öppna en gymkedja i nästa stad.
+
 Handritad pixelgrafik. Korta pass, en hand, stående format.
 
 Ingen reklam, inga slumplådor och ingen spårning. Alla gym går att nå utan att betala. Valfria köp: VIP Allt, Guldkort (dubbel inkomst), Startpaket och diamantpaket.
 
 Finns på 15 språk.
+```
+
+**What's New** (1.1)
+```
+• All grafik är omritad, från medlemmarna till menyerna.
+• Nytt: klättervägg, isbad och boxningsring.
+• Stjärnmedlemmar kommer med egna mål.
+• Starta passet själv när salen är full.
+• Ett nytt tema varje vecka och en lyfttävling varje söndag.
+• Nya golv och väggar, och bilder före och efter på medlemmarna.
+• Öppna en gymkedja i nästa stad efter City Arena.
+• Tydligare guide, större knappar och mer lättlästa texter.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

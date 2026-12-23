@@ -36,11 +36,26 @@ Die Kasse füllt sich auch bei geschlossener App, bis zu einer Grenze, die du er
 BESUCHE DEINE FREUNDE
 Teile deinen Freundescode, besuche die Studios deiner Freunde und steige in der Bestenliste auf.
 
+MEHR ZU TUN, WENN DU WÄCHST
+Stelle eine Kletterwand, Eisbäder und einen Boxring auf. Hilf Star-Mitgliedern bei ihren eigenen Zielen, starte die Kurse selbst, mach beim Hebewettbewerb am Sonntag mit und eröffne eine Gym-Kette in der nächsten Stadt.
+
 Handgezeichnete Pixelgrafik. Kurze Runden, eine Hand, Hochformat.
 
 Keine Werbung, keine Lootboxen und kein Tracking. Jedes Studio lässt sich ohne Bezahlen erreichen. Optionale Käufe: VIP Alles, Goldkarte (doppeltes Einkommen), Starterpaket und Diamantenpakete.
 
 In 15 Sprachen verfügbar.
+```
+
+**What's New** (1.1)
+```
+• Die ganze Grafik ist neu gezeichnet, von den Mitgliedern bis zu den Menüs.
+• Neu: Kletterwand, Eisbäder und Boxring.
+• Star-Mitglieder bringen eigene Ziele mit.
+• Starte den Kurs selbst, wenn das Studio voll ist.
+• Jede Woche ein neues Thema und jeden Sonntag ein Hebewettbewerb.
+• Neue Böden und Wände und Vorher-Nachher-Bilder deiner Mitglieder.
+• Eröffne nach der City Arena eine Gym-Kette in der nächsten Stadt.
+• Klarere Anleitung, größere Knöpfe und besser lesbare Texte.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

@@ -36,11 +36,26 @@ La caisse continue de se remplir quand l'appli est fermée, jusqu'à une limite 
 VA VOIR TES AMIS
 Partage ton code ami, visite les salles de tes amis et grimpe au classement.
 
+PLUS À FAIRE EN GRANDISSANT
+Ajoutez un mur d'escalade, des bains glacés et un ring de boxe. Aidez les membres vedettes à atteindre leurs objectifs, lancez les cours vous-même, participez au concours d'haltérophilie du dimanche et ouvrez une chaîne de salles dans la ville suivante.
+
 Pixel art dessiné à la main. Parties courtes, une seule main, format portrait.
 
 Pas de publicité, pas de loot boxes et aucun pistage. Chaque salle est accessible sans payer. Achats facultatifs : VIP Tout, Carte Or (revenus doublés), Pack de départ et packs de diamants.
 
 Disponible en 15 langues.
+```
+
+**What's New** (1.1)
+```
+• Tous les graphismes sont redessinés, des membres aux menus.
+• Nouveau : mur d'escalade, bains glacés et ring de boxe.
+• Des membres vedettes avec leurs propres objectifs.
+• Lancez le cours vous-même quand le studio est plein.
+• Un nouveau thème chaque semaine et un concours chaque dimanche.
+• Nouveaux sols et murs, et des images avant et après de vos membres.
+• Ouvrez une chaîne de salles dans la ville suivante après la City Arena.
+• Un guide plus clair, des boutons plus grands et des textes plus lisibles.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

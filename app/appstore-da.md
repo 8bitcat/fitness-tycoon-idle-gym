@@ -36,11 +36,26 @@ Kassen bliver ved med at fyldes, når appen er lukket, op til en grænse, du kan
 BESØG DINE VENNER
 Del din vennekode, besøg dine venners centre og klatr op ad ranglisten.
 
+MERE AT LAVE, NÅR DU VOKSER
+Sæt en klatrevæg, isbade og en boksering op. Hjælp stjernemedlemmer med at nå deres egne mål, start holdene selv, vær med i søndagens løftekonkurrence, og åbn en fitnesskæde i den næste by.
+
 Håndtegnet pixelgrafik. Korte pas, én hånd, lodret.
 
 Ingen reklamer, ingen lootbokse og ingen sporing. Alle centre kan nås uden at betale. Valgfrie køb: VIP Alt, Guldkort (dobbelt indtjening), Startpakke og diamantpakker.
 
 Findes på 15 sprog.
+```
+
+**What's New** (1.1)
+```
+• Al grafik er tegnet om, fra medlemmerne til menuerne.
+• Nyt: klatrevæg, isbade og boksering.
+• Stjernemedlemmer kommer med deres egne mål.
+• Start holdet selv, når salen er fuld.
+• Et nyt tema hver uge og en løftekonkurrence hver søndag.
+• Nye gulve og vægge og billeder før og efter af medlemmerne.
+• Åbn en fitnesskæde i den næste by efter City Arena.
+• Tydeligere guide, større knapper og mere læsbare tekster.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
