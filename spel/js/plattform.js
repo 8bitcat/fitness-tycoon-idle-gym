@@ -208,7 +208,7 @@ export function tillServern(o = {}){
   try {
     const i = serverInfo() || {}, nu = Date.now();
     const reg = { namn: i.namn, sprak: LANG, token: N.token && !N.av ? N.token : null, rang: i.stjarnor | 0, streak: i.svit | 0 };
-    const nyckel = JSON.stringify(reg), id = JSON.stringify([reg.namn, reg.sprak, reg.token]);
+    const nyckel = JSON.stringify({ ...reg, rang: 0 }), id = JSON.stringify([reg.namn, reg.sprak, reg.token]);   // betyget går upp och ner och följer ändå med /dag: det ger aldrig ett eget /reg
     // tips = söndagens lyftpoäng (s6, 0–99): servern höjer talet samma dag men sänker det aldrig. o.nu skickar direkt när
     // poängen har höjts (högst tre försök per söndag), annars följer den med som vanligt.
     const dagen = () => {
