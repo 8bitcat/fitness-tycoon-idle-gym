@@ -88,3 +88,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - Klart 22 dec: 1.0 bygge 3 är VALID, IN_BETA_TESTING och installerbart för Carl (INSTALLED). inskickskoll 0 fel.
 - 2026-12-23: Självuppdateringen bär bara omritningen och rättningar (grund 55535fa). Klättervägg, isbad, boxningsring, gymkedja med mera går via granskningen i 1.1.
 - 2026-12-23: AI-ljudet (14 filer) saknar Carls godkännande och är avstängt från 1.0.2 (`LJUD_GODKANT = false` i app/build.mjs). Det gick ut i 1.0 och 1.0.1. Syntljud spelas och musik saknas tills Carl säger ja.
+- 2026-12-23: Balansen i 1.1 är inte mätt (spelet är inte kopplat till balansagenten). Carl bad om inskick i dag, så inskicket väntar inte; «balans fixaren» har fått uppgiften.

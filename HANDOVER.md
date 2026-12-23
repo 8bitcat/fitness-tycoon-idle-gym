@@ -2,8 +2,8 @@
 
 ## Läget 23 dec: 1.0.3 ute, 1.1 på väg till Apple
 - Självuppdatering 1.0.3 ligger på origin/master (omritad grafik, guide, läsbarhet; inget nytt innehåll, inget AI-ljud). Grenen `slapp-1.0.1`, arbetsmappen C:/GamesProjects/_gym-101.
-- 1.1 bygge 4 (hela omritning-grenen, 40 förslag): byggkön #414, logg tools/out/bygg4.log. Texter och bilder på 15 språk är klara lokalt.
-- Kvar: `node asc/kvot.mjs` (minst 1 500 kvar) → `node asc/asc-ny-version.mjs 1.1` → asc-app.mjs version, bilder --om, granskning, pris, koll (CHN av), bygge → asc-testflight.mjs → asc-app.mjs skicka. Sedan KLAR till «Mapp för implementerade rapporter».
+- 1.1 bygge 4 (hela omritning-grenen, 40 förslag) är VALID och IN_BETA_TESTING, 0 ljudfiler. Version 1.1 är skapad i ASC (AFTER_APPROVAL), texter och granskningsanteckning uppe på 15 språk.
+- Kvar: när `node asc/kvot.mjs` visar minst 1 500 → `node asc/asc-app.mjs bilder --om` → koll (CHN av) → bygge → skicka. Kör inte `pris`. Sedan KLAR till «Mapp för implementerade rapporter».
 - Pusha INTE omritning till master förrän 1.1 är READY_FOR_SALE. Därefter: PPO-testet p6.
 
 ## Ljudet väntar på Carl (23 dec)

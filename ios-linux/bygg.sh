@@ -114,8 +114,13 @@ rm -rf "$PROJ/xtool/$APPNAMN.app"
 
 steg "5/8 signeringsfiler från App Store Connect"
 mkdir -p "$SIGN"
-rm -f "$SIGN/cert.der" "$SIGN/profil.mobileprovision"
-asc signering "$(wslpath -w "$SIGN")" || stopp "asc-xtool.mjs signering misslyckades"
+# filer yngre än 7 dagar återanvänds, så att bygget inte behöver Apples timkvot (429, 23 dec)
+if [ -s "$SIGN/cert.der" ] && [ -s "$SIGN/profil.mobileprovision" ] && [ -n "$(find "$SIGN/profil.mobileprovision" -mtime -7)" ]; then
+  echo "återanvänder signeringsfilerna i $SIGN"
+else
+  rm -f "$SIGN/cert.der" "$SIGN/profil.mobileprovision"
+  asc signering "$(wslpath -w "$SIGN")" || stopp "asc-xtool.mjs signering misslyckades"
+fi
 [ -s "$SIGN/cert.der" ] && [ -s "$SIGN/profil.mobileprovision" ] || stopp "cert.der/profil.mobileprovision saknas i $SIGN"
 
 steg "6/8 paketera.sh (asset-katalog, Info.plist, SDK-version, signering, ipa)"
