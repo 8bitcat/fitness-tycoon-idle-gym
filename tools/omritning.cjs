@@ -75,8 +75,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
       const pg = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await stubbaServern(pg);
       pg.on('pageerror', e => fel.push(namn + ': ' + (e.stack || e)));
       await pg.addInitScript(() => { let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; localStorage.clear(); });
-      await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html?lang=sv&testkop=1&testnotis=1&notch=1`);
-      try { await pg.waitForFunction(() => window.SPEL, null, { timeout: 30000 }); await pg.evaluate(async () => { window.__SAKER = (await import('./js/data.js')).SAKER; }); await pg.waitForTimeout(300); await SCENER[namn](pg); await pg.waitForTimeout(600); if(!/^(ruta|guiden)/.test(namn)) await pg.evaluate(() => { const R = SPEL.R(); R.modal = null; R.tips = null; R.toast = null; }); await pg.waitForTimeout(60); await pg.screenshot({ path: path.join(UT, `${namn}-${LAGE}.png`) }); n++; } catch(e){ fel.push(namn + ': ' + e.message); }
+      await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html?lang=sv&testkop=1&testnotis=1&notch=1`, { timeout: 180000 });
+      try { await pg.waitForFunction(() => window.SPEL, null, { timeout: 120000 }); await pg.evaluate(async () => { window.__SAKER = (await import('./js/data.js')).SAKER; }); await pg.waitForTimeout(300); await SCENER[namn](pg); await pg.waitForTimeout(600); if(!/^(ruta|guiden)/.test(namn)) await pg.evaluate(() => { const R = SPEL.R(); R.modal = null; R.tips = null; R.toast = null; }); await pg.waitForTimeout(60); await pg.screenshot({ path: path.join(UT, `${namn}-${LAGE}.png`) }); n++; } catch(e){ fel.push(namn + ': ' + e.message); }
       await pg.close();
     }
   }));
