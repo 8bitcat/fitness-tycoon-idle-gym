@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#cf9a60}canvas{image-rendering:pixelated}</style></head><body>
+<canvas id="c" width="1200" height="1100"></canvas><script src="js/kit.js"></script>
+<script type="module">
+import * as G from './js/grafik.js'; import { SAKER } from './js/data.js';
+const q = new URLSearchParams(location.search), ids = q.get('ids').split(','), Z = +(q.get('z') || 3), g = document.getElementById('c').getContext('2d'); g.imageSmoothingEnabled = false;
+const L = [{ hud:0,har:0,frisyr:1,troja:0,byxa:0,linne:0,flicka:1,sko:1 }, { hud:3,har:2,frisyr:3,troja:1,byxa:1,linne:1,flicka:0,sko:0 }, { hud:2,har:1,frisyr:0,troja:3,byxa:3,linne:0,flicka:0,sko:1 }];
+let x = 8, y = 8, rad = 0;
+for(const id of ids){ const d = SAKER[id]; const nv = d.ink || ['snack', 'reception'].includes(id) ? [1, 2, 3] : [1];
+  for(const n of [...nv, ...(d.platser && !q.get('tom') ? [9] : []), ...(id === 'lopband' ? [8] : [])]){
+    const s = G.sak(id, d.w, d.h, n === 9 ? 2 : n === 8 ? 1 : n, n === 8 ? 1 : 0, n === 9 ? 1 : 0), W = s.c.width * Z + 14; if(x + W > 1195){ x = 8; y += rad + 14; rad = 0; }
+    g.drawImage(s.c, x, y, s.c.width * Z, s.c.height * Z);
+    if(n === 9) [...d.platser, ...(d.larPlats ? [d.larPlats] : [])].sort((a, b) => a[1] - b[1]).forEach((p, i) => { if(p[2] === 'dold') return; const f = G.figur(L[i % 3], i % 3, p[2], i + 2, !!p[3]); g.drawImage(f, x + (s.ox + p[0] * 16 - G.FAX) * Z, y + (s.oy + p[1] * 16 - G.FAY + 2) * Z, f.width * Z, f.height * Z); });
+    x += W; rad = Math.max(rad, s.c.height * Z); } }
+window.KLAR = true;
+</script></body></html>
