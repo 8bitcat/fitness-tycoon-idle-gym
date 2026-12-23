@@ -5,7 +5,7 @@ import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { ljudStart, ljud, musik, musikFart, installning, harMusik, satt as sattLjud } from './ljud.js';
 import { VERSION } from './config.js';
 import * as G from './grafik.js';
-import { SLIP_MAX, SLIP_INK, slipPrisFor, bortaMin, SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL, STJARNMAL, HANDELSER, HAND_ROTATION, HAND_DIA, TEMA } from './data.js';
+import { GAMLA, sattPriser, SLIP_MAX, SLIP_INK, slipPrisFor, bortaMin, SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL, STJARNMAL, HANDELSER, HAND_ROTATION, HAND_DIA, TEMA } from './data.js';
 import * as PL from './plattform.js';
 
 const Q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
@@ -32,7 +32,7 @@ const KEY = 'fitnesstycoon.spel';
 const idag = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const SMEK_A = ['Swift', 'Strong', 'Happy', 'Brave', 'Sunny', 'Mighty', 'Lucky', 'Bold', 'Rapid', 'Cosy'], SMEK_B = ['Otter', 'Moose', 'Panda', 'Tiger', 'Falcon', 'Badger', 'Lynx', 'Bear', 'Hare', 'Wolf'];
 function nyttSpel(){
-  return { v: 1, mynt: 150, dia: 10, tjanat: 0, inTotal: 0, lokal: 0, mal: 0, kassa: 0, nid: 3,
+  return { v: 2, mynt: 150, dia: 10, tjanat: 0, inTotal: 0, lokal: 0, mal: 0, kassa: 0, nid: 3,
     saker: [ { u: 1, id: 'bank', x: IX + 4, y: IY + 1, n: 1 }, { u: 2, id: 'lopband', x: IX + 5, y: IY + 1, n: 1, trasig: 1 } ],
     personal: {}, medl: [], pol: [], guide: { steg: 0, klar: false },
     dag: { senast: '', kort: 0, svit: 0, tagen: true, forra: '' }, utm: null,
@@ -44,6 +44,13 @@ function nyttSpel(){
 let S;
 const befintlig = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
 try { S = Object.assign(nyttSpel(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = nyttSpel(); }
+// En sparfil från före balansen (v 1): inget pris på det som redan var upplåst höjs, och det som är köpt säljs för minst lika mycket (s.g).
+// Bortatiden före uppdateringen betalas som förut, en gång (S.bortaForut).
+function flyttaSpar(){
+  if(S.v === 1){ S.fast = { niva: gymNiva(S.mal), lokal: S.lokal, mal: S.mal }; for(const s of S.saker) if((GAMLA.saker[s.id] || 0) > (SAKER[s.id].pris || 0)) s.g = GAMLA.saker[s.id]; S.bortaForut = true; S.v = 2; }
+  sattPriser(S.fast);
+}
+flyttaSpar();
 function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch { /* fullt */ } }
 
 // ---------- körtid ----------
@@ -240,6 +247,7 @@ function lamna(f, glad){
   if(f.m === S.stj) R.stjTillbaka = Date.now() + 30e3;   // stjärnmedlemmen kommer tillbaka om en stund (s2)
   f.sak = null; f.plats = -1; f.ts = 'ut'; f.glad = glad;
   if(!glad){ R.ledsen = Math.min(4, R.ledsen + 1); f.ledsenT = 2; }
+  else R.ledsen = Math.max(0, R.ledsen - 0.3);
   const di = dorrIn();
   if(!gaTill(f, di.x, di.y)) f.vag = [];
   f.vag = f.vag.concat(utvag(), [{ x: Math.random() < 0.5 ? -1 : LOT_C + 1, y: TROTT + 0.5 }]);
@@ -1342,7 +1350,7 @@ const MODAL = {
         const kx = r.x + r.w - 108, ky = y + 36;
         if(las) lastNiva(d.niva, kx, ky);
         else if(n >= d.max) txt(L(['Full team', 'Fullt lag']), kx + 50, ky + 16, { size: 13, bold: 1, align: 'center' });
-        else knapp('anst-' + id, kx, ky, 98, 40, fmt(pris), () => anstall(id), { farg: 'turk', ik: 'mynt', size: 14, av: S.mynt < pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
+        else knapp('anst-' + id, kx, ky, 98, 40, fmt(pris), () => anstall(id), { farg: 'turk', ik: 'mynt', size: 14, av: S.mynt < pris, avFn: forLite });
       }
       y += h; delete S.nyttMarke[id];
     }
@@ -1434,7 +1442,7 @@ const MODAL = {
         lapp(bx, y, bw, 30, { nal: false, farg: ['#e8f4c8', '#d4e8a8', '#8ab85a'] });
         txt(L(['{0}: {1} per session (+{2})', '{0}: {1} per pass (+{2})'], slip ? L(['Fine-tuning {0}/{1}', 'Finslipning {0}/{1}'], f + 1, SLIP_MAX) : L(NIVANAMN[s.n + 1]), fmt(sen), fmt(sen - nu)), bx + 12, y + 15, { size: 13, bold: 1, farg: '#386c2e', max: bw - 24 });
         y += 36;
-        knapp('uppg', bx, y, bw, 50, slip ? L(['Fine-tune · {0}', 'Finslipa · {0}'], fmt(p)) : L(['Upgrade to {0} · {1}', 'Uppgradera till {0} · {1}'], L(NIVANAMN[s.n + 1]), fmt(p)), () => { if(slip){ if(!slipa(s)) return; } else { if(S.mynt < p) return; S.mynt -= p; s.n++; } ljud('bygg'); R.fyrverk.push({ t: 0, x: s.x, y: s.y }); popText(s.x + 0.5, s.y, L(['Upgraded!', 'Uppgraderad!']), '#a8ece0'); M.saljFraga = false; spara(); }, { farg: 'gron', ik: 'upp', size: 14, av: S.mynt < p, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
+        knapp('uppg', bx, y, bw, 50, slip ? L(['Fine-tune · {0}', 'Finslipa · {0}'], fmt(p)) : L(['Upgrade to {0} · {1}', 'Uppgradera till {0} · {1}'], L(NIVANAMN[s.n + 1]), fmt(p)), () => { if(slip){ if(!slipa(s)) return; } else { if(S.mynt < p) return; S.mynt -= p; s.n++; } ljud('bygg'); R.fyrverk.push({ t: 0, x: s.x, y: s.y }); popText(s.x + 0.5, s.y, L(['Upgraded!', 'Uppgraderad!']), '#a8ece0'); M.saljFraga = false; spara(); }, { farg: 'gron', ik: 'upp', size: 14, av: S.mynt < p, avFn: forLite });
         y += 54; }
     } else {
       stycke(L(d.text), bx + 4, y, bw - 8, { size: 14, farg: '#3e2418' }); y += 60;
@@ -1739,7 +1747,7 @@ function byggutKnapp(nx, kx, ky){
   const d = vaggDia();
   if(d){ txt(L(['{0} short', '{0} fattas'], fmt(nx.pris - S.mynt)), kx + 47, ky - 7, { size: 11, bold: 1, align: 'center', farg: '#1e5a58' });
     knapp('byggutDia', kx, ky, 94, 40, String(d), byggUtDia, { farg: 'turk', ik: 'diamant', size: 14 }); return; }
-  knapp('byggut', kx, ky, 94, 40, fmt(nx.pris), byggUt, { farg: 'orange', ik: 'mynt', size: 14, av: S.mynt < nx.pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
+  knapp('byggut', kx, ky, 94, 40, fmt(nx.pris), byggUt, { farg: 'orange', ik: 'mynt', size: 14, av: S.mynt < nx.pris, avFn: forLite });
 }
 function oppnaDiaBrist(vad){ toast(L(['Not enough diamonds.', 'Inte tillräckligt med diamanter.'])); oppna('butik', { plats: 'dia_brist_' + vad }); }
 function efterBelon(M){
@@ -1788,7 +1796,7 @@ function placera(){
   spara();
 }
 // hälften tillbaka, även av finslipningen
-const saljPris = (s) => { let slip = 0; for(let i = 0; i < (s.f || 0); i++) slip += slipPrisFor(s.id, i); return Math.round((SAKER[s.id].pris || 0) * 0.5 * (s.n || 1) + slip * 0.5); };
+const saljPris = (s) => { let slip = 0; for(let i = 0; i < (s.f || 0); i++) slip += slipPrisFor(s.id, i); return Math.round((s.g || SAKER[s.id].pris || 0) * 0.5 * (s.n || 1) + slip * 0.5); };
 function saljSak(s){
   for(const f of R.folk) if(f.sak === s){ f.sak = null; f.plats = -1; f.dold = false; lamna(f, true); }
   S.saker.splice(S.saker.indexOf(s), 1); OCC = occ(); ge(saljPris(s)); ljud('kassa'); spara();
@@ -2042,7 +2050,7 @@ function nyStad(){
   if(!kanNyStad()) return false;
   const ny = nyttSpel();
   for(const k of ['mynt', 'tjanat', 'inTotal', 'lokal', 'mal', 'kassa', 'saker', 'personal', 'medl', 'pol', 'ips', 'nyttMarke', 'stj']) S[k] = ny[k];
-  S.kedja = (S.kedja || 0) + 1; S.zoom = null;
+  S.kedja = (S.kedja || 0) + 1; S.zoom = null; delete S.fast; sattPriser();
   OCC = occ();
   const p = forstaPlats('reception'); if(p){ S.saker.push({ u: S.nid++, id: 'reception', x: p.x, y: p.y, n: 1 }); OCC = occ(); }   // som efter guiden
   R.folk = []; R.pers = []; R.passKn = []; R.ledsen = 0; R.spawn = 2; R.fokus = null; R.guideMedlem = null; R.tips = null; S.tips.kedja = 1; R.ipsAcc = 0; R.ipsT = 0;
@@ -2216,8 +2224,11 @@ function slinga(nu){
   rita(dt);
   requestAnimationFrame(slinga);
 }
+const forLite = () => { window.balans8?.valutaSlut(); toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])); };
+// allt är köpt: sista gymmet, all personal, största kassan och varje maskin färdigslipad (bara för mätningen, balans8)
+const alltKopt = () => sistaGym() && S.kassa >= KASSA.length - 1 && Object.keys(PERSONAL).every(id => (S.personal[id] || 0) >= PERSONAL[id].max) && S.saker.every(s => !SAKER[s.id].ink || (s.n >= 3 && slipPris(s) == null));
 function uppdatera(dt){
-  R.t += dt;
+  R.t += dt; window.balans8?.tick(dt);
   // folk kommer in
   const recFinns = antal('reception') > 0;
   const stationer = S.saker.filter(s => SAKER[s.id].typ && !s.trasig).reduce((a, s) => a + platser(s).length, 0);
@@ -2239,9 +2250,9 @@ function uppdatera(dt){
   buTick(dt); dammTick(dt); glidTick(dt); landTick(dt); passTick(dt); if(R.modal && R.modal.typ === 'lyft') lyftTick(R.modal, dt);
   if(turboPa() !== !!R.turboPa){ R.turboPa = turboPa(); musikFart(R.turboPa ? 1.12 : 1); }   // musiken går fortare under turbo (a10)
   for(const o of R.spoken) o.t += dt; R.spoken = R.spoken.filter(o => o.t < 0.5);
-  R.ledsen = Math.max(0, R.ledsen - dt * 0.05);
+  R.ledsen = Math.max(0, R.ledsen - dt * 0.05);   // nöjda medlemmar tar också bort en del (lamna), så att betyget visar andelen nöjda och inte antalet besök
   R.tick += dt;
-  if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); stjBelonKoll(); nyDagKoll(); handKoll(); stjarnKoll(); tipsKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
+  if(R.tick > 1){ R.tick = 0; if(niva() > 0) window.balans8?.niva(niva()); if(alltKopt()) window.balans8?.ingetAttKopa(); rakna_betyg(); kollaMal(); stjBelonKoll(); nyDagKoll(); handKoll(); stjarnKoll(); tipsKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
   R.ipsT += dt;
   if(R.ipsT >= 10){ const ips = R.ipsAcc / R.ipsT; S.ips = S.ips ? S.ips * 0.7 + ips * 0.3 : ips; R.ipsAcc = 0; R.ipsT = 0; spara(); if(R.serverPing){ R.serverPing = false; PL.tillServern(); } }
   if(R.guideOmstart){ R.guideOmstart = false; }
@@ -2432,10 +2443,11 @@ async function start(){
 }
 // offlineintäkten, och vad den hade varit med Guldkortet (dubbel intäkt och dubbelt så stor kassa) efter minst 2 timmar
 function offlineRuta(borta){
+  const forut = S.bortaForut; delete S.bortaForut;
   if(!S.guide.klar || borta <= 120 || !(S.ips > 0)) return;
-  const tak = kassaTim() * 3600, m = bortaMynt(S.ips, borta, tak);
+  const tak = kassaTim() * 3600, m = forut ? Math.round(S.ips * Math.min(borta, tak) * 0.5) : bortaMynt(S.ips, borta, tak);
   // Guldkortet visas här högst en gång om dagen, och bara när passet inte har något annat erbjudande
-  const guld = !kopt('guldkort') && borta >= 2 * 3600 && S.guldDag !== idag() && erbjFritt('borta') ? bortaMynt(S.ips * 2, borta, tak * 2) : 0;
+  const guld = !kopt('guldkort') && borta >= 2 * 3600 && !forut && S.guldDag !== idag() && erbjFritt('borta') ? bortaMynt(S.ips * 2, borta, tak * 2) : 0;
   if(guld){ R.erbj = 'borta'; S.guldDag = idag(); }
   if(m > 0) R.modal = { typ: 'offline', mynt: m, tak: borta > tak, guld };
 }

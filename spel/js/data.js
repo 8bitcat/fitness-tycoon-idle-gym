@@ -205,3 +205,16 @@ export const STEGNAMN = [['Beginner', 'Nybörjare'], ['In shape', 'I form'], ['S
 // önskan → ikon i pratbubblan
 export const TYPIKON = { klattra: 'upp', isbad: 'svett', ring: 'hjarta', spring: 'lopband', bank: 'hantel', cykel: 'lopband', curl: 'hantel', rodd: 'lopband', boxa: 'hjarta', pullup: 'upp', knaboj: 'hantel', kabel: 'hantel', rigg: 'upp', yoga: 'yoga', pump: 'hantel', hyrox: 'blixt', spin: 'lopband' };
 export const TYPNAMN = { klattra: ['climb the wall', 'klättra'], isbad: ['take an ice bath', 'isbada'], ring: ['box in the ring', 'boxas i ringen'], spring: ['run on the treadmill', 'springa på löpbandet'], bank: ['bench press', 'köra bänkpress'], cykel: ['ride a spin bike', 'cykla'], curl: ['lift dumbbells', 'lyfta hantlar'], rodd: ['row', 'ro'], boxa: ['box', 'boxas'], pullup: ['do pull-ups', 'göra pull-ups'], knaboj: ['squat', 'köra knäböj'], kabel: ['use the cable machine', 'köra kabelmaskinen'], rigg: ['train on the rig', 'träna i riggen'], yoga: ['do yoga', 'köra yoga'], pump: ['do Pump', 'köra Pump'], hyrox: ['do hybrid training', 'köra hybridträning'], spin: ['join a spin class', 'köra spin'] };
+
+// ---------- före balansen (sparfiler med v 1) ----------
+// Den som redan spelade behåller sitt pris på det som var upplåst och på nästa gym, belöningen för målet den höll på med och
+// värdet på det som är köpt. Listan i S.fast skapas en gång (spel.js flyttaSpar) och gäller tills spelaren öppnar i en ny stad.
+export const GAMLA = {saker: {rodd: 1200, blipp: 2000, sack: 3000, pullup: 5000, omkl: 8000, knaboj: 12000, klader: 15000, yoga: 25000, kabel: 45000, rigg: 60000, bastu: 80000, spin: 200000, pump: 400000, hyrox: 900000, klatter: 700000, isbad: 2000000, boxring: 5000000}, pers: {pt: 6000, yoga: 20000, spin: 120000, pump: 250000, hyrox: 600000}, lokal: [0, 1500, 6000, 20000, 60000, 180000, 500000, 1400000, 4000000, 12000000], mal: [60, 80, 120, 100, 200, 200, 400, 400, 450, 1200, 500, 600, 800, 900, 1000, 1200, 2500, 2500, 2800, 3500, 4000, 6000, 5000, 6000, 7000, 8000, 12000, 14000, 16000, 20000, 25000, 50000, 40000, 40000, 60000, 60000, 250000, 300000, 300000, 150000, 100000, 150000, 600000, 250000, 400000, 800000, 600000, 1000000, 1200000, 1500000, 1500000, 1500000, 2000000, 2500000, 2500000, 3000000]};
+const NYA = { saker: Object.fromEntries(Object.keys(SAKER).map(k => [k, SAKER[k].pris])), pers: Object.fromEntries(Object.keys(PERSONAL).map(k => [k, PERSONAL[k].pris])), lokal: LOKALER.map(l => l.pris), mal: MAL.map(m => m.mynt) };
+export function sattPriser(fast){
+  for(const k in SAKER) if(SAKER[k].pris) SAKER[k].pris = fast && fast.niva >= SAKER[k].niva ? Math.min(NYA.saker[k], GAMLA.saker[k] || Infinity) : NYA.saker[k];
+  for(const k in PERSONAL) PERSONAL[k].pris = fast && fast.niva >= PERSONAL[k].niva ? Math.min(NYA.pers[k], GAMLA.pers[k] || Infinity) : NYA.pers[k];
+  LOKALER.forEach((l, i) => { l.pris = fast && i <= fast.lokal + 1 ? Math.min(NYA.lokal[i], GAMLA.lokal[i]) : NYA.lokal[i]; });
+  MAL.forEach((m, i) => { m.mynt = fast && i === fast.mal ? Math.max(NYA.mal[i], GAMLA.mal[i]) : NYA.mal[i]; });
+}
+// ---------- slut före balansen ----------
