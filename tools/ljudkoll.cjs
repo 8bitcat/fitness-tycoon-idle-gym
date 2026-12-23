@@ -10,5 +10,6 @@ const srv = http.createServer((q, s) => { const f = path.join(W, decodeURICompon
   await pg.waitForTimeout(800); await pg.mouse.click(195, 600); await pg.waitForTimeout(800);
   const r = await pg.evaluate(async () => { const L = await import('./js/ljud.js'); L.ljudStart(); for (const n of ['blipp', 'hantel', 'kassa', 'mynt', 'fanfar', 'bygg']) L.ljud(n); L.musik('gym'); SPEL.guideHoppa(); SPEL.oppna('meny'); return { synt: window.__osc, musik: L.harMusik() }; });
   await pg.waitForTimeout(800); const kn = await pg.evaluate(() => SPEL.kn().map((k) => k.id)); await pg.screenshot({ path: path.resolve(__dirname, 'out/ljudkoll.png') });
-  console.log(JSON.stringify(r), 'hämtade ljudfiler:', ljudfiler.length, 'knappar:', kn.join(' '), fel.length ? '\nFEL ' + fel.join('\n') : '\ninga fel'); await b.close(); process.exit(fel.length || ljudfiler.length ? 1 : 0);
+  if (!kn.includes('ljudknapp')) fel.push('ljudknappen saknas i menyn');
+  console.log(JSON.stringify(r), 'hämtade ljudfiler:', ljudfiler.length, 'knappar:', kn.join(' '), fel.length ? '\nFEL ' + fel.join('\n') : '\ninga fel'); process.exit(fel.length || ljudfiler.length ? 1 : 0);
 });
