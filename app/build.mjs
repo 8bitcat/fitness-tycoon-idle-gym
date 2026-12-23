@@ -12,7 +12,13 @@ fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
 
 // spelet: index.html och js/ måste finnas; audio/ och assets/ följer med när de finns
+// AI-ljudet i spel/audio/ (Stable Audio, ACE-Step) väntar på Carls godkännande (23 dec) och tas INTE med: incheckat i git
+// eller spelat i TestFlight räknas inte som godkänt. Utan mappen spelar spel/js/ljud.js syntljuden. Sätt true först när
+// Carls ja står i BESLUT.md.
+const LJUD_GODKANT = false;
+if (!LJUD_GODKANT) console.log('- audio/ tas inte med: väntar på Carls godkännande (syntljuden används)');
 for (const f of ['index.html', 'js', 'fonts', 'audio', 'assets']) {
+  if (f === 'audio' && !LJUD_GODKANT) continue;
   if (!fs.existsSync(path.join(SPEL, f))) { if (f === 'audio' || f === 'assets') { console.warn(`⚠ spel/${f} saknas än – hoppas över`); continue; } throw new Error(`saknas i spelet: spel/${f}`); }
   fs.cpSync(path.join(SPEL, f), path.join(WWW, f), { recursive: true, filter: (src) => !/README\.md$|CREDITS\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) });
 }

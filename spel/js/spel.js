@@ -2,7 +2,7 @@
 // ytorna på golvet. Medlemmarna blippar in, tränar, betalar och blir synligt starkare. Lokalen byggs ut i steg.
 // Allt ritas i Drömgården-stilen (grafik.js): 1 bildpunkt = 2×2 CSS-pixlar.
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
-import { ljudStart, ljud, musik, musikFart, installning, satt as sattLjud } from './ljud.js';
+import { ljudStart, ljud, musik, musikFart, installning, harMusik, satt as sattLjud } from './ljud.js';
 import { VERSION } from './config.js';
 import * as G from './grafik.js';
 import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN, MAL } from './data.js';
@@ -1272,7 +1272,7 @@ const MODAL = {
     let y = r.y + 4; const bw = r2(r.w / 2 - 4), bh = 48;
     const rad = (a, b) => { if(a) knapp(a[0], r.x, y, bw, bh, a[1], a[2], { farg: a[3] || 'tra', ik: a[4], size: 14 }); if(b) knapp(b[0], r.x + bw + 8, y, bw, bh, b[1], b[2], { farg: b[3] || 'tra', ik: b[4], size: 14 }); y += bh + 8; };
     const I = installning();
-    rad(['musik', L(['Music: {0}', 'Musik: {0}'], I.musik ? L(['On', 'På']) : L(['Off', 'Av'])), () => { sattLjud('musik', !I.musik); if(I.musik) musik('gym'); }, I.musik ? 'gron' : 'gra', 'musik'],
+    if(harMusik()) rad(['musik', L(['Music: {0}', 'Musik: {0}'], I.musik ? L(['On', 'På']) : L(['Off', 'Av'])), () => { sattLjud('musik', !I.musik); if(I.musik) musik('gym'); }, I.musik ? 'gron' : 'gra', 'musik'],
         ['ljudknapp', L(['Sound: {0}', 'Ljud: {0}'], I.effekter ? L(['On', 'På']) : L(['Off', 'Av'])), () => sattLjud('effekter', !I.effekter), I.effekter ? 'gron' : 'gra', 'ljud']);
     rad(['notiser', L(['Notifications: {0}', 'Notiser: {0}'], PL.notisPa() ? L(['On', 'På']) : L(['Off', 'Av'])), () => PL.satNotis(!PL.notisPa()), PL.notisPa() ? 'gron' : 'gra', 'notis'],
         ['sprak', langName(), () => oppna('sprak'), 'turk', 'sprak']);

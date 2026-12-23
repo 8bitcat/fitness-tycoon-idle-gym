@@ -28,7 +28,7 @@ export function ljudStart(){
   fetch('audio/manifest.json').then(r => (r.ok || r.status === 0) ? r.json() : null).then(m => { MAN = m || {};
     for(const n of Object.keys(MAN.sfx || {})) buffert('sfx', n); if(onskad) musik(onskad, true); }).catch(() => { MAN = {}; });
 }
-const SYNT = { pling: [1568, 1568, 0.35, 'triangle'], mynt: [1200, 1800, 0.08, 'square'], kassa: [900, 1500, 0.14, 'square'], stad: [700, 300, 0.12, 'sine'],
+const SYNT = { blipp: [1400, 1400, 0.07, 'triangle'], hantel: [190, 120, 0.09, 'triangle'], pling: [1568, 1568, 0.35, 'triangle'], mynt: [1200, 1800, 0.08, 'square'], kassa: [900, 1500, 0.14, 'square'], stad: [700, 300, 0.12, 'sine'],
   kop: [880, 1320, 0.12, 'triangle'], klick: [600, 600, 0.03, 'square'], fanfar: [660, 1320, 0.5, 'triangle'], buss: [110, 90, 0.35, 'sawtooth'], oj: [400, 200, 0.2, 'sine'],
   bygg: [220, 160, 0.08, 'square'], gava: [660, 1320, 0.25, 'triangle'], hjarta: [880, 1100, 0.12, 'sine'], dorr: [300, 260, 0.08, 'triangle'] };
 let sistLjud = {};
@@ -58,6 +58,7 @@ export function musikFart(r){
   try { spelar.s.playbackRate.setTargetAtTime(r, AC.currentTime, 0.15); } catch { spelar.s.playbackRate.value = r; }
 }
 export const installning = () => INST;
+export const harMusik = () => !!MAN?.music?.gym;   // utan musikfil visas ingen musikknapp i menyn
 export function satt(typ, pa){
   INST[typ] = !!pa; sparaInst();
   if(typ === 'musik' && musikGain) musikGain.gain.value = pa ? 0.42 : 0;
