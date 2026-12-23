@@ -58,7 +58,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     // låt gymmet gå en stund så att medlemmarna kommer in och tränar
     await ev(() => { window.SPEL.spola(40); window.SPEL.R().modal = null; window.SPEL.R().pop.length = 0; window.SPEL.centrera(); });
     await pg.waitForTimeout(2500); await stang();
-    await ev(() => { const R = window.SPEL.R(), S = window.SPEL.S(); for (let i = 0; i < 9 && R.tips; i++) { S.tips[R.tips.id] = 1; R.tips = null; window.SPEL.spola(0.05); } });
+    await ev(() => Object.defineProperty(window.SPEL.R(), 'tips', { get: () => null, set() {} }));   // inga tipsrutor i bilderna
     await bild(200);                                                                                       // 1 gymmet
     await tryck(/^bygg$/); await tryck(/^flik-ytor$/); await bild(300); await stang(); await pg.waitForTimeout(300);   // 2 salarna
     await tryck(/^personal$/); await bild(300); await stang(); await pg.waitForTimeout(300);              // 3 personalen

@@ -1,5 +1,11 @@
 # Överlämning – Fitness Tycoon: Idle Gym (22 dec 2026)
 
+## Ljudet väntar på Carl (23 dec)
+AI-ljudet (spel/audio/: 1 musikslinga, 13 effekter) är INTE godkänt av Carl och tas inte med i paket eller byggen:
+`LJUD_GODKANT = false` i app/build.mjs. Syntljuden spelas och musikknappen döljs. Filerna ligger kvar i repot. När Carl
+har sagt ja: skriv det i BESLUT.md, sätt true och släpp på nytt. AI-ljudet har redan nått spelare i App Store-versionen 1.0
+och självuppdateringen 1.0.1; från 1.0.2 är det borta. Kontroll av paketet: `node tools/ljudkoll.cjs`.
+
 ## Läget
 - **Omritningen (22 dec, gren `omritning`):** all grafik är omritad i kod, 37 vyer. Moduler: `spel/js/bas.js` (palett och ritverktyg),
   `rum.js`, `figur.js`, `saker.js`, `ikoner.js`; panelerna och knapparna ligger i `spel.js` (platta/kork/lapp/knapp).
