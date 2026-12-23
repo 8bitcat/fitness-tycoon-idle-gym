@@ -2354,7 +2354,7 @@ function tipsKoll(){
   if(!S.tips.hand && handAktiv()){ visaTips('hand', L(['This week: {0}! {1} Tap here for the week\'s goals.', 'Den här veckan: {0}! {1} Tryck här för veckans mål.'], L(handTema().namn), L(handTema().text)),
     { mal: 'handelse', ik: 'pokal', farg: ['#fff0a0', '#f6d050', '#c8962c'], giltig: handAktiv }); return; }
   // golv och väggar (s7): när diamanterna räcker till en stil, en gång; trycket på Bygg öppnar fliken Dekor
-  if(!S.tips.tema && niva() >= 4 && S.dia >= 40){ visaTips('tema', L(['New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.', 'Nytt: golv och väggar! Neon, marmor eller gammal skola för diamanter. Tryck på Bygg och titta under Dekor.']),
+  if(!S.tips.tema && niva() >= 4 && S.dia >= 60){ visaTips('tema', L(['New: floors and walls! Neon, marble or old school for diamonds. Tap Build and look under Decor.', 'Nytt: golv och väggar! Neon, marmor eller gammal skola för diamanter. Tryck på Bygg och titta under Dekor.']),
     { mal: 'bygg', ik: 'diamant', efter: () => { if(R.modal && R.modal.typ === 'bygg'){ R.flik = 'dekor'; R.scroll = 0; } } }); return; }
   // gymkedjan (s4): när stadsarenans fasta mål är klara, en gång
   if(!S.tips.kedja && sistaGym() && S.mal >= MAL.length){ visaTips('kedja', L(['You own the biggest gym in the country! Tap here to open {0} in a new city with +25% income.', 'Du äger landets största gym! Tryck här för att öppna {0} i en ny stad med +25 % intäkt.'], S.gymNamn),

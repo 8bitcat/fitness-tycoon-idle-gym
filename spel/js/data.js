@@ -15,20 +15,20 @@ export const SAKER = {
   sack: { w: 2, h: 1, niva: 4, pris: 8000, ink: 14, tid: 7, typ: 'boxa', kat: 'maskin', ikon: 'hjarta', platser: [[0.55, 0.9, 'boxa']], namn: ['Punching bag', 'Boxningssäck'], text: ['Jab, jab, cross! Boxing pays well.', 'Jabb, jabb, kross! Boxning betalar bra.'] },
   pullup: { w: 2, h: 1, niva: 5, pris: 20000, ink: 16, tid: 7, typ: 'pullup', kat: 'fritt', ikon: 'upp', platser: [[1, 0.95, 'pullup']], namn: ['Pull-up bar', 'Pull-up-ställning'], text: ['For the calisthenics crowd.', 'För calisthenics-folket.'] },
   snack: { w: 1, h: 1, niva: 2, pris: 800, salj: 6, kat: 'service', ikon: 'snack', namn: ['Snack machine', 'Snackautomat'], text: ['Members buy a protein bar after training.', 'Medlemmarna köper en proteinbar efter passet.'] },
-  omkl: { w: 3, h: 2, niva: 6, pris: 45000, trivsel: 6, kat: 'service', ikon: 'svett', namn: ['Locker room', 'Omklädningsrum'], text: ['Lockers and showers. Members are happier.', 'Skåp och duschar. Medlemmarna blir nöjdare.'] },
-  knaboj: { w: 2, h: 2, niva: 6, pris: 90000, ink: 22, tid: 8, typ: 'knaboj', kat: 'vikter', ikon: 'hantel', platser: [[1, 1.4, 'knaboj']], namn: ['Squat rack', 'Knäböjsställning'], text: ['Heavy squats. Big pay, big muscles.', 'Tunga knäböj. Bra betalt och stora muskler.'] },
-  klader: { w: 2, h: 1, niva: 7, pris: 95000, salj: 30, kat: 'service', ikon: 'tshirt', namn: ['Gym clothes shop', 'Klädbutik'], text: ['Members buy your gym T-shirt and wear it.', 'Medlemmarna köper gymmets tröja och bär den.'] },
-  yoga: { w: 3, h: 3, niva: 7, pris: 130000, ink: 20, tid: 10, typ: 'yoga', kat: 'ytor', larare: 'yoga', ikon: 'yoga', platser: [[0.75, 1.15, 'yoga'], [2.25, 1.15, 'yoga'], [0.75, 2.55, 'yoga'], [2.25, 2.55, 'yoga']], larPlats: [1.5, 0.35, 'yoga'], namn: ['Yoga studio', 'Yogasal'], text: ['Four mats. Needs a yoga teacher.', 'Fyra mattor. Kräver en yogalärare.'] },
-  kabel: { w: 2, h: 2, niva: 8, pris: 170000, ink: 30, tid: 8, typ: 'kabel', kat: 'maskin', ikon: 'hantel', platser: [[1, 1.55, 'kabel']], namn: ['Cable machine', 'Kabelmaskin'], text: ['Pulls and presses from every angle.', 'Drag och press från alla håll.'] },
-  rigg: { w: 3, h: 2, niva: 8, pris: 190000, ink: 26, tid: 8, typ: 'rigg', kat: 'fritt', ikon: 'upp', platser: [[0.8, 0.95, 'pullup'], [2.2, 1.6, 'hopp']], namn: ['Calisthenics rig', 'Calisthenics-rigg'], text: ['Rings, bars and dips for two at once.', 'Ringar, stänger och dips för två samtidigt.'] },
-  bastu: { w: 2, h: 2, niva: 9, pris: 210000, salj: 35, trivsel: 8, kat: 'service', ikon: 'bastu', platser: [[1, 1.9, 'dold'], [1, 1.9, 'dold'], [1, 1.9, 'dold']], namn: ['Sauna', 'Bastu'], text: ['A warm rest after training. Members pay extra.', 'Varm vila efter passet. Medlemmarna betalar extra.'] },
-  spin: { w: 4, h: 3, niva: 9, pris: 280000, ink: 32, tid: 10, typ: 'spin', kat: 'ytor', larare: 'spin', ikon: 'lopband', platser: [[0.6, 1.75, 'cykel'], [1.6, 1.75, 'cykel'], [2.6, 1.75, 'cykel'], [1.1, 2.75, 'cykel'], [2.1, 2.75, 'cykel']], larPlats: [3.5, 0.75, 'cykel'], namn: ['Spin studio', 'Spinsal'], text: ['Five bikes and loud music. Needs a spin instructor.', 'Fem cyklar och hög musik. Kräver en spininstruktör.'] },
-  pump: { w: 4, h: 3, niva: 10, pris: 330000, ink: 40, tid: 10, typ: 'pump', kat: 'ytor', larare: 'pump', ikon: 'hantel', platser: [[0.85, 1.55, 'pump'], [2.0, 1.55, 'pump'], [3.15, 1.55, 'pump'], [1.4, 2.55, 'pump'], [2.6, 2.55, 'pump']], larPlats: [2, 0.55, 'pump'], namn: ['Pump studio', 'Pump-sal'], text: ['Group class for five. Needs a Pump instructor.', 'Gruppass för fem. Kräver en Pump-instruktör.'] },
-  hyrox: { w: 4, h: 2, niva: 11, pris: 450000, ink: 60, tid: 10, typ: 'hyrox', kat: 'ytor', larare: 'hyrox', ikon: 'blixt', platser: [[0.7, 1.2, 'hyrox'], [2.0, 1.55, 'hopp'], [3.2, 1.3, 'hopp']], larPlats: [2.0, 0.6, 'coach'], namn: ['Hybrid lane', 'Hybrid-bana'], text: ['Sled, wall balls and sandbags. Top pay.', 'Släde, wall balls och sandsäckar. Bäst betalt.'] },
+  omkl: { w: 3, h: 2, niva: 6, pris: 40000, trivsel: 6, kat: 'service', ikon: 'svett', namn: ['Locker room', 'Omklädningsrum'], text: ['Lockers and showers. Members are happier.', 'Skåp och duschar. Medlemmarna blir nöjdare.'] },
+  knaboj: { w: 2, h: 2, niva: 6, pris: 55000, ink: 22, tid: 8, typ: 'knaboj', kat: 'vikter', ikon: 'hantel', platser: [[1, 1.4, 'knaboj']], namn: ['Squat rack', 'Knäböjsställning'], text: ['Heavy squats. Big pay, big muscles.', 'Tunga knäböj. Bra betalt och stora muskler.'] },
+  klader: { w: 2, h: 1, niva: 7, pris: 90000, salj: 30, kat: 'service', ikon: 'tshirt', namn: ['Gym clothes shop', 'Klädbutik'], text: ['Members buy your gym T-shirt and wear it.', 'Medlemmarna köper gymmets tröja och bär den.'] },
+  yoga: { w: 3, h: 3, niva: 7, pris: 100000, ink: 20, tid: 10, typ: 'yoga', kat: 'ytor', larare: 'yoga', ikon: 'yoga', platser: [[0.75, 1.15, 'yoga'], [2.25, 1.15, 'yoga'], [0.75, 2.55, 'yoga'], [2.25, 2.55, 'yoga']], larPlats: [1.5, 0.35, 'yoga'], namn: ['Yoga studio', 'Yogasal'], text: ['Four mats. Needs a yoga teacher.', 'Fyra mattor. Kräver en yogalärare.'] },
+  kabel: { w: 2, h: 2, niva: 8, pris: 115000, ink: 30, tid: 8, typ: 'kabel', kat: 'maskin', ikon: 'hantel', platser: [[1, 1.55, 'kabel']], namn: ['Cable machine', 'Kabelmaskin'], text: ['Pulls and presses from every angle.', 'Drag och press från alla håll.'] },
+  rigg: { w: 3, h: 2, niva: 8, pris: 130000, ink: 26, tid: 8, typ: 'rigg', kat: 'fritt', ikon: 'upp', platser: [[0.8, 0.95, 'pullup'], [2.2, 1.6, 'hopp']], namn: ['Calisthenics rig', 'Calisthenics-rigg'], text: ['Rings, bars and dips for two at once.', 'Ringar, stänger och dips för två samtidigt.'] },
+  bastu: { w: 2, h: 2, niva: 9, pris: 145000, salj: 35, trivsel: 8, kat: 'service', ikon: 'bastu', platser: [[1, 1.9, 'dold'], [1, 1.9, 'dold'], [1, 1.9, 'dold']], namn: ['Sauna', 'Bastu'], text: ['A warm rest after training. Members pay extra.', 'Varm vila efter passet. Medlemmarna betalar extra.'] },
+  spin: { w: 4, h: 3, niva: 9, pris: 230000, ink: 32, tid: 10, typ: 'spin', kat: 'ytor', larare: 'spin', ikon: 'lopband', platser: [[0.6, 1.75, 'cykel'], [1.6, 1.75, 'cykel'], [2.6, 1.75, 'cykel'], [1.1, 2.75, 'cykel'], [2.1, 2.75, 'cykel']], larPlats: [3.5, 0.75, 'cykel'], namn: ['Spin studio', 'Spinsal'], text: ['Five bikes and loud music. Needs a spin instructor.', 'Fem cyklar och hög musik. Kräver en spininstruktör.'] },
+  pump: { w: 4, h: 3, niva: 10, pris: 260000, ink: 40, tid: 10, typ: 'pump', kat: 'ytor', larare: 'pump', ikon: 'hantel', platser: [[0.85, 1.55, 'pump'], [2.0, 1.55, 'pump'], [3.15, 1.55, 'pump'], [1.4, 2.55, 'pump'], [2.6, 2.55, 'pump']], larPlats: [2, 0.55, 'pump'], namn: ['Pump studio', 'Pump-sal'], text: ['Group class for five. Needs a Pump instructor.', 'Gruppass för fem. Kräver en Pump-instruktör.'] },
+  hyrox: { w: 4, h: 2, niva: 11, pris: 380000, ink: 60, tid: 10, typ: 'hyrox', kat: 'ytor', larare: 'hyrox', ikon: 'blixt', platser: [[0.7, 1.2, 'hyrox'], [2.0, 1.55, 'hopp'], [3.2, 1.3, 'hopp']], larPlats: [2.0, 0.6, 'coach'], namn: ['Hybrid lane', 'Hybrid-bana'], text: ['Sled, wall balls and sandbags. Top pay.', 'Släde, wall balls och sandsäckar. Bäst betalt.'] },
   // mittspelet (s1): en ny maskin för gym 8, 9 och 10
-  klatter: { w: 2, h: 1, niva: 12, pris: 500000, ink: 70, tid: 10, typ: 'klattra', kat: 'fritt', ikon: 'upp', platser: [[0.55, 0.9, 'pullup'], [1.45, 0.9, 'pullup']], namn: ['Climbing wall', 'Klättervägg'], text: ['Colourful holds all the way up. Two climb at once.', 'Färgglada grepp ända upp. Två klättrar samtidigt.'] },
+  klatter: { w: 2, h: 1, niva: 12, pris: 480000, ink: 70, tid: 10, typ: 'klattra', kat: 'fritt', ikon: 'upp', platser: [[0.55, 0.9, 'pullup'], [1.45, 0.9, 'pullup']], namn: ['Climbing wall', 'Klättervägg'], text: ['Colourful holds all the way up. Two climb at once.', 'Färgglada grepp ända upp. Två klättrar samtidigt.'] },
   isbad: { w: 2, h: 1, niva: 14, pris: 700000, ink: 120, tid: 12, typ: 'isbad', kat: 'service', ikon: 'svett', platser: [[0.5, 0.75, 'dold'], [1.5, 0.75, 'dold']], namn: ['Ice baths', 'Isbad'], text: ['Two ice-cold tubs after training. Brr – and well paid.', 'Två iskalla kar efter passet. Brr – och bra betalt.'] },
-  boxring: { w: 3, h: 3, niva: 16, pris: 1300000, ink: 150, tid: 10, typ: 'ring', kat: 'ytor', ikon: 'hjarta', platser: [[1.05, 1.75, 'boxa'], [1.95, 1.75, 'boxa', 1]], namn: ['Boxing ring', 'Boxningsring'], text: ['A real ring with ropes. Two members spar at a time.', 'En riktig ring med rep. Två medlemmar sparrar åt gången.'] },
+  boxring: { w: 3, h: 3, niva: 16, pris: 1200000, ink: 150, tid: 10, typ: 'ring', kat: 'ytor', ikon: 'hjarta', platser: [[1.05, 1.75, 'boxa'], [1.95, 1.75, 'boxa', 1]], namn: ['Boxing ring', 'Boxningsring'], text: ['A real ring with ropes. Two members spar at a time.', 'En riktig ring med rep. Två medlemmar sparrar åt gången.'] },
   vaxt: { w: 1, h: 1, niva: 0, pris: 80, trivsel: 1, kat: 'dekor', ikon: 'hjarta', namn: ['Plant', 'Växt'], text: ['A little green makes the gym nicer.', 'Lite grönt gör gymmet trivsammare.'] },
   vatten: { w: 1, h: 1, niva: 1, pris: 300, trivsel: 2, kat: 'dekor', ikon: 'svett', namn: ['Water cooler', 'Vattenautomat'], text: ['Free water. Members like that.', 'Gratis vatten. Det gillar medlemmarna.'] },
   spegel: { w: 1, h: 1, niva: 2, pris: 800, trivsel: 2, kat: 'dekor', ikon: 'stjarna', namn: ['Mirror', 'Spegel'], text: ['For checking your form. And your muscles.', 'För att kolla tekniken. Och musklerna.'] },
@@ -44,9 +44,9 @@ export const prisFor = (id, antal) => Math.round((SAKER[id].pris || 0) * Math.po
 // Uppgraderingen räknas på en dämpad del av priset, så att de dyra maskinerna inte får orimliga uppgraderingar.
 const uppBas = (id) => Math.min(SAKER[id].pris || 100, 14 * Math.pow(SAKER[id].pris || 100, 0.72));
 export const uppPris = (id, niva) => Math.round(uppBas(id) * (niva === 1 ? 1.5 : 5) / 10) * 10;
-// Finslipning: efter Proffs går varje maskin att finslipa tio gånger, +8 % per pass varje gång. Det är det mynten går till mellan gymmen.
-export const SLIP_MAX = 10, SLIP_INK = 0.08;
-export const slipPrisFor = (id, f) => Math.round(45 * Math.pow(SAKER[id].pris || 100, 0.65) * Math.pow(1.25, f) / 10) * 10;
+// Finslipning: efter Proffs går varje maskin att finslipa tjugo gånger, +4 % per pass varje gång. Det är det mynten går till mellan gymmen.
+export const SLIP_MAX = 20, SLIP_INK = 0.04;
+export const slipPrisFor = (id, f) => Math.round(22 * Math.pow(SAKER[id].pris || 100, 0.65) * Math.pow(1.15, f) / 10) * 10;
 export const NIVA_INK = [0, 1, 2.2, 4.5], NIVA_TID = [0, 1, 0.85, 0.72];
 export const NIVANAMN = [null, ['Worn', 'Sliten'], ['Standard', 'Standard'], ['Pro', 'Proffs']];
 
@@ -55,10 +55,10 @@ export const PERSONAL = {
   rec: { niva: 1, pris: 400, max: 1, ikon: 'kassa', namn: ['Receptionist', 'Receptionist'], text: ['Checks members in at the reception for you.', 'Blippar in medlemmarna i receptionen åt dig.'] },
   stad: { niva: 2, pris: 600, max: 3, ikon: 'svett', namn: ['Cleaner', 'Städare'], text: ['Mops up sweat so the gym stays fresh.', 'Torkar upp svett så att gymmet håller sig fräscht.'] },
   pt: { niva: 5, pris: 9000, max: 3, ikon: 'pt', namn: ['Personal trainer', 'Personlig tränare'], text: ['Walks around and coaches. +50% pay and faster muscles.', 'Går runt och peppar. +50 % betalt och snabbare muskler.'] },
-  yoga: { niva: 7, pris: 45000, max: 2, ikon: 'yoga', namn: ['Yoga teacher', 'Yogalärare'], text: ['Leads the classes in the yoga studio.', 'Leder passen i yogasalen.'] },
-  spin: { niva: 9, pris: 100000, max: 2, ikon: 'lopband', namn: ['Spin instructor', 'Spininstruktör'], text: ['Leads the classes in the spin studio.', 'Leder passen i spinsalen.'] },
-  pump: { niva: 10, pris: 130000, max: 2, ikon: 'hantel', namn: ['Pump instructor', 'Pump-instruktör'], text: ['Leads Pump classes with barbells and music.', 'Leder Pump-passen med skivstång och musik.'] },
-  hyrox: { niva: 11, pris: 160000, max: 2, ikon: 'blixt', namn: ['Hybrid coach', 'Hybrid-coach'], text: ['Runs the Hybrid lane: sleds, wall balls and running.', 'Kör Hybrid-banan: släde, wall balls och löpning.'] },
+  yoga: { niva: 7, pris: 40000, max: 2, ikon: 'yoga', namn: ['Yoga teacher', 'Yogalärare'], text: ['Leads the classes in the yoga studio.', 'Leder passen i yogasalen.'] },
+  spin: { niva: 9, pris: 130000, max: 2, ikon: 'lopband', namn: ['Spin instructor', 'Spininstruktör'], text: ['Leads the classes in the spin studio.', 'Leder passen i spinsalen.'] },
+  pump: { niva: 10, pris: 140000, max: 2, ikon: 'hantel', namn: ['Pump instructor', 'Pump-instruktör'], text: ['Leads Pump classes with barbells and music.', 'Leder Pump-passen med skivstång och musik.'] },
+  hyrox: { niva: 11, pris: 130000, max: 2, ikon: 'blixt', namn: ['Hybrid coach', 'Hybrid-coach'], text: ['Runs the Hybrid lane: sleds, wall balls and running.', 'Kör Hybrid-banan: släde, wall balls och löpning.'] },
 };
 export const personalPris = (id, antal) => Math.round(PERSONAL[id].pris * Math.pow(1.8, antal) / 10) * 10;
 export const NAMN_PERSONAL = ['Maja', 'Leo', 'Nora', 'Sami', 'Ines', 'Theo', 'Lova', 'Omar', 'Vera', 'Kai', 'Elsa', 'Nils', 'Aida', 'Juno'];
@@ -69,11 +69,11 @@ export const LOKALER = [
   { c: 7, r: 7, vagg: 0, golv: 0, pris: 1500, niva: 2, namn: ['The Storeroom', 'Förrådet'], text: ['Knock down the storeroom wall for a little more space.', 'Riv väggen till förrådet och få lite mer plats.'] },
   { c: 8, r: 8, vagg: 0, golv: 0, pris: 9000, niva: 3, namn: ['The Garage', 'Garaget'], text: ['The old garage next door. Room for free weights.', 'Det gamla garaget bredvid. Plats för fria vikter.'] },
   { c: 10, r: 9, vagg: 1, golv: 1, pris: 35000, niva: 5, namn: ['Street Level', 'Gatuplanet'], text: ['Up into the daylight with a door to the street.', 'Upp i dagsljuset med dörr mot gatan.'] },
-  { c: 11, r: 10, vagg: 1, golv: 1, pris: 90000, niva: 6, namn: ['The Studio', 'Studion'], text: ['Wooden floors and room for the first classes.', 'Trägolv och plats för de första passen.'] },
-  { c: 12, r: 11, vagg: 2, golv: 1, pris: 190000, niva: 8, namn: ['The Whole Floor', 'Hela våningen'], text: ['Big windows and a whole floor of training.', 'Stora fönster och en hel våning med träning.'] },
-  { c: 13, r: 12, vagg: 2, golv: 2, pris: 300000, niva: 10, namn: ['The Corner House', 'Hörnhuset'], text: ['The best address in town.', 'Den bästa adressen i stan.'] },
-  { c: 14, r: 13, vagg: 2, golv: 2, pris: 480000, niva: 12, namn: ['The Old Factory', 'Gamla fabriken'], text: ['High ceilings and space for big class rooms.', 'Högt i tak och plats för stora salar.'] },
-  { c: 15, r: 13, vagg: 3, golv: 2, pris: 650000, niva: 13, namn: ['The Sports Hall', 'Sporthallen'], text: ['A real sports hall for the whole town.', 'En riktig sporthall för hela stan.'] },
+  { c: 11, r: 10, vagg: 1, golv: 1, pris: 52000, niva: 6, namn: ['The Studio', 'Studion'], text: ['Wooden floors and room for the first classes.', 'Trägolv och plats för de första passen.'] },
+  { c: 12, r: 11, vagg: 2, golv: 1, pris: 130000, niva: 8, namn: ['The Whole Floor', 'Hela våningen'], text: ['Big windows and a whole floor of training.', 'Stora fönster och en hel våning med träning.'] },
+  { c: 13, r: 12, vagg: 2, golv: 2, pris: 185000, niva: 10, namn: ['The Corner House', 'Hörnhuset'], text: ['The best address in town.', 'Den bästa adressen i stan.'] },
+  { c: 14, r: 13, vagg: 2, golv: 2, pris: 290000, niva: 12, namn: ['The Old Factory', 'Gamla fabriken'], text: ['High ceilings and space for big class rooms.', 'Högt i tak och plats för stora salar.'] },
+  { c: 15, r: 13, vagg: 3, golv: 2, pris: 620000, niva: 13, namn: ['The Sports Hall', 'Sporthallen'], text: ['A real sports hall for the whole town.', 'En riktig sporthall för hela stan.'] },
   { c: 16, r: 14, vagg: 3, golv: 3, pris: 950000, niva: 14, namn: ['The City Arena', 'Stadsarenan'], text: ['The biggest gym in the country. You made it!', 'Landets största gym. Du klarade det!'] },
 ];
 // Bortaintäkten räknas i minuter av gymmets intäkt: [timmar borta, minuter]. Den växer hela tiden men långsammare och långsammare, så att
@@ -185,17 +185,17 @@ export const HAND_ROTATION = ['maraton', 'styrka', 'sommar'];
 // g/v = golvtypen och väggstilen i grafik.js (golvRuta/vaggRuta). «Gymmets eget» (null) följer lokalen som förut.
 export const TEMA = {
   golv: [
-    { id: 'tra', g: 1, dia: 40, namn: ['Wooden floor', 'Trägolv'] },
-    { id: 'marmor', g: 3, dia: 60, namn: ['Marble', 'Marmor'] },
-    { id: 'neon', g: 4, dia: 60, namn: ['Neon', 'Neon'] },
-    { id: 'skola', g: 5, dia: 60, namn: ['Old school', 'Gammal skola'] },
+    { id: 'tra', g: 1, dia: 60, namn: ['Wooden floor', 'Trägolv'] },
+    { id: 'marmor', g: 3, dia: 120, namn: ['Marble', 'Marmor'] },
+    { id: 'neon', g: 4, dia: 130, namn: ['Neon', 'Neon'] },
+    { id: 'skola', g: 5, dia: 140, namn: ['Old school', 'Gammal skola'] },
   ],
   vagg: [
-    { id: 'tegel', v: 0, dia: 40, namn: ['Brick', 'Tegel'] },
-    { id: 'malad', v: 1, dia: 40, namn: ['Painted', 'Målad'] },
-    { id: 'arena', v: 3, dia: 60, namn: ['Arena', 'Arena'] },
-    { id: 'neon', v: 4, dia: 60, namn: ['Neon', 'Neon'] },
-    { id: 'skola', v: 5, dia: 60, namn: ['Old school', 'Gammal skola'] },
+    { id: 'tegel', v: 0, dia: 80, namn: ['Brick', 'Tegel'] },
+    { id: 'malad', v: 1, dia: 100, namn: ['Painted', 'Målad'] },
+    { id: 'arena', v: 3, dia: 150, namn: ['Arena', 'Arena'] },
+    { id: 'neon', v: 4, dia: 160, namn: ['Neon', 'Neon'] },
+    { id: 'skola', v: 5, dia: 160, namn: ['Old school', 'Gammal skola'] },
   ],
 };
 export const HAND_DIA = 50;
