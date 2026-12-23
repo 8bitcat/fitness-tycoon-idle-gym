@@ -1,5 +1,11 @@
 # Överlämning – Fitness Tycoon: Idle Gym (22 dec 2026)
 
+## Läget 23 dec: 1.0.3 ute, 1.1 på väg till Apple
+- Självuppdatering 1.0.3 ligger på origin/master (omritad grafik, guide, läsbarhet; inget nytt innehåll, inget AI-ljud). Grenen `slapp-1.0.1`, arbetsmappen C:/GamesProjects/_gym-101.
+- 1.1 bygge 4 (hela omritning-grenen, 40 förslag): byggkön #414, logg tools/out/bygg4.log. Texter och bilder på 15 språk är klara lokalt.
+- Kvar: `node asc/kvot.mjs` (minst 1 500 kvar) → `node asc/asc-ny-version.mjs 1.1` → asc-app.mjs version, bilder --om, granskning, pris, koll (CHN av), bygge → asc-testflight.mjs → asc-app.mjs skicka. Sedan KLAR till «Mapp för implementerade rapporter».
+- Pusha INTE omritning till master förrän 1.1 är READY_FOR_SALE. Därefter: PPO-testet p6.
+
 ## Ljudet väntar på Carl (23 dec)
 AI-ljudet (spel/audio/: 1 musikslinga, 13 effekter) är INTE godkänt av Carl och tas inte med i paket eller byggen:
 `LJUD_GODKANT = false` i app/build.mjs. Syntljuden spelas och musikknappen döljs. Filerna ligger kvar i repot. När Carl

@@ -93,4 +93,6 @@ https://8bitcat.github.io/fitness-tycoon-idle-gym/
 5) Notifications: the game asks with its own explanation first, then Apple's prompt. Local notifications say when the till is full, at most twice a day and never at night. If allowed, the push token, language, time zone and the number of stars are sent to our own server gym.8bitcat.io, which sends a reminder after 3, 7 and 14 days away and a note when a friend (added by a 6-digit friend code) is training. No personal information. Can be turned off in the menu or in iOS Settings.
 
 6) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
+
+7) New in 1.1: all graphics are redrawn. New content: climbing wall, ice baths and boxing ring (levels 12 to 16), star members with their own goals, a Start class button on full studios, weekly themes, a Sunday lift contest under Friends, new floors and walls in Build > Decor, before and after pictures in the album, and a gym chain that opens after the last gym. No new in-app purchases.
 ```

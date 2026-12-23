@@ -86,3 +86,5 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 1.0 (bygge 2) väntar på granskning, så omritningen byggs till TestFlight som 1.0 bygge 3. Inskicket rörs inte.
 - Prov: testa.cjs sv och de «inga fel», i18n-koll 0 fel, likhetskoll högst 9 % (gräns 30 %). Koden ligger i `spel/`, så kör likhetskoll mot `fitness-tycoon-idle-gym/spel`.
 - Klart 22 dec: 1.0 bygge 3 är VALID, IN_BETA_TESTING och installerbart för Carl (INSTALLED). inskickskoll 0 fel.
+- 2026-12-23: Självuppdateringen bär bara omritningen och rättningar (grund 55535fa). Klättervägg, isbad, boxningsring, gymkedja med mera går via granskningen i 1.1.
+- 2026-12-23: AI-ljudet (14 filer) saknar Carls godkännande och är avstängt från 1.0.2 (`LJUD_GODKANT = false` i app/build.mjs). Det gick ut i 1.0 och 1.0.1. Syntljud spelas och musik saknas tills Carl säger ja.
