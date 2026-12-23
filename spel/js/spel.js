@@ -1847,3 +1847,4 @@ function bot(o = {}){
 start();
 window.SPEL.nyttGolv ??= () => { OCC = occ(); };
 window.SPEL.malForbi ??= () => { let i = 0; while(i++ < 50 && malKlart(malNr(S.mal))) S.mal++; return S.mal; };
+window.SPEL.personal ??= personalPa;
