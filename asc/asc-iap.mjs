@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Fitness Tycoon: Idle Gym köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager).
 // PRODUKTER = spelets butik (spel/js/plattform.js PRODUKTER, samma nycklar och priser; inga slumplådor). Kör `allt`. Nyckelfilen läses bara här för att signera anropen –
 // den skrivs aldrig ut. Verktyget skickar aldrig in något (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
